@@ -208,7 +208,6 @@ const ICON_MAP: Record<string, LucideIcon> = {
   paint_format: Paintbrush,
   format_paint: Paintbrush,
   paintbrush: Paintbrush,
-  // Typography
   bold: Bold,
   format_bold: Bold,
   italic: Italic,
@@ -257,7 +256,6 @@ const ICON_MAP: Record<string, LucideIcon> = {
   format_indent_increase: IndentIncrease,
   indent_decrease: IndentDecrease,
   format_indent_decrease: IndentDecrease,
-  // Lists
   list_bullet: List,
   format_list_bulleted: List,
   list_number: ListOrdered,

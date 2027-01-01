@@ -32,6 +32,6 @@ export async function start(opts: RibbonStartOptions = {}): Promise<null> {
 
 export function stop(): void {
   for (const u of unsubs.splice(0)) {
-    try { u(); } catch { /* ignore */ }
+    try { u(); } catch { }
   }
 }

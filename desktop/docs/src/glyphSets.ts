@@ -1,17 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-// The curated glyph sets behind Insert ▸ Symbol and Insert ▸ Emoji.
-//
-// Data, and only data: `glyphPicker.mjs` holds the dialog and `main.js` holds
-// the insertion. They are here because 242 lines of literal arrays in an
-// 18k-line file is 242 lines nothing can review in isolation and nothing can
-// reuse — the same argument that moved the picker itself out, one file
-// smaller. Each entry carries `c` (the character) and `n` (its name), which is
-// both the tooltip and what the picker's search matches on.
-//
-// Curated rather than generated from a Unicode database on purpose: the sets
-// are what Word's Symbol dialog and Docs' special-character picker actually
-// offer, which is a far shorter and far more useful list than "every character
-// with this property".
 
 export interface GlyphItem {
   c: string;
@@ -80,12 +67,6 @@ export const SYMBOL_GROUPS: GlyphGroup[] = [
       { c: "※", n: "Reference mark" }, { c: "¡", n: "Inverted exclamation mark" }, { c: "¿", n: "Inverted question mark" },
     ],
   },
-  // Word's Symbol ▸ Special Characters tab and standard office special-character
-  // list. Invisible characters, so each carries `d`, what its cell
-  // SHOWS — standard office formatting-mark glyphs (`°` for a fixed-width space,
-  // `formatting_marks.rs`) — and `k`, a catalogue key for its name, which is
-  // what a person reads and a screen reader announces. The group's name is a
-  // key too (`nameKey`), applied when the picker opens rather than at boot.
   {
     name: "Special characters",
     nameKey: "glyph.special",

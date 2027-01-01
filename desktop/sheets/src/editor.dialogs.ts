@@ -455,8 +455,6 @@ export function sizeDialog(axis?: "col" | "row", index?: number): void {
   });
 }
 
-// ---- Sheet Protection ----------------------------------------------------
-
 function protEdit(fn: () => void): boolean {
   try { fn(); return true; } catch (e) { statusError(errText(e)); return false; }
 }

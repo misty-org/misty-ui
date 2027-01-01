@@ -1,17 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The formula engine in the editor: the same Rust crate as the server
-// (crates/misty-canvas-formula), built to WASM by scripts/build-formula-wasm.sh and fetched lazily, only
-// when a database has formula or rollup fields. JSON in, JSON out through linear memory.
-
 export interface FormulaError {
   code: "#TYPE" | "#REF" | "#DIV/0" | "#CYCLE" | "#LIMIT";
   msg: string;
-  /** UTF-16 offset in the formula. */
   pos: number;
 }
 
-/** A computed value: number, text, boolean, `YYYY-MM-DD`, list, null (empty) or an error. */
 export type FValue = number | string | boolean | null | FValue[] | { err: FormulaError["code"]; msg: string };
 
 export interface ComputeOut {
@@ -83,7 +77,6 @@ const source = (): Promise<ArrayBuffer> =>
     return r.arrayBuffer();
   });
 
-/** Loads the engine once; a failed load can be retried (the promise is dropped). */
 export function loadEngine(): Promise<Engine> {
   if (!loading) {
     loading = source()

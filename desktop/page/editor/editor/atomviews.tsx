@@ -1,8 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The node views of the atom blocks: file attachment, image, link card and embed. Their own
-// chunk, fetched as soon as the editor's code runs (`loadAtomViews` in
-// nodes.tsx), so it is there before a document arrives; the schema stays in nodes.tsx.
 import { NodeViewWrapper, type ReactNodeViewProps } from "@tiptap/react";
 import { yUndoPluginKey } from "@tiptap/y-tiptap";
 import { lazy, Suspense, useEffect, useRef, useState, type DragEvent } from "react";
@@ -21,7 +18,6 @@ import { FILE_EVENT, fileDisplay, fileKind, fmtSize, hasBytes, kindIcon, openUrl
 import { fileActions, type FileActionId } from "./files/actions";
 import { createThread, newThreadId } from "../lib/comments";
 
-// The icons only these views draw, registered before any of them renders.
 Object.assign(ICONS, {
   "file-archive": FileArchive, "file-audio": FileAudio, "file-code": FileCode, "file-image": FileImage, "file-video": FileVideo,
   "file-spreadsheet": FileSpreadsheet, "image-plus": ImagePlus, "circle-play": CirclePlay, "maximize-2": Maximize2,
@@ -30,8 +26,6 @@ Object.assign(ICONS, {
 
 export function BookmarkView({ node, updateAttributes, editor }: ReactNodeViewProps) {
   const { url, title, description, site, image } = node.attrs as Record<string, string>;
-  // A card a person just inserted asks the server for its preview; while it
-  // loads, and if it fails, the card is today's hostname card.
   const [phase, setPhase] = useState<"idle" | "loading" | "failed">("idle");
   const [imgFailed, setImgFailed] = useState(false);
   useEffect(() => {
@@ -153,7 +147,6 @@ function fileTone(mime: string, name: string): string {
   return "blue";
 }
 
-/** Local upload state for a node's transient `upload` attr (only the uploader has it). */
 function useUpload(node: ReactNodeViewProps["node"]): [string | null, UploadState | undefined] {
   const id = (node.attrs.upload as string | null) ?? null;
   const all = useStore(uploadStore);
@@ -227,7 +220,6 @@ export function FileView({ node, updateAttributes, editor, getPos, selected }: R
   const act = (id: FileActionId) => {
     setMenu(null);
     const at = pos();
-    // Each file action is its own undo step (not merged with typing just before it).
     yUndoPluginKey.getState(editor.state)?.undoManager?.stopCapturing();
     switch (id) {
       case "preview":
@@ -280,7 +272,6 @@ export function FileView({ node, updateAttributes, editor, getPos, selected }: R
       }
     }
   };
-  // The block menu reaches the card through a DOM event (it has no handle on this view).
   const actRef = useRef(act);
   actRef.current = act;
   useEffect(() => {
@@ -437,7 +428,6 @@ function RenameInput({ value, onDone }: { value: string; onDone(v: string | null
 }
 
 export function ImageView({ node, updateAttributes, editor, selected, getPos }: ReactNodeViewProps) {
-  // Lightbox with zoom, pan and prev/next between the canvas's images.
   const expand = (e?: { currentTarget: EventTarget }) => {
     const at = typeof getPos === "function" ? getPos() : undefined;
     const opener = (e?.currentTarget as HTMLElement | undefined) ?? null;
@@ -474,7 +464,6 @@ export function ImageView({ node, updateAttributes, editor, selected, getPos }: 
   const figRef = useRef<HTMLElement>(null);
   useStore(assetVersion);
   const [live, setLive] = useState<number | null>(null);
-  // Drag the corner handle to resize (percent of the text column); arrows on the focused handle step 5 %.
   const startResize = (e: React.PointerEvent<HTMLButtonElement>) => {
     const fig = figRef.current;
     const col = fig?.parentElement;

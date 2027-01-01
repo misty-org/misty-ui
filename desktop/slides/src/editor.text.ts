@@ -1,26 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Text editing on the stage: click into a text box, see a caret, type,
-// delete, select, Bold, Italic and Underline, undo and redo.
-//
-// The engine keeps the text and lays it out; this module keeps only where the
-// caret is and draws it. As PowerPoint, one click inside a shape that holds text
-// puts the caret there; `editor.selection.js` routes the press, since it
-// knows the shapes, and a press on a border selects and drags the shape instead.
-// A click becomes a hit test in the engine, the caret and the selection come back
-// as slide coordinates and are drawn in an SVG over the slide picture, and
-// keystrokes go to a hidden textarea so the browser's own input methods work.
-// Every edit is one engine call, applied to the deck's model through
-// `misty-slides-transaction`, so it can be undone.
-// No document string reaches the DOM: the textarea is emptied after each input.
-//
-// Fluid typing: keys typed while the engine is busy are joined into one insert,
-// the stage is redrawn once per insert and the caret drawn with the new picture,
-// and the thumbnail and the shape list wait until typing pauses.
-//
-// Shaped after Misty Sheets's in-cell editor (`webapp/editor.edit.js` at `b23c67c`):
-// a hidden input owns focus and IME, and the canvas only draws.
-
 import { state, request, changed, status } from "./editor.core";
 import { register, run } from "./commands";
 import * as slides from "./editor.slides";
@@ -58,24 +37,19 @@ type MoveHow = "left" | "right" | "home" | "end" | "up" | "down";
 
 const SVG = "http://www.w3.org/2000/svg";
 
-/// Text calls run in order, ahead of thumbnails, behind nothing but opening.
 const TEXT_PRIORITY = 8;
-/// How long typing pauses before the thumbnail and the shape list are read again.
 const SETTLE_MS = 400;
 
-let overlay: SVGSVGElement | null = null;    // <svg> over the slide
-let input: HTMLTextAreaElement | null = null;      // hidden <textarea>
-let formatBits = 0;    // bit 1 bold, 2 italic, 4 underline, 8 strike, 16 superscript, 32 subscript
-/// The pressed state of the Font group's toggles at the caret.
+let overlay: SVGSVGElement | null = null;
+let input: HTMLTextAreaElement | null = null;
+let formatBits = 0;
 export const caretFormatBits = (): number => (selection.editing ? formatBits : 0);
-let runState: string[] | null = null;   // [font, size, align, bulleted] at the caret
+let runState: string[] | null = null;
 let composing = false;
 let dragging = false;
 let blink = 0;
 let settleTimer = 0;
 
-/// The open text box: the shape as `[part, node]` and the caret's anchor and focus,
-/// character offsets in its body. No document text.
 const selection: TextSelectionState = { object: null, editing: false, anchor: 0, focus: 0 };
 const select = (patch: Partial<TextSelectionState>): TextSelectionState => Object.assign(selection, patch);
 const clearSelection = (): TextSelectionState => select({ object: null, editing: false, anchor: 0, focus: 0 });
@@ -85,10 +59,7 @@ function errorMessage(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
 }
 
-/// Whether a text box is open, for the shape selection to stand aside.
 export const editing = (): boolean => selection.editing;
-/// Whether a text box is open or being opened: a key typed in the moment after a
-/// click into text is the box's, not the shape's.
 export const ownsKeys = (): boolean => selection.editing || opening > 0 || held !== null;
 
 async function call<T = unknown>(fn: string, ...args: unknown[]): Promise<T> {
@@ -100,11 +71,6 @@ async function call<T = unknown>(fn: string, ...args: unknown[]): Promise<T> {
 const obj = (): [number, number] | null => selection.object;
 const EDITS = new Set(["text_insert", "text_delete", "text_toggle", "text_set_run", "text_grow", "text_set_paragraphs", "text_paste_rich", "text_change_case", "text_set_font"]);
 
-/* ── Drawing the caret and selection ────────────────────────────────────── */
-
-/// The overlay's coordinates are the slide's, in EMU. Set on every draw: a deck of
-/// another size in a frame of the same shape (a 10-inch 16:9 deck after the 13.33-inch
-/// blank one) resizes nothing, so an observer alone left the old size.
 function fitOverlay(): void {
   const box = state.deck && `0 0 ${state.deck.width} ${state.deck.height}`;
   if (overlay && box && overlay.getAttribute("viewBox") !== box) overlay.setAttribute("viewBox", box);
@@ -114,7 +80,6 @@ function clearOverlay(): void {
   if (overlay) overlay.replaceChildren();
 }
 
-/// Where the caret and the selection are, from the engine: numbers only.
 async function geometry(): Promise<TextGeometry | null> {
   const o = obj();
   if (!selection.editing || !o || !state.deck) return null;
@@ -128,7 +93,6 @@ async function geometry(): Promise<TextGeometry | null> {
   return { quads, caret };
 }
 
-/// Draw what `geometry` found: the selection, then a blinking caret.
 function draw(g: TextGeometry | null): void {
   clearOverlay();
   window.clearInterval(blink);
@@ -147,13 +111,11 @@ function draw(g: TextGeometry | null): void {
   line.setAttribute("class", "text-caret");
   line.setAttribute("vector-effect", "non-scaling-stroke");
   overlay.appendChild(line);
-  // The textarea follows the caret, so an IME's window opens beside it.
   const r = surfaceOf().slideFrame!.getBoundingClientRect();
   input.style.left = `${(x1 / state.deck.width) * r.width}px`;
   input.style.top = `${(y1 / state.deck.height) * r.height}px`;
   let on = true;
   blink = window.setInterval(() => { on = !on; line.style.visibility = on ? "visible" : "hidden"; }, 530);
-  // A ribbon button took focus: the keys come back to the text.
   if (document.activeElement !== input) input.focus({ preventScroll: true });
 }
 
@@ -162,18 +124,12 @@ async function paint(): Promise<void> {
   try {
     draw(await geometry());
   } catch (e) {
-    // A deck opened, or the box closed, while the engine answered: the question was
-    // about a shape no longer open, so there is nothing to report.
     if (state.deck === deck && obj() === at) status(`The caret could not be placed: ${errorMessage(e)}`);
   }
   changed();
 }
 
-/// After an edit: redraw the slide, and draw the caret with the new picture. The
-/// thumbnail and the shape list follow once typing pauses.
-let edits = 0;   // edits made through this module
-/// How many edits this module has made: Paste Special redoes a paste only while it is
-/// the last one.
+let edits = 0;
 export const editCount = (): number => edits;
 
 async function afterEdit(): Promise<void> {
@@ -194,10 +150,7 @@ async function afterEdit(): Promise<void> {
   }, SETTLE_MS);
 }
 
-/* ── Entering and leaving a text box ────────────────────────────────────── */
-
-/// Close the open text box, if any. The shape stays selected, as PowerPoint's.
-let opens = 0;   // moves on with each open and close, so a late open is dropped
+let opens = 0;
 
 export function stop(): void {
   opens++;
@@ -211,14 +164,10 @@ export function stop(): void {
   changed();
 }
 
-/// A press inside text shape `[part, node]` at slide point `p`, routed here by the
-/// shape selection: open the box with the caret under the pointer, or move the
-/// caret in the open one; `extend` keeps the anchor, as Shift does.
 export function pointerDown(part: number, node: number, p: [number, number], extend: boolean): void {
   const o = obj();
   const same = selection.editing && o !== null && o[0] === part && o[1] === node;
   const clicks = countClick(part, node, p);
-  // Focus now, inside the press, so the keys that follow are not lost.
   input?.focus({ preventScroll: true });
   dragging = true;
   const ticket = ++opens;
@@ -233,7 +182,6 @@ export function pointerDown(part: number, node: number, p: [number, number], ext
     } else {
       select(extend ? { focus: at } : { anchor: at, focus: at });
     }
-    // A double click selects the word, a triple click the paragraph.
     if (clicks > 1 && !extend) {
       const t = await plain();
       const [a, b] = clicks === 2 ? wordAt(t, at) : paragraphAt(t, at);
@@ -244,15 +192,10 @@ export function pointerDown(part: number, node: number, p: [number, number], ext
   }).finally(() => { opening--; });
 }
 
-/* ── Words and paragraphs ────────────────────────────────────── */
-
-/// How long and how near, in milliseconds and screen pixels, a press counts as the
-/// next click of a double or triple click.
 const MULTI_CLICK_MS = 500;
 const MULTI_CLICK_PX = 4;
 let lastClick: { at: number; count: number; key: string; p: [number, number] } = { at: 0, count: 0, key: "", p: [0, 0] };
 
-/// The press's place in a run of clicks on one box: 1, 2 or 3 (and back to 1).
 function countClick(part: number, node: number, p: [number, number]): number {
   const now = performance.now();
   const key = `${part}:${node}`;
@@ -263,8 +206,6 @@ function countClick(part: number, node: number, p: [number, number]): number {
   return count;
 }
 
-/// The open box's text, paragraphs joined by line feeds and line breaks as vertical
-/// tabs, one character an offset. Held in this module only, never put in the page.
 async function plain(): Promise<string[]> {
   const o = obj();
   if (!o) return [];
@@ -281,9 +222,6 @@ function getSegmenter(): Intl.Segmenter | null {
   return segmenter;
 }
 
-/// The words of `chars` as `[start, end, wordLike]` in character offsets: the
-/// browser's word breaks, which split Chinese and Japanese by dictionary as
-/// PowerPoint does, or runs of letters and digits where there are none.
 function words(chars: string[]): [number, number, boolean][] {
   const out: [number, number, boolean][] = [];
   const seg = getSegmenter();
@@ -308,8 +246,6 @@ function words(chars: string[]): [number, number, boolean][] {
 
 const BREAKS = new Set(["\n", "\v"]);
 
-/// What a double click at `at` selects: the word there and the spaces after it, as
-/// PowerPoint's; on a space or a mark, that run alone.
 export function wordAt(chars: string[], at: number): [number, number] {
   const list = words(chars);
   const i = list.findIndex(([a, b]) => at >= a && at < b);
@@ -321,7 +257,6 @@ export function wordAt(chars: string[], at: number): [number, number] {
   return [a, b];
 }
 
-/// What a triple click at `at` selects: its paragraph, without the break that ends it.
 export function paragraphAt(chars: string[], at: number): [number, number] {
   let a = Math.min(at, chars.length), b = a;
   while (a > 0 && chars[a - 1] !== "\n") a--;
@@ -329,8 +264,6 @@ export function paragraphAt(chars: string[], at: number): [number, number] {
   return [a, b];
 }
 
-/// Where Ctrl+Left (`-1`) or Ctrl+Right (`1`) takes the caret from `at`: the start of
-/// the word before, or of the next, stopping at each paragraph's ends, as PowerPoint.
 export function wordStep(chars: string[], at: number, direction: number): number {
   const stops = new Set([0, chars.length]);
   for (const [a, , word] of words(chars)) if (word) stops.add(a);
@@ -340,15 +273,12 @@ export function wordStep(chars: string[], at: number, direction: number): number
   return sorted.find((x) => x > at) ?? chars.length;
 }
 
-/// Where Ctrl+Up (`-1`) or Ctrl+Down (`1`) takes the caret: the start of this
-/// paragraph or the one before, or the start of the next.
 export function paragraphStep(chars: string[], at: number, direction: number): number {
   const [a, b] = paragraphAt(chars, at);
   if (direction < 0) return at > a ? a : paragraphAt(chars, Math.max(0, a - 1))[0];
   return b < chars.length ? b + 1 : chars.length;
 }
 
-/// Move by word or paragraph, or to either end of the box; `extend` keeps the anchor.
 function jump(how: JumpHow, extend: boolean): Promise<void> {
   return serial(async () => {
     if (!selection.editing) return;
@@ -363,7 +293,6 @@ function jump(how: JumpHow, extend: boolean): Promise<void> {
   });
 }
 
-/// Tab: a list level down at a paragraph's start or over a selection, else a tab.
 function tab(): Promise<void> {
   return serial(async () => {
     if (!selection.editing) return;
@@ -377,8 +306,6 @@ function tab(): Promise<void> {
   });
 }
 
-/// Shift+Tab, and Alt+Shift+Left and Right: a list level up or down, in turn with
-/// the keys before it.
 function level(way: "up" | "down"): Promise<void> {
   return serial(() => levelNow(way));
 }
@@ -392,7 +319,6 @@ async function levelNow(way: "up" | "down"): Promise<void> {
   status(way === "up" ? "Increase List Level" : "Decrease List Level");
 }
 
-/// Ctrl+Backspace and Ctrl+Delete: delete to the start of the word, or to the next.
 function removeWord(direction: number): Promise<void> {
   return serial(async () => {
     const o = obj();
@@ -411,10 +337,8 @@ function removeWord(direction: number): Promise<void> {
 }
 
 let moveQueued: [number, number] | null = null;
-/// The pointer moved with the button down in a text box: extend the selection.
 export function pointerMove(p: [number, number]): void {
   if (!dragging || !selection.editing) return;
-  // Only the latest point matters; the engine is asked once per answer.
   const pending = moveQueued;
   moveQueued = p;
   if (pending) return;
@@ -431,8 +355,6 @@ export function pointerMove(p: [number, number]): void {
 
 export function pointerUp(): void { dragging = false; }
 
-/// A key typed while a text shape is selected but not open: open it at the end
-/// of its text and type the key there, as PowerPoint does.
 export function typeInto(part: number, node: number, key: string): void {
   input?.focus({ preventScroll: true });
   const ticket = ++opens;
@@ -447,21 +369,14 @@ export function typeInto(part: number, node: number, key: string): void {
   void insert(key);
 }
 
-/// What was typed after a press that is waiting for the slide's shapes to be read,
-/// as actions to run once the box is open; null when none is waiting.
 let held: (() => void)[] | null = null;
-/// Opens begun and not yet finished: keys typed meanwhile run after them.
 let opening = 0;
 
-/// A press is waiting for the shapes: take focus now and keep the keys
-/// typed meanwhile, so none is lost.
 export function hold(): void {
   held = held ?? [];
   input?.focus({ preventScroll: true });
 }
 
-/// The waiting press was replayed: run the held keys in the box it opened, or drop
-/// them if it opened none.
 export function release(opened: boolean): void {
   const heldKeys = held || [];
   held = null;
@@ -469,26 +384,18 @@ export function release(opened: boolean): void {
   else if (document.activeElement === input) surfaceOf().stage?.focus({ preventScroll: true });
 }
 
-/// Run `action` for a key now, or after the waiting press is replayed.
 function act(action: () => void): void {
   if (held !== null) held.push(action); else action();
 }
 
-/* ── Edits ──────────────────────────────────────────────────────────────── */
-
 let queue: Promise<void> = Promise.resolve();
-let tail: TypingJob | null = null;   // the typing job last queued, while nothing has been queued after it
-/// Edits run one after another, each seeing the caret the last one left.
+let tail: TypingJob | null = null;
 function serial(fn: () => Promise<void>): Promise<void> {
   tail = null;
   queue = queue.then(fn).catch((e: unknown) => status(`The edit could not be made: ${errorMessage(e)}`));
   return queue;
 }
 
-/// Replace the selection with `text`; `typing` joins keystrokes in one undo step.
-/// Keys typed while an edit is in flight join the typing queued last, so the stage
-/// is drawn once for them all; a key queued after Enter, Tab or any other edit
-/// starts its own, so nothing typed overtakes what came before it.
 function insert(text: string, typing = true): Promise<void> {
   if (typing) {
     if (tail && !tail.started) { tail.text += text; return queue; }
@@ -513,8 +420,6 @@ async function insertNow(text: string, typing: boolean): Promise<void> {
     typing = false;
   }
   await call("text_insert", part, node, start, text, typing);
-  // The caret moves past what was inserted; dropped control characters are
-  // found by the length, which is the engine's.
   const length = await call<number>("text_length", part, node);
   const at = Math.min(length, start + [...text].length);
   select({ anchor: at, focus: at });
@@ -539,7 +444,6 @@ function remove(direction: number): Promise<void> {
 }
 
 function toggle(which: number): Promise<void> {
-  // From the ribbon, the button took focus: the next key is the text's again.
   if (selection.editing) input?.focus({ preventScroll: true });
   return serial(async () => {
     const o = obj();
@@ -551,14 +455,8 @@ function toggle(which: number): Promise<void> {
   });
 }
 
-/* ── The Home tab's Font and Paragraph groups, and the clipboard ── */
-
-/// What the Font and Size boxes, alignment and Bullets show at the caret, or null.
 export const caretRunState = (): string[] | null => (selection.editing ? runState : null);
 
-/// Run one formatting call over the open box's selection, `fn(part, node, start,
-/// end)` returning whether it changed anything, and redraw. `whole`: the caret alone
-/// also counts (alignment and bullets act on its paragraph).
 export function formatSelection(
   fn: (part: number, node: number, start: number, end: number) => Promise<unknown> | unknown,
   whole = false,
@@ -574,9 +472,7 @@ export function formatSelection(
   });
 }
 
-/// The selected text, for Copy; empty when nothing is selected.
 export async function selectedText(): Promise<string> {
-  // After the keys before it: Ctrl+A then Ctrl+C copies what Ctrl+A selected.
   await queue.catch(() => {});
   const o = obj();
   if (!selection.editing || !o) return "";
@@ -586,20 +482,15 @@ export async function selectedText(): Promise<string> {
   return (await call<string>("text_slice", part, node, start, end)).replace(/\v/g, "\n");
 }
 
-/// Delete the selection, for Cut.
 export function cutSelection(): void {
   const [start, end] = textRange();
   if (start !== end) void remove(-1);
 }
 
-/// Paste plain text at the caret, replacing the selection.
 export function pasteText(text: string): void {
   if (selection.editing && text) act(() => { void insert(text.replace(/\r\n?/g, "\n"), false); });
 }
 
-/// Paste formatted text at the caret, replacing the selection, as one undo
-/// step: `rich` is `{ texts, looks, lists }` as the engine's `text_paste_rich` takes
-/// them. Resolves to whether it pasted.
 export function pasteRich(rich: RichPaste): Promise<boolean> {
   if (!selection.editing) return Promise.resolve(false);
   let done = false;
@@ -619,8 +510,6 @@ export function pasteRich(rich: RichPaste): Promise<boolean> {
   return queue.then(() => done);
 }
 
-/// Select `[anchor, focus]` in the open box: Paste Special puts back the selection a
-/// paste replaced.
 export function setRange(anchor: number, focus: number): Promise<void> {
   return serial(async () => {
     if (!selection.editing) return;
@@ -629,7 +518,6 @@ export function setRange(anchor: number, focus: number): Promise<void> {
   });
 }
 
-/// The open box's selection as `[part, node, start, end]`, or null.
 export function openRange(): [number, number, number, number] | null {
   const o = obj();
   if (!selection.editing || !o) return null;
@@ -637,9 +525,6 @@ export function openRange(): [number, number, number, number] | null {
   return [o[0], o[1], start, end];
 }
 
-/// Undo or redo from the open box, after every edit queued before it, so a key typed
-/// and Ctrl+Z pressed at once undo that key. Straight to the engine, not
-/// through the command's enabled state, which may not have heard the last edit yet.
 function history(id: "edit.undo" | "edit.redo"): void {
   void serial(async () => {
     await call("edit_break_typing").catch(() => {});
@@ -647,8 +532,6 @@ function history(id: "edit.undo" | "edit.redo"): void {
   });
 }
 
-/// The stage was drawn again, after an undo, a redo or a move: keep the caret
-/// inside the body, or close the box if its shape is gone.
 export function refresh(): void {
   if (!selection.editing) return;
   void serial(async () => {
@@ -665,7 +548,6 @@ export function refresh(): void {
   });
 }
 
-/// Move the caret; `extend` keeps the anchor, as Shift does.
 function move(how: MoveHow, extend: boolean): Promise<void> {
   return serial(async () => {
     const o = obj();
@@ -698,10 +580,7 @@ function selectAll(): Promise<void> {
   });
 }
 
-/* ── Keys ───────────────────────────────────────────────────────────────── */
-
 function onKeyDown(e: KeyboardEvent): void {
-  // A box being opened takes its keys too: each action runs after the open, in order.
   if (!(selection.editing || opening > 0 || held !== null) || composing || e.isComposing) return;
   if (held !== null) {
     const copy: KeyLike = { key: e.key, shiftKey: e.shiftKey, ctrlKey: e.ctrlKey, metaKey: e.metaKey, altKey: e.altKey };
@@ -709,11 +588,9 @@ function onKeyDown(e: KeyboardEvent): void {
     return;
   }
   if (keyAction(e, false)) { e.preventDefault(); e.stopPropagation(); return; }
-  // PowerPoint's other shortcuts, ahead of the browser.
   keys.handle(e);
 }
 
-/// The editing action of key `e`, run unless `probe`; whether the key has one.
 function keyAction(e: KeyLike, probe: boolean): boolean {
   const mod = (e.ctrlKey || e.metaKey) && !e.altKey;
   const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
@@ -724,7 +601,6 @@ function keyAction(e: KeyLike, probe: boolean): boolean {
   else if (mod && key === "z" && !e.shiftKey) f = () => history("edit.undo");
   else if (mod && (key === "y" || (key === "z" && e.shiftKey))) f = () => history("edit.redo");
   else if (mod && key === "a") f = selectAll;
-  // The hidden input holds no selection, so the browser fires no copy or cut of its own.
   else if (mod && key === "c" && !e.shiftKey) f = () => run("edit.copy");
   else if (mod && key === "x" && !e.shiftKey) f = () => run("edit.cut");
   else if (mod && key === "e") f = () => run("para.center");
@@ -745,8 +621,6 @@ function keyAction(e: KeyLike, probe: boolean): boolean {
   else if (e.key === "Backspace") f = () => remove(-1);
   else if (e.key === "Delete") f = () => remove(1);
   else if (e.key === "Enter") f = () => insert(e.shiftKey ? "\v" : "\n", false);
-  // Tab at a paragraph's start, or over a selection, demotes it a list level, and
-  // Shift+Tab promotes, as PowerPoint; elsewhere Tab types a tab.
   else if (e.key === "Tab" && e.shiftKey && !(e.ctrlKey || e.metaKey)) f = () => level("down");
   else if (e.key === "Tab" && !(e.ctrlKey || e.metaKey)) f = tab;
   else if (e.altKey && e.shiftKey && e.key === "ArrowRight") f = () => level("up");
@@ -769,11 +643,6 @@ function onInput(e: Event): void {
   if (text) act(() => { void insert(text); });
 }
 
-/* ── Commands ───────────────────────────────────────────────────────────── */
-
-/// Bold, Italic and Underline in the Home ribbon, through the registry. Undo and
-/// Redo are `editor.selection.js`'s, over the one history. Called by the core
-/// before it fills in the commands not built yet.
 export function registerTextCommands(): void {
   const open = (): boolean => !!state.deck && selection.editing;
   register("font.bold", { label: "Bold", shortcut: "Ctrl+B", enabled: open, checked: () => open() && !!(formatBits & 1), run: () => { void toggle(0); } });
@@ -781,15 +650,12 @@ export function registerTextCommands(): void {
   register("font.underline", { label: "Underline", shortcut: "Ctrl+U", enabled: open, checked: () => open() && !!(formatBits & 4), run: () => { void toggle(2); } });
 }
 
-/// A new deck, or another slide: no text is open.
 export function reset(): void {
   if (selection.editing) input?.blur();
   clearSelection();
   clearOverlay();
   window.clearInterval(blink);
 }
-
-/* ── Wiring ─────────────────────────────────────────────────────────────── */
 
 export function init(): void {
   const frame = surfaceOf().slideFrame;
@@ -818,8 +684,6 @@ export function init(): void {
     window.clearTimeout(settleTimer);
   }, { once: true });
 
-  // Presses on the slide are routed by `editor.selection.js`; one on the grey
-  // around it closes the box and clears the selection, as PowerPoint's.
   surfaceOf().stage?.addEventListener("pointerdown", (e) => {
     if (e.button !== 0 || !(e.target instanceof Element) || !e.target.isConnected || e.target.closest("#slide-frame")) return;
     stop();

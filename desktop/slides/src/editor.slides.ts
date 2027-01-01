@@ -87,8 +87,6 @@ function markThumb(): void {
   if (li instanceof HTMLElement) li.scrollIntoView({ block: "nearest" });
 }
 
-/* ── The stage ──────────────────────────────────────────────────────────── */
-
 function stageCssWidth(): number {
   const stage = surfaceOf().stage;
   const deck = state.deck;
@@ -119,7 +117,7 @@ async function drawStage({ quiet = false }: DrawStageOptions = {}): Promise<void
   if (!url) return;
   const next = new Image();
   next.src = url;
-  try { await next.decode(); } catch { /* shown as it is */ }
+  try { await next.decode(); } catch { }
   if (token !== stageToken) { URL.revokeObjectURL(url); return; }
   const img = surfaceOf().slideImg;
   if (!img) { URL.revokeObjectURL(url); return; }
@@ -190,8 +188,6 @@ export function relayout(): void {
   window.clearTimeout(relayoutTimer);
   relayoutTimer = window.setTimeout(() => { void drawStage(); }, 120);
 }
-
-/* ── Navigation ─────────────────────────────────────────────────────────── */
 
 export function go(i: number): void {
   if (!state.deck) return;

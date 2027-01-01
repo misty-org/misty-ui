@@ -33,11 +33,8 @@ export interface PageVersion {
 }
 
 export interface PageHost {
-  /** Stores a file and returns the reference the page keeps. */
   upload(file: File, onProgress?: (part: number) => void): Promise<Uploaded>;
-  /** The people who may be mentioned or assigned (`""` lists everyone). */
   members?(query: string): Promise<CanvasUser[] | null>;
-  /** From a stored reference to a URL this person can show. */
   resolveAsset?(src: string): string | null;
   unfurl?(url: string): Promise<Preview | null>;
   linkClick(url: string): void;

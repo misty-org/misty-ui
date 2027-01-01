@@ -126,8 +126,6 @@ export function chosen(state: EditorState): Range | null {
   return row && { from: row.pos, to: row.pos + row.node.nodeSize };
 }
 
-/* ---------- Moving ---------- */
-
 /** Puts rows under the one before them. Returns where they start, or null when they can't. */
 export function nest(tr: Transaction, { from, to }: Range): number | null {
   const above = rowBefore(tr.doc, from);
@@ -249,8 +247,6 @@ export function slideRows(editor: Editor, step: -1 | 1): boolean {
   return true;
 }
 
-/* ---------- Changing ---------- */
-
 export function removeRows(editor: Editor, { from, to }: Range) {
   const tr = editor.state.tr;
   const $from = tr.doc.resolve(from);
@@ -366,8 +362,6 @@ export function placeLine(editor: Editor, at: Range, attrs: Partial<LineAttrs>) 
   editor.view.dispatch(tr.scrollIntoView());
   editor.view.focus();
 }
-
-/* ---------- Links to a block ---------- */
 
 /** The row's id, given now when it has none. */
 export function rowId(editor: Editor, pos: number): string | null {

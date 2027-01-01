@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Add your own icon: the editor's side of `POST /v1/icons`. The server cleans
-// every file and writes the document's `icons` root; the editor never writes that root itself.
 import { IconError, type IconApi, type IconCheck } from "../../ui/index";
 import { apiFetch } from "./apiFetch";
 

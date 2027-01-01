@@ -25,8 +25,6 @@ export interface SheetsSurfaceRefs {
   sheetTabs: HTMLDivElement | null;
 }
 
-/** One open workbook's editor: its state, its page and its host. Two workbooks open at once have two scopes
- *  and share nothing. */
 export interface SheetsScope {
   readonly html: HTMLElement;
   readonly body: HTMLElement;
@@ -129,7 +127,6 @@ export function useSlice<T extends object, U>(slice: Slice<T>, selector: (state:
 
 export const bootSlice = defineSlice("boot", () => ({ booted: false }));
 
-/** Shared reactive UI state for the spreadsheet chrome, kept per open workbook. */
 export const chromeSlice = defineSlice("chrome", () => ({
   docName: "Untitled workbook",
   docState: "Saved",

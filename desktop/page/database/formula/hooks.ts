@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Loading the WASM engine on demand and computing a database's formula and rollup values.
-
 import { useCallback, useEffect, useMemo, useState } from "react";
 import * as Y from "yjs";
 import type { BlockEnv } from "../../ui/index";
@@ -19,10 +17,8 @@ export interface EngineState {
   retry: () => void;
 }
 
-/** True when a database has fields the engine computes or resolves. */
 export const needsEngine = (fields: DbField[]) => fields.some((f) => f.type === "formula" || f.type === "rollup" || f.type === "relation");
 
-/** Loads the engine once `needed` turns true (the first formula, relation or rollup field). */
 export function useEngine(needed: boolean): EngineState {
   const [st, setSt] = useState<{ status: EngineStatus; engine: Engine | null }>({ status: "idle", engine: null });
   const [attempt, setAttempt] = useState(0);
@@ -46,7 +42,6 @@ export function useEngine(needed: boolean): EngineState {
   return { ...st, retry };
 }
 
-/** Related databases' changes bump a counter so values follow them (DB-A3). */
 function useRelatedVersion(doc: Y.Doc, ids: string[]): number {
   const [n, setN] = useState(0);
   const key = ids.join(",");
@@ -87,7 +82,6 @@ export function relatedOf(doc: Y.Doc, db: DbSnapshot): Related {
   return out;
 }
 
-/** Engine output for the database, recomputed when it or a related database changes. */
 export function useComputed(doc: Y.Doc, db: DbSnapshot, env: BlockEnv, engine: Engine | null): ComputeOut | null {
   const relIds = useMemo(() => db.fields.filter((f) => f.type === "relation" && f.rel).map((f) => f.rel!.db), [db.fields]);
   const ver = useRelatedVersion(doc, relIds);

@@ -7,8 +7,8 @@ Distinct from the editor *chrome* fonts one directory up (`../inter-*.woff2`,
 None of these are in the WASM bundle, and none are `include_bytes!`-ed by Rust.
 They are fetched at runtime and registered into the engine's dynamic font
 registry through `WasmDocument.registerFont` / `registerFallbackFont` — the one
-host-populatable seam described in `crates/misty-docs-layout/src/font_registry.rs`.
-The manifest is [`../../../src/webFonts.mjs`](../../../src/web_fonts.mjs) and
+host-populatable seam described in `misty-office/src/docs/layout/font_registry.rs`.
+The manifest is [`../../../src/webFonts.ts`](../../../src/webFonts.ts) and
 it declares, for every face, the exact byte count and SHA-256 that
 `fetchFontBytes` verifies before any bytes reach the shaper.
 
@@ -21,11 +21,6 @@ markers needed a third-party request), it cost supply-chain integrity (the URL
 was commit-pinned but the bytes were never checked), and it leaked every
 reader's IP plus a profile of which scripts their documents contain to a third
 party.
-
-`../../../tests/web_fonts.test.mjs` asserts that no **committed** face's primary
-URL reaches a third-party host, that every committed file matches its declared
-hash, and that a deployment which declares the remaining four provisioned serves
-every one of the 23 itself.
 
 ## What is committed here, and what is not
 
@@ -78,7 +73,7 @@ document needs. Nothing here speculates about what the origin holds.
 
 Every face is **SIL Open Font License 1.1**, verified from each file's own
 `name` ID 13/14 licence record, as the bundled-font convention in
-`crates/misty-docs-layout/fonts/README.md` does. The OFL is permissive, governs
+`misty-office/assets/fonts/README.md` does. The OFL is permissive, governs
 only the font file and not this Apache-2.0 code, and carries no copyleft
 effect. The faces are redistributed unmodified.
 
@@ -91,7 +86,7 @@ effect. The faces are redistributed unmodified.
 
 **Roboto here is the OFL build, not the Apache-2.0 one.** Google Fonts
 relicensed Roboto to OFL-1.1 and serves it from its `ofl/` tree; the Roboto in
-`crates/misty-docs-layout/fonts/` is the older Apache-2.0 build and a different
+`misty-office/assets/fonts/` is the older Apache-2.0 build and a different
 file. Both are redistributable alongside an Apache-2.0 project; they are just
 not the same licence, and a reviewer reading one should not assume the other.
 
@@ -108,7 +103,7 @@ the OFL text with them; `OFL-1.1-Noto.txt` is that text.
 | CJK | `github.com/notofonts/noto-cjk`, `Sans/OTF/<Region>/`, commit `f8d157532fbfaeda587e826d4cd5b21a49186f7c` |
 | Colour emoji | `github.com/googlefonts/noto-emoji`, `fonts/Noto-COLRv1.ttf`, commit `8998f5dd683424a73e2314a8c1f1e359c19e8742` |
 
-Those commit shas live in `web_fonts.mjs` as the `*_REVISION` constants, so a
+Those commit shas live in `webFonts.ts` as the `*_REVISION` constants, so a
 re-fetch is reproducible and the provisioning tool cannot drift from this table.
 
 ## What this does and does not fix

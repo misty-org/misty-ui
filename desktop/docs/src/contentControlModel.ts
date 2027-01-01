@@ -1,14 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-// Content controls: the vocabulary and the arithmetic, with no DOM and no
-// engine.
-//
-// What lives here is every decision about a content control that can be stated
-// without a browser: which seven kinds Word's Developer ▸ Controls group inserts
-// and in what order, which command each one is, what filling a control of each
-// kind means, and how a date is written in a control's own date format. The DOM
-// half — the Insert dropdown, the properties dialog and the fill popover — is
-// `contentControls.mjs`; the engine half is `crates/misty-docs-wasm/src/
-// content_controls.rs`.
 
 export interface ControlKind {
   readonly kind: string;
@@ -46,10 +36,6 @@ export interface ContentControl {
 
 export type FillMode = "list" | "combo" | "date" | "picture" | "checkbox" | "text";
 
-/** Word's Developer ▸ Controls, in Word's order. `kind` is the engine's token,
- *  `command` the editor's, and `placeholderKey` the localised prompt an empty
- *  control is inserted holding — Word's own words ("Click or tap here to enter
- *  text.", "Choose an item.", "Click or tap to enter a date."). */
 export const CONTROL_KINDS: readonly ControlKind[] = Object.freeze([
   Object.freeze({ kind: "richText", command: "controls.insert.richText", labelKey: "controls.kind.richText", icon: "text_snippet", placeholderKey: "controls.placeholder.text", kw: "rich text content control form field formatted" }),
   Object.freeze({ kind: "plainText", command: "controls.insert.plainText", labelKey: "controls.kind.plainText", icon: "short_text", placeholderKey: "controls.placeholder.text", kw: "plain text content control form field input box" }),
@@ -60,7 +46,6 @@ export const CONTROL_KINDS: readonly ControlKind[] = Object.freeze([
   Object.freeze({ kind: "date", command: "controls.insert.date", labelKey: "controls.kind.date", icon: "event", placeholderKey: "controls.placeholder.date", kw: "date picker calendar day content control form field" }),
 ]);
 
-/** The date formats the properties dialog offers, Word's list for English. */
 export const DATE_FORMATS: readonly string[] = Object.freeze([
   "M/d/yyyy",
   "dddd, MMMM d, yyyy",
@@ -76,9 +61,6 @@ export const DATE_FORMATS: readonly string[] = Object.freeze([
   "dd/MM/yyyy",
 ]);
 
-/** How a control is filled: `list` (choose an entry), `combo` (choose or
- *  type), `date`, `picture`, `checkbox`, `text` (type), or `null` for a
- *  container that is not a field (group, repeating section, gallery). */
 export function fillModeOf(control: { kind?: string } | null | undefined): FillMode | null {
   switch (control?.kind) {
     case "dropDownList":
@@ -99,23 +81,11 @@ export function fillModeOf(control: { kind?: string } | null | undefined): FillM
   }
 }
 
-/** Whether a click on the control opens a chooser rather than placing a caret:
- *  a list, a date and a picture are chosen, not typed. A combo box is typed
- *  into as well, so a click places the caret and Alt+Down opens its list. */
 export function clickOpensChooser(control: { kind?: string } | null | undefined): boolean {
   const mode = fillModeOf(control);
   return mode === "list" || mode === "date" || mode === "picture";
 }
 
-/**
- * The list entries the dialog edits, normalised the way Word stores them: an
- * entry with no display text shows its value, an empty value is kept (Word's
- * own "Choose an item." entry has one), and an entry with neither is dropped.
- * Order is kept.
- *
- * @param {ReadonlyArray<{display?: string, value?: string}>} rows
- * @returns {Array<{display: string, value: string}>}
- */
 export function normaliseItems(rows: ReadonlyArray<{ display?: string; value?: string } | null | undefined> | null | undefined): ControlItem[] {
   const out: ControlItem[] = [];
   for (const row of rows ?? []) {
@@ -127,28 +97,8 @@ export function normaliseItems(rows: ReadonlyArray<{ display?: string; value?: s
   return out;
 }
 
-/** Two digits. */
 const pad = (n: number) => String(n).padStart(2, "0");
 
-/**
- * A date written in a Word date picture (`w:dateFormat`), in `locale`.
- *
- * The tokens are Word's: `d`/`dd` the day, `ddd`/`dddd` the weekday's short and
- * full name, `M`/`MM` the month number, `MMM`/`MMMM` its short and full name,
- * `yy`/`yyyy` the year, `h`/`hh`/`H`/`HH`/`mm`/`ss` the time and `am/pm` or `AM/PM`
- * the half of the day. Text in single quotes is literal, as is every character
- * that is not a token. Names come from `Intl`, so a French reader's control says
- * "mars" where an English one says "March".
- *
- * The date is read in UTC: a date picker stores a calendar day
- * (`2026-03-05T00:00:00Z`), and reading it in local time would show the 4th to
- * a reader west of Greenwich.
- *
- * @param {Date} date
- * @param {string} picture
- * @param {string} [locale]
- * @returns {string}
- */
 export function formatWordDate(date: Date, picture: string, locale: string = "en"): string {
   const name = (options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" }).format(date);
   const day = date.getUTCDate();
@@ -198,8 +148,6 @@ export function formatWordDate(date: Date, picture: string, locale: string = "en
   return out;
 }
 
-/** `YYYY-MM-DD` from an `<input type="date">`, as the ISO date-time Word
- *  stores in `w:fullDate`; `null` for anything else. */
 export function isoFromDateInput(value: string | null | undefined): string | null {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value ?? ""));
   if (!match) return null;
@@ -208,15 +156,11 @@ export function isoFromDateInput(value: string | null | undefined): string | nul
   return `${match[1]}-${match[2]}-${match[3]}T00:00:00Z`;
 }
 
-/** The `<input type="date">` value for a stored `w:fullDate`, or "". */
 export function dateInputFromIso(iso: string | null | undefined): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(iso ?? ""));
   return match ? `${match[1]}-${match[2]}-${match[3]}` : "";
 }
 
-/** The properties-dialog patch for the engine, from the dialog's fields. Only
- *  the fields the control's kind has are sent: a list for a list, a date format
- *  for a date picker. */
 export interface PropertiesFields {
   title?: string;
   tag?: string;

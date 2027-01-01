@@ -6,7 +6,6 @@ import type * as Database from "../../database/index";
 
 let db: Promise<typeof Database> | null = null;
 
-// A failed load is forgotten so the next attempt fetches again (placeholder retry).
 export const loadDatabase = () => (db ??= import("../../database/index").catch((e) => ((db = null), Promise.reject(e))));
 
 export interface BlockData {

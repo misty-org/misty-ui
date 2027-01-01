@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Save and export: exporting the document in a chosen format, and Save itself.
-// Moved out of `main.js` unchanged; it reaches the rest of the
-// editor only through the context `ed`.
+
 import type { WasmDocument, WasmExportArtifact } from "../pkg/misty_docs_wasm";
 import { docsHost } from "./docsHost";
 import { downloadBytes } from "./saveFormats";
@@ -19,11 +17,8 @@ export interface SaveContext {
   saveBtn?: HTMLElement | null;
 }
 
-/** Installs this domain on the editor context `ed` and returns what the rest
- *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createSave(ed: SaveContext) {
   const docs = docsHost();
-  /** Exports and downloads the document. */
   function exportDocumentAs(targetFormat: string, intent = "export") {
     if (!ed.doc || !targetFormat) return;
     try {
@@ -41,7 +36,7 @@ export function createSave(ed: SaveContext) {
       const mimeType = artifact.mimeType;
       const extension = artifact.suggestedExtension;
       const report = artifact.reportJson;
-      const findings = findingTotals(report).headline; // the chip's count: Word's bookkeeping excluded
+      const findings = findingTotals(report).headline;
       artifact.free();
       const named = downloadNameForFormat(ed.currentName, extension);
       const host = intent === "save" ? docs : null;
@@ -59,12 +54,10 @@ export function createSave(ed: SaveContext) {
     }
   }
 
-  /** Saves using the format chosen in the Save-format selector (default: source). */
   function saveDocument() {
     exportDocumentAs(ed.saveFormatEl && ed.saveFormatEl.value ? ed.saveFormatEl.value : ed.currentSourceFormat, "save");
   }
   ed.saveBtn?.addEventListener("click", saveDocument);
 
-  /** Moves the caret to an engine Caret result (document bounds). Shift extends. */
   return { exportDocumentAs, saveDocument };
 }

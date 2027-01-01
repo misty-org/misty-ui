@@ -1,12 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The basic text nodes and marks: StarterKit's extensions in its order, minus
-// undo/redo (Yjs owns history), its code block (CanvasCodeBlock in nodes.tsx) and
-// the drop / gap cursors (plugins only, registered by late.ts after first
-// paint). `link` is our linkify-free mark (link.ts). StarterKit itself would
-// bundle @tiptap/extension-link and linkifyjs into the initial JS.
-// Package subpaths, because the package indexes keep every extension they
-// define. schema.test.ts checks the schema still equals StarterKit's.
 import { Blockquote } from "@tiptap/extension-blockquote";
 import { Bold } from "@tiptap/extension-bold";
 import { Code } from "@tiptap/extension-code";

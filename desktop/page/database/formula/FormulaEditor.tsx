@@ -1,11 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The formula editor: a code field with syntax colour, checked by the
-// engine as you type; the inferred type and the first row's value under it; autocomplete of
-// functions and fields with signature help; the error inline at its position; Save disabled
-// while there is an error (no "save anyway"); Ctrl+Enter saves, Esc cancels. On a phone a row
-// of insert chips sits above the keyboard.
-
 import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import type { DbField, DbSnapshot } from "../types";
 import { computedValue, TYPE_WORD } from "./cells";
@@ -17,7 +11,6 @@ interface Tok {
   s: string;
 }
 
-/** Colouring only; the engine decides what the formula means. */
 export function tokens(src: string): Tok[] {
   const out: Tok[] = [];
   const re = /("(?:[^"]|"")*"?)|(\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|\.\d+)|([A-Za-z_][\w.]*)(?=\s*\()|([A-Za-z_][\w.]*)|(\s+)|(.)/g;
@@ -43,7 +36,6 @@ function Highlight({ src, errAt }: { src: string; errAt: number | null }): React
   return <>{parts}{"\n"}</>;
 }
 
-/** The word being typed at the caret, and the function call the caret is inside. */
 export function caretInfo(src: string, caret: number): { word: string; from: number; inProp: boolean; call: string | null } {
   const before = src.slice(0, caret);
   const pm = /prop\(\s*"([^"]*)$/i.exec(before);

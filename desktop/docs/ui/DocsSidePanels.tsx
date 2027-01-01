@@ -63,14 +63,12 @@ export function DocsSidePanels() {
   // Local snapshot versions
   const [versions, setVersions] = useState<Array<{ id: string; label: string; bytes: Uint8Array }>>([]);
 
-  // Paragraph controls
   const [lineSpacing, setLineSpacing] = useState("1.15");
   const [spaceBefore, setSpaceBefore] = useState("0");
   const [spaceAfter, setSpaceAfter] = useState("8");
   const [leftIndent, setLeftIndent] = useState("0");
   const [firstIndent, setFirstIndent] = useState("0");
 
-  // Document properties
   const [propTitle, setPropTitle] = useState("");
   const [propAuthor, setPropAuthor] = useState("");
   const [propSubject, setPropSubject] = useState("");
@@ -160,7 +158,6 @@ export function DocsSidePanels() {
       onClose={() => closeDocsPanel(scope)}
       widthClass="w-[280px]"
     >
-      {/* OUTLINE */}
       {panel === "outline" ? (
         <div className="flex flex-col gap-1">
           {headings.length === 0 ? (
@@ -188,7 +185,6 @@ export function DocsSidePanels() {
         </div>
       ) : null}
 
-      {/* PAGES */}
       {panel === "pages" ? (
         <div className="flex flex-col gap-2">
           {(ed?.pages ?? []).map((p, idx) => (
@@ -354,7 +350,6 @@ export function DocsSidePanels() {
         </div>
       ) : null}
 
-      {/* FIND & REPLACE */}
       {panel === "find" ? (
         <div className="flex flex-col gap-3">
           <div>
@@ -407,7 +402,6 @@ export function DocsSidePanels() {
         </div>
       ) : null}
 
-      {/* VERSIONS */}
       {panel === "versions" ? (
         <div className="flex flex-col gap-3">
           <Button
@@ -455,7 +449,6 @@ export function DocsSidePanels() {
         </div>
       ) : null}
 
-      {/* COMPARE */}
       {panel === "compare" ? (
         <div className="flex flex-col gap-3">
           <p className="text-[12px] text-[var(--misty-theme-text-muted)]">
@@ -488,7 +481,6 @@ export function DocsSidePanels() {
         </div>
       ) : null}
 
-      {/* PARAGRAPH */}
       {panel === "paragraph" ? (
         <div className="flex flex-col gap-3">
           <div>
@@ -553,7 +545,6 @@ export function DocsSidePanels() {
         </div>
       ) : null}
 
-      {/* TABLE */}
       {panel === "table" ? (
         <div className="flex flex-col gap-2">
           <div className="grid grid-cols-2 gap-1.5">
@@ -585,7 +576,6 @@ export function DocsSidePanels() {
         </div>
       ) : null}
 
-      {/* OBJECT */}
       {panel === "object" ? (
         <div className="flex flex-col gap-2">
           <p className="text-[12px] text-[var(--misty-theme-text-muted)]">
@@ -603,7 +593,6 @@ export function DocsSidePanels() {
         </div>
       ) : null}
 
-      {/* CHART */}
       {panel === "chart" ? (
         <div className="flex flex-col gap-2">
           <p className="text-[12px] text-[var(--misty-theme-text-muted)]">
@@ -615,7 +604,6 @@ export function DocsSidePanels() {
         </div>
       ) : null}
 
-      {/* PROPERTIES */}
       {panel === "properties" ? (
         <div className="flex flex-col gap-2.5">
           <div>
@@ -655,7 +643,6 @@ export function DocsSidePanels() {
         </div>
       ) : null}
 
-      {/* SETTINGS */}
       {panel === "settings" ? (
         <div className="flex flex-col gap-3 text-[12px]">
           <label className="flex items-center justify-between">

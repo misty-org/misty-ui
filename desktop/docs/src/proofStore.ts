@@ -1,34 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Where an installed language pack lives: the `misty-docs-proofing` database.
-//
-// "Storage choices": *"a separate database such as `misty-docs-proofing` reduces
-// migration coupling"*. That is a deliberate departure from the rule `drafts.mjs`
-// records for the personal dictionary and version history — **one store, the
-// misty-sheets shape (the owner's decision)** — and the reason it is a departure
-// rather than an oversight is a difference in LIFETIME, not in tidiness:
-//
-//   * a pack is **disposable and reconstructible**. It can be evicted, thrown
-//     away on a schema change, or deleted wholesale to reclaim space, and the
-//     only cost is a download;
-//   * a draft, a version checkpoint and the user's own words are **valuable user
-//     data**. Nothing about a pack may ever be a reason to touch them.
-//
-// Putting the two in one database means every pack schema bump is a version bump
-// on the database holding unsaved work, and a blocked upgrade there reports
-// "Autosave unavailable" (see `DRAFT_DB_VERSION`'s note). Trading that risk for a
-// second `indexedDB.open` is the right trade, and it is the trade the design
-// asked for.
-//
-// `indexedDB` is INJECTED, here for the same three reasons it is in `drafts.mjs`
-// and one more: the design says a host supplies storage, so an embed that
-// forbids IndexedDB must be able to hand over a store of its own shape rather
-// than have this module reach for a global that is not there.
-
 import { idbCommitted, idbRequest } from "./drafts";
 import type { PackProvenance, PackRecord } from "./proofPacks";
 
-/** A pack row in `packs`. */
 export interface StoredPack {
   packId: string;
   locale: string;
@@ -40,7 +14,6 @@ export interface StoredPack {
   installedAt?: number;
 }
 
-/** A pointer row in `activePack`. */
 interface ActivePointer {
   locale: string;
   packId: string;
@@ -48,14 +21,12 @@ interface ActivePointer {
   previousVersion: string;
 }
 
-/** A word row in `packWords`. */
 interface WordsRow {
   packId: string;
   packVersion: string;
   words: string[];
 }
 
-/** What `installed()` lists for one pack. */
 export interface InstalledPack {
   packId: string;
   locale: string;
@@ -67,7 +38,6 @@ export interface InstalledPack {
   installedAt: number;
 }
 
-/** The API `openProofStore` returns. */
 export interface ProofStore {
   installed(): Promise<InstalledPack[]>;
   words(packId: string): Promise<string[]>;
@@ -79,53 +49,28 @@ export interface ProofStore {
   close(): void;
 }
 
-/** `openProofStore`'s options. */
 export interface ProofStoreOptions {
   indexedDB?: IDBFactory | null;
   name?: string;
 }
 
-
 export const PROOF_DB_NAME = "misty-docs-proofing";
 
-/** Schema 1. Three stores, and the split between them is the same one drafts
- *  and version history use, for the same reason: listing what is installed must
- *  cost kilobytes, so nothing that lists packs may touch a word list. */
 export const PROOF_DB_VERSION = 1;
 
-/** One row per installed pack, keyed by `packId`: identity, version, size,
- *  provenance, and the pointer to its word rows. Small. */
 export const PACKS_STORE = "packs";
 
-/** The word lists, keyed by `wordsKey(packId, packVersion)`. Out of line, because the
- *  key names a VERSION: staging a new version writes a new row and cannot
- *  overwrite the one currently in use, which is most of how the rollback below
- *  works without a copy. */
 export const WORDS_STORE = "packWords";
 
-/** `locale -> { packId, packVersion, previousVersion }`. THE pointer. One
- *  `put` into this store is what "activate" means, and it is why activation is
- *  atomic rather than careful. */
 export const ACTIVE_STORE = "activePack";
 
-/** Joins a two-part key. Written as an escape and never as a raw byte: a
- *  literal NUL makes git classify the file as binary and stop showing its
- *  diffs, and `tests/source_bytes.test.mjs` fails the build if one appears
- *  anywhere in the editor's source. */
 const KEY_SEP = "\u0000";
 
-/** The row key for one pack version's words. */
 export function wordsKey(packId: string, packVersion: string): string {
   return `${packId}${KEY_SEP}${packVersion}`;
 }
 
 function upgrade(database: IDBDatabase) {
-  // Every branch is `if (!contains)`, the shape `drafts.mjs` uses: an upgrade
-  // adds what is missing and never recreates what is there. A pack is
-  // reconstructible, so this matters less here than it does for drafts — but a
-  // schema sweep that silently deleted an installed pack would present as
-  // spelling quietly getting worse after a deploy, and "quietly" is the failure
-  // mode the design forbids.
   if (!database.objectStoreNames.contains(PACKS_STORE)) {
     database.createObjectStore(PACKS_STORE, { keyPath: "packId" });
   }
@@ -148,26 +93,12 @@ async function openDatabase(indexedDB: IDBFactory | null | undefined, name: stri
   });
 }
 
-/**
- * Opens the proofing store and returns the small API the installer and the SDK
- * use.
- *
- * Every method rejects rather than swallowing, for the reason the design
- * gives about the personal dictionary: a pack the user was told was installed
- * and which was not stored is a lie that survives until the next reload.
- */
 export async function openProofStore({
   indexedDB: idb,
   name = PROOF_DB_NAME,
 }: ProofStoreOptions = {}): Promise<ProofStore> {
   const db = await openDatabase(idb, name);
 
-  /** `packId -> record` for every ACTIVE pack, in `packId` order.
-   *
-   *  "Active" and not "present": a staged version that never got promoted has a
-   *  words row and no pointer, and reporting it as installed is exactly the lie
-   *  the staging namespace exists to avoid. O(installed packs) — one row per
-   *  locale — and nothing here reads a word list. */
   async function activeRecords(): Promise<StoredPack[]> {
     const tx = db.transaction([ACTIVE_STORE, PACKS_STORE], "readonly");
     const pointers = (await idbRequest(tx.objectStore(ACTIVE_STORE).getAll())) as ActivePointer[];
@@ -185,8 +116,6 @@ export async function openProofStore({
   }
 
   return {
-    /** What is installed and active: identity, version, size, provenance and
-     *  word COUNT — never the words. The dialog renders from this. */
     async installed(): Promise<InstalledPack[]> {
       return (await activeRecords()).map((pack) => ({
         packId: pack.packId,
@@ -200,8 +129,6 @@ export async function openProofStore({
       }));
     },
 
-    /** The word list of an active pack, as an array, or `[]`. Read once per
-     *  session and handed to the worker; nothing on the keystroke path calls it. */
     async words(packId: string): Promise<string[]> {
       const tx = db.transaction([ACTIVE_STORE, PACKS_STORE, WORDS_STORE], "readonly");
       const pack = (await idbRequest(tx.objectStore(PACKS_STORE).get(packId))) as StoredPack | undefined;
@@ -218,13 +145,6 @@ export async function openProofStore({
       return row?.words ?? [];
     },
 
-    /**
-     * Step 5 of the design — writes the new version into its OWN namespace.
-     *
-     * The key carries the version, so this cannot overwrite the version in use.
-     * Nothing points at it yet, so nothing reads it yet, so a crash here is
-     * invisible to the reader and a retry is idempotent.
-     */
     async stage(record: PackRecord): Promise<void> {
       const tx = db.transaction(WORDS_STORE, "readwrite");
       tx.objectStore(WORDS_STORE).put(
@@ -234,22 +154,6 @@ export async function openProofStore({
       await idbCommitted(tx);
     },
 
-    /**
-     * Step 7 — the atomic switch.
-     *
-     * ONE readwrite transaction writes the pack record and flips the pointer,
-     * awaited on `oncomplete` rather than on the last `put`'s `onsuccess`: a put
-     * that succeeds in a transaction that then aborts is not an activation, and
-     * the whole atomicity claim rests on awaiting the commit (`idbCommitted`'s
-     * own note says the same thing about version history).
-     *
-     * The PREVIOUS version's words row is deliberately left in place, and the
-     * pointer remembers its version. That is the rollback of the design
-     * ("update rollback") and it costs one extra word list per updated pack
-     * until `forget` sweeps it — which is the right trade, because the failure it
-     * covers is "the new version is bad and the reader has no proofing until they
-     * find a network".
-     */
     async activate(record: PackRecord, now = 0): Promise<void> {
       const tx = db.transaction([PACKS_STORE, ACTIVE_STORE], "readwrite");
       const previous = (await idbRequest(tx.objectStore(ACTIVE_STORE).get(record.locale))) as
@@ -275,14 +179,6 @@ export async function openProofStore({
       await idbCommitted(tx);
     },
 
-    /**
-     * Rolls one locale back to the version it was on before the last activation.
-     *
-     * Only possible while the previous version's words row is still there, which
-     * is what `activate` retains it for. Returns the version it went back to, or
-     * `""` when there was nothing to go back to — a caller that cannot tell those
-     * apart would report a rollback that did not happen.
-     */
     async rollback(locale: string): Promise<string> {
       const tx = db.transaction([PACKS_STORE, ACTIVE_STORE, WORDS_STORE], "readwrite");
       const pointer = (await idbRequest(tx.objectStore(ACTIVE_STORE).get(locale))) as
@@ -314,8 +210,6 @@ export async function openProofStore({
       return target;
     },
 
-    /** Drops a STAGED version that never became active. Called by the installer's
-     *  cleanup step on both paths, so a refused install leaves nothing behind. */
     async discard(packId: string): Promise<void> {
       if (!packId) return;
       const tx = db.transaction([PACKS_STORE, ACTIVE_STORE, WORDS_STORE], "readwrite");
@@ -339,9 +233,6 @@ export async function openProofStore({
       await idbCommitted(tx);
     },
 
-    /** Removes a pack completely: its pointer, its record and every version of
-     *  its words. The pointer goes FIRST in the same transaction, so a reader
-     *  can never see a record with no words behind it. */
     async remove(packId: string): Promise<boolean> {
       const tx = db.transaction([PACKS_STORE, ACTIVE_STORE, WORDS_STORE], "readwrite");
       const pack = (await idbRequest(tx.objectStore(PACKS_STORE).get(packId))) as StoredPack | undefined;

@@ -1,15 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// "Page X of Y" follows the reader while scrolling.
-//
-// The status bar's page number followed only the caret, so scrolling to page 6
-// still said "Page 1 of 14". Word shows the page most in view
-// while you scroll; the caret's page comes back the moment the caret moves or
-// typing starts, because `main.js`'s `updatePageNumber` runs on every
-// selection repaint and writes the caret's page as before. This only adds the
-// scroll half.
-//
-// Complexity: O(materialized sheets) per animation frame of scrolling, a
-// handful of rectangles; no document call except the page total.
+
 import { pageIndicator } from "./statusCounts";
 import { reflectPageIndicator } from "./footerWiring";
 import { pageTotalLabel } from "./backgroundMeasure";
@@ -42,13 +32,6 @@ export interface PageInView {
   update(): void;
 }
 
-/**
- * The 0-based index (into `sheets`) of the sheet with the largest visible area
- * in `view`, or -1 when none is visible. Pure, for its test.
- *
- * @param {Array<{top:number,bottom:number,left:number,right:number}>} sheets
- * @param {{top:number,bottom:number,left:number,right:number}} view
- */
 export function dominantSheet(sheets: readonly SheetRect[], view: SheetRect): number {
   let best = -1;
   let bestArea = 0;

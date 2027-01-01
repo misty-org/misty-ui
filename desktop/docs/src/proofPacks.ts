@@ -1,55 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Language packs: the manifest, the policy, and the eight-step install, as a
-// state machine over injected effects.
-//
-// The owner's architecture of 2026-09-28. This is
-// Increment B — installation — and it is the half of the pack system that
-// DECIDES things: what a manifest may say, where an asset may be fetched from,
-// how much room a pack may take, what each refusal is called, and in what order
-// the eight steps of the design run. Where the bytes actually come from and
-// where they are kept is `proofStore.mjs` and `proofSdk.mjs`.
-//
-// ## Why this file is pure, and what that costs the caller
-//
-// It is in `PURE_MODULES`, for the same three reasons `proofProtocol.mjs` is,
-// plus one that is specific to installation:
-//
-//   * Network and storage are injected by the host.** A pack may
-//     be served from the editor's own origin, from a host's CDN, or handed over
-//     as bytes by an embedder that allows no network at all. A module that
-//     reached for `fetch` could not serve the third case, and the third case is
-//     the one an enterprise embed actually asks for.
-//   * **`digest` is injected too**, and that is not only about purity: a module
-//     that reached a crypto global would trip the `BROWSER_GLOBALS` guard in
-//     `module_seams.test.mjs`, and — more usefully — a test could not then drive
-//     a checksum MISMATCH without corrupting a real file. Injecting it makes the
-//     corrupted-download path ("corrupted hash") a two-line test
-//     rather than a fixture nobody writes.
-//   * A refusal that only a browser can produce is a refusal nobody unit-tests.
-//     Every one of the codes below is reachable from node.
-//
-// ## The known pattern this is, before any of it was invented
-//
-// Nothing here is new: it is a **staged, atomically-promoted,
-// content-addressed cache** — the shape a package manager, a service worker's
-// install/activate pair, and an atomic file rename all use. Fetch into a
-// temporary namespace, verify against a digest declared out of band, prove the
-// result works, flip ONE pointer, then sweep. The properties that matters come
-// from the shape and not from care: a failure before the flip cannot be
-// observed, and the previous version stays usable throughout.
-//
-// The one place it departs from a package manager is the SELF-TEST between
-// prepare and activate. A package manager trusts its checksum; a proofing pack
-// cannot, because a pack that is byte-perfect and semantically empty is
-// indistinguishable, to a reader, from a pack that works — the same failure the
-// design forbids ("a document that is silently unchecked is
-// indistinguishable from a clean one"). So a pack carries examples it must get
-// right, and getting them wrong is a refusal rather than an activation.
-
 import { BASIC_PACK_VERSION } from "./proofProtocol";
 
-/** A refusal: the shape every entry point here returns when it says no. */
 export interface PackRefusal {
   readonly ok: false;
   readonly code: string;
@@ -57,7 +9,6 @@ export interface PackRefusal {
   readonly detail: Readonly<Record<string, unknown>>;
 }
 
-/** One asset of a validated manifest. */
 export interface PackAsset {
   readonly id: string;
   readonly url: string;
@@ -66,7 +17,6 @@ export interface PackAsset {
   readonly format: string;
 }
 
-/** One provenance entry of a validated manifest. */
 export interface PackProvenance {
   readonly name: string;
   readonly version: string;
@@ -74,13 +24,11 @@ export interface PackProvenance {
   readonly url: string;
 }
 
-/** A pack's own examples. */
 export interface PackSelfTestExamples {
   readonly known: readonly unknown[];
   readonly unknown: readonly unknown[];
 }
 
-/** A manifest as `validateManifest` normalizes it. */
 export interface PackManifest {
   readonly schemaVersion: number;
   readonly packId: string;
@@ -93,24 +41,20 @@ export interface PackManifest {
   readonly selfTest: PackSelfTestExamples;
 }
 
-/** Where a manifest may fetch from. */
 export interface PackUrlPolicy {
   origin?: string;
   allowedOrigins?: string[];
 }
 
-/** `validateManifest`'s options. */
 export interface PackManifestOptions extends PackUrlPolicy {
   locale?: string;
 }
 
-/** What `StorageManager.estimate()` reports. */
 export interface PackStorageEstimate {
   quota?: unknown;
   usage?: unknown;
 }
 
-/** A budget that fits. */
 export interface PackQuotaPlan {
   readonly ok: true;
   readonly measured: boolean;
@@ -118,7 +62,6 @@ export interface PackQuotaPlan {
   readonly freeBytes?: number;
 }
 
-/** The record a pack is staged and activated as. */
 export interface PackRecord {
   readonly packId: string;
   readonly locale: string;
@@ -129,20 +72,17 @@ export interface PackRecord {
   readonly words: readonly string[];
 }
 
-/** What `fetchAsset` hands back. */
 export interface PackFetchResult {
   bytes: ArrayBuffer | ArrayBufferView | { byteLength?: number; length?: number };
   text?: string;
 }
 
-/** The pack store the installer writes through: the `proof_store` shape. */
 export interface PackInstallerStore {
   stage?(record: PackRecord): Promise<void> | void;
   activate?(record: PackRecord): Promise<void> | void;
   discard?(packId: string): Promise<void> | void;
 }
 
-/** The installer's whole contact with the world. */
 export interface PackInstallerEffects {
   permit?(request: { locale: string; packId: string; bytes: number }): Promise<boolean> | boolean;
   estimate?(): Promise<PackStorageEstimate | null | undefined> | PackStorageEstimate | null | undefined;
@@ -155,17 +95,14 @@ export interface PackInstallerEffects {
   onStep?(step: string, info: Record<string, unknown>): void;
 }
 
-/** One install. */
 export interface PackInstallRequest extends PackUrlPolicy {
   manifest: unknown;
   locale?: string;
   signal?: AbortSignal;
 }
 
-/** One entry of an installer's trace. */
 export type PackTraceEntry = Readonly<{ step: string } & Record<string, unknown>>;
 
-/** An install that worked. */
 export interface PackInstallSuccess {
   readonly ok: true;
   readonly pack: PackRecord;
@@ -173,10 +110,8 @@ export interface PackInstallSuccess {
   readonly trace: readonly PackTraceEntry[];
 }
 
-/** An install that was refused. */
 export type PackInstallRefusal = PackRefusal & { readonly trace: readonly PackTraceEntry[] };
 
-/** The installer `createPackInstaller` returns. */
 export interface PackInstaller {
   steps: typeof PACK_STEPS;
   trace: PackTraceEntry[];
@@ -197,7 +132,6 @@ type PackStepOutcome = PackInstallState | PackRefusal;
 
 type PackStepName = (typeof PACK_STEPS)[number];
 
-/** A field of a manifest that arrived as data. */
 type ManifestFields = Record<string, unknown>;
 
 function errorText(error: unknown): string {
@@ -209,120 +143,40 @@ function byteLength(bytes: PackFetchResult["bytes"]): number {
   return sized.byteLength ?? sized.length ?? 0;
 }
 
-/** The manifest shape this build understands. A pack declaring
- *  anything else is refused by NAME rather than parsed hopefully. */
 export const PACK_SCHEMA_VERSION = 1;
 
-/** The proofing engine API a pack declares it works against. A pack's
- *  `engineApiRange` is `"N"` or `"N-M"` over this integer; it is deliberately
- *  not semver, because there is exactly one number that matters — the shape of
- *  the resources message the worker will be handed — and a range grammar nobody
- *  needs is a range grammar with bugs in it. */
 export const PACK_ENGINE_API = 1;
 
-/** The ceiling on one language's installed pack, in bytes.
- *
- *  From the owner on 2026-09-29: **~50 MB per language on the lowest supported
- *  device**. That is a CAP to design tiers against, not a target, and it does
- *  not remove the measurement obligation — cold load and worker memory are
- *  still instrumented per pack. It is enforced here, before a single byte is
- *  fetched, from the manifest's own declared sizes: refusing a 400 MB pack
- *  after downloading it is not a refusal, it is a bill. */
 export const PACK_SIZE_CEILING_BYTES = 50 * 1024 * 1024;
 
-/** Room left unspent in the origin's quota after an install.
- *
- *  Browser storage is quota-bound and evictable, and the data
- *  that must survive an eviction is the USER's — their own words, their
- *  settings, their unsaved drafts. A pack is disposable and reconstructible by
- *  construction, so an install that filled the quota to the brim would be
- *  trading valuable data for replaceable data. This is what stops it. */
 export const PACK_QUOTA_HEADROOM_BYTES = 8 * 1024 * 1024;
 
-/** Asset formats this build can parse. An unknown format is refused BEFORE the
- *  bytes are looked at, which is the "bounded asset parsing" of the design.
- *
- *  `words-plain-1` is one NFC word per line, newline-separated, sorted, no
- *  sections — the shape `dict/glossary.txt` already has, deliberately, so the
- *  supplement tier needs no second parser. */
 export const PACK_ASSET_FORMATS: readonly string[] = Object.freeze(["words-plain-1"]);
 
-/** The capabilities a pack may claim. Increment B ships only
- *  `spelling`; the other three are listed because the manifest may declare them
- *  and a pack that claims one this build cannot honour must be refused rather
- *  than silently half-installed. */
 export const PACK_CAPABILITIES: readonly string[] = Object.freeze(["spelling", "grammar", "context", "consistency"]);
 
-/** Capabilities this build can actually act on. */
 export const PACK_SUPPORTED_CAPABILITIES: readonly string[] = Object.freeze(["spelling"]);
 
-/**
- * Every way an install can refuse, named.
- *
- * A code and not a sentence, for the reason `versionPolicy.mjs` already
- * records: the module that DECIDES must not own the English, or the decision
- * cannot be translated and the sentence cannot be tested. `proofLanguages.mjs`
- * maps each of these to a catalogue key, and a guard asserts the map is total —
- * a refusal with no sentence is a dialog that closes with nothing said, which is
- * the failure the house rule forbids.
- */
 export const PACK_REFUSAL = Object.freeze({
-  /** The host's policy adapter said no to downloading. */
   hostRefused: "host-refused",
-  /** The manifest is not an object, or a required field is missing or the wrong
-   *  type. Nothing was fetched. */
   manifest: "manifest",
-  /** `schemaVersion` is not this build's. */
   schema: "schema",
-  /** The pack is for a different locale than the one being installed. */
   locale: "locale",
-  /** `engineApiRange` does not admit `PACK_ENGINE_API`. */
   engineApi: "engine-api",
-  /** An asset URL is not one the URL policy allows. */
   assetUrl: "asset-url",
-  /** The declared total is over `PACK_SIZE_CEILING_BYTES`. */
   tooLarge: "too-large",
-  /** The origin's quota cannot hold it with headroom to spare. */
   quota: "quota",
-  /** A fetch failed or returned nothing. */
   network: "network",
-  /** The caller's `AbortSignal` fired. */
   cancelled: "cancelled",
-  /** SHA-256 of the fetched bytes is not what the manifest declared. */
   digest: "digest",
-  /** The fetched bytes are not the declared length, or exceed the maximum
-   *  uncompressed size for their format. */
   bounds: "bounds",
-  /** The asset format, or a claimed capability, is not one this build reads. */
   format: "format",
-  /** The pack's own positive/negative examples did not come out right. */
   selfTest: "self-test",
-  /** Storage refused the write. The previously active version is untouched. */
   storage: "storage",
-  /** No pack is published for the requested locale. */
   notPublished: "not-published",
-  /** Nothing is installed for the locale a removal names. */
   notInstalled: "not-installed",
 } as const);
 
-/**
- * The eight steps of the design, in order, as the state machine's states.
- *
- * Named and exported because the ORDER is the contract, not an implementation
- * detail: verification must precede parsing, the self-test must precede
- * activation, and cleanup must run whichever way the machine leaves. A test
- * asserts a failure at step *k* ran steps 1..k and no more, which is the only
- * way to show that a refused install never touched the active pointer.
- *
- *   1. `resolve`   locale, manifest, and host download permission
- *   2. `budget`    declared bytes against the ceiling and the quota
- *   3. `fetch`     the assets, abortable, with byte progress
- *   4. `verify`    digest, declared length, format, bounds
- *   5. `prepare`   parse into the lookup structure, in a temp namespace
- *   6. `selfTest`  the pack's own positive and negative examples
- *   7. `activate`  flip the active-version record atomically
- *   8. `cleanup`   drop temp data; on failure keep the previous version
- */
 export const PACK_STEPS = Object.freeze([
   "resolve",
   "budget",
@@ -334,14 +188,10 @@ export const PACK_STEPS = Object.freeze([
   "cleanup",
 ] as const);
 
-/** A refusal, in the shape every entry point here returns. `detail` is data for
- *  the sentence (a limit, a language name) and never itself English. */
 export function packRefusal(code: string, step = "", detail: Record<string, unknown> = {}): PackRefusal {
   return Object.freeze({ ok: false, code, step, detail: Object.freeze({ ...detail }) });
 }
 
-/** Whether `value` is a plain finite non-negative integer. Manifests arrive
- *  from a host and are DATA, not a promise. */
 function isByteCount(value: unknown): value is number {
   return typeof value === "number" && Number.isSafeInteger(value) && value >= 0;
 }
@@ -350,19 +200,8 @@ function isNonEmptyString(value: unknown): value is string {
   return typeof value === "string" && value.trim().length > 0;
 }
 
-/** SHA-256 hex, as a shape: 64 lower-case hex digits. A manifest that declares
- *  a truncated or upper-cased digest is refused here rather than compared
- *  case-sensitively against a real one later and reported as corruption. */
 const SHA256_HEX = /^[0-9a-f]{64}$/;
 
-/**
- * Whether `range` admits `api`.
- *
- * `"1"` is exactly 1; `"1-3"` is 1 through 3 inclusive. Anything else is not a
- * range this build reads, and an unreadable range is a refusal rather than an
- * optimistic yes — a pack whose compatibility statement cannot be understood is
- * precisely the pack that should not be activated.
- */
 export function engineApiAdmits(range: unknown, api: number = PACK_ENGINE_API): boolean {
   if (!isNonEmptyString(range)) return false;
   const exact = /^(\d+)$/.exec(range.trim());
@@ -374,27 +213,6 @@ export function engineApiAdmits(range: unknown, api: number = PACK_ENGINE_API): 
   return low <= high && api >= low && api <= high;
 }
 
-/**
- * Whether an asset URL is one this editor may fetch ("resolved
- * by host policy, same-origin by default").
- *
- * The rule, and why each half of it is here:
- *
- *   * a RELATIVE url resolves against the editor's own origin and is allowed —
- *     that is the shipped pack, served beside the page;
- *   * an ABSOLUTE url is allowed only when its origin is the editor's own or one
- *     the host explicitly named. A pack is a file this editor parses and then
- *     believes about a user's language; "wherever the manifest says" is not a
- *     policy;
- *   * `http:` is refused outright, along with every other scheme. `data:` and
- *     `blob:` would let a manifest carry its own payload past the digest
- *     declaration; `javascript:` needs no explanation; and an `http:` pack on an
- *     `https:` page is a downgrade the browser would block anyway, so refusing
- *     it here turns a silent failure into a sentence.
- *
- * `origin` and `allowedOrigins` are supplied by the caller — this module does
- * not know what page it is on, and that is the design rather than fastidiousness.
- */
 export function assetUrlAllowed(url: unknown, { origin = "", allowedOrigins = [] }: PackUrlPolicy = {}): boolean {
   if (!isNonEmptyString(url)) return false;
   if (/^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(url)) {
@@ -408,19 +226,10 @@ export function assetUrlAllowed(url: unknown, { origin = "", allowedOrigins = []
     const permitted = new Set([origin, ...allowedOrigins].filter(Boolean));
     return permitted.has(parsed.origin);
   }
-  // A protocol-relative `//host/path` is an absolute URL wearing a disguise.
   if (url.startsWith("//")) return false;
   return true;
 }
 
-/**
- * Validates a manifest and returns a normalized copy, or a refusal.
- *
- * Everything is checked BEFORE anything is fetched, which is what makes the
- * refusals cheap and the bad cases testable. The normalized copy is frozen and
- * is what every later step reads, so a host cannot mutate the manifest out from
- * under an install in flight.
- */
 export function validateManifest(
   raw: unknown,
   { locale = "", origin = "", allowedOrigins = [] }: PackManifestOptions = {},
@@ -460,8 +269,6 @@ export function validateManifest(
     if (!PACK_CAPABILITIES.includes(capability as string)) {
       return packRefusal(PACK_REFUSAL.manifest, "resolve", { field: "capabilities" });
     }
-    // A pack claiming a capability this build has no code for would be installed,
-    // reported as installed, and then do less than it said. Refused instead.
     if (!PACK_SUPPORTED_CAPABILITIES.includes(capability as string)) {
       return packRefusal(PACK_REFUSAL.format, "resolve", { capability });
     }
@@ -491,12 +298,6 @@ export function validateManifest(
       return packRefusal(PACK_REFUSAL.assetUrl, "resolve", { url: String(asset.url ?? "") });
     }
   }
-  // Provenance is REQUIRED, with a licence per entry. The design: "Use
-  // reproducible inputs, pinned versions, checksums, and provenance", and the
-  // design leaves the redistributable-corpus question open precisely because a
-  // dataset's licence is not inferable from an engine's. A pack that does not
-  // say where its words came from is a pack nobody can answer that question
-  // about, so it does not install.
   if (!Array.isArray(manifest.provenance) || manifest.provenance.length === 0) {
     return packRefusal(PACK_REFUSAL.manifest, "resolve", { field: "provenance" });
   }
@@ -558,21 +359,10 @@ export function validateManifest(
   });
 }
 
-/** The declared size of a validated manifest, in bytes. */
 export function packBytes(manifest: PackManifest): number {
   return manifest.assets.reduce((sum, asset) => sum + asset.bytes, 0);
 }
 
-/**
- * Whether there is room for `bytes`, given what the origin reports.
- *
- * `estimate` is `{ quota, usage }` or null — `StorageManager.estimate()` is not
- * everywhere, and where it is, it is an ESTIMATE. A missing estimate is not a
- * refusal: the install goes ahead and storage refuses it if it must, which is
- * the honest order (a browser that will not tell us the quota has not said the
- * quota is zero). What is refused is an estimate that says, in its own numbers,
- * that this will not fit.
- */
 export function quotaPlan(
   bytes: number,
   estimate: PackStorageEstimate | null | undefined,
@@ -595,17 +385,6 @@ export function quotaPlan(
   return Object.freeze({ ok: true, measured: true, bytes, freeBytes: free });
 }
 
-/**
- * Parses a `words-plain-1` asset into the supplement set.
- *
- * NFC-normalized on the way in, for the same reason `isKnownWord` normalizes
- * before comparing: a `.docx` can carry NFD, where `café` is `cafe` plus U+0301
- * — the same word, a different string, and `Set.has` says no. Normalizing the
- * PACK once at parse time is strictly cheaper than normalizing every token, and
- * `isKnownWord` already normalizes the token, so the two meet.
- *
- * O(bytes). Called once per install and once per session load.
- */
 export function parsePackWords(text: unknown): Set<string> {
   const out = new Set<string>();
   for (const line of String(text ?? "").replace(/\r\n/g, "\n").split("\n")) {
@@ -615,15 +394,6 @@ export function parsePackWords(text: unknown): Set<string> {
   return out;
 }
 
-/**
- * The pack's own examples, run against what was actually parsed.
- *
- * "Run a small pack self-test (known positive and negative
- * examples)." The NEGATIVE half is the half that matters and the half a careless
- * implementation drops: a pack containing every string in the language would
- * pass every positive example and would turn spell checking off. So a pack
- * declares words it must NOT claim, and claiming one is a refusal.
- */
 export function packSelfTest(
   words: Set<string>,
   selfTest: PackSelfTestExamples,
@@ -639,19 +409,6 @@ export function packSelfTest(
   return Object.freeze({ ok: true });
 }
 
-/**
- * The `activePackVersion` of the design, for real this time.
- *
- * Increment A's seam was `` `${BASIC_PACK_VERSION}.${assetsCounter}` `` — the
- * base data plus how much of it had arrived. That was right for a build with one
- * pack and is wrong the moment a pack can be installed or removed, because the
- * cache key has to change when the RESOURCES change and installing a pack
- * changes them without touching a single paragraph. So the token now names every
- * active pack and its immutable version, sorted so two sessions that installed
- * the same packs in a different order compute the same key.
- *
- * O(packs). There is one pack per locale and a handful of locales.
- */
 export function activePackVersion({
   base = BASIC_PACK_VERSION,
   assets = 0,
@@ -668,26 +425,6 @@ export function activePackVersion({
   return active.length ? `${base}.${assets}+${active.join("+")}` : `${base}.${assets}`;
 }
 
-/**
- * The eight-step installer, as a state machine over injected effects.
- *
- * `effects` is the whole of its contact with the world, and every one of these
- * is a seam a host may own:
- *
- *   `permit({ locale, bytes, packId })`   → boolean. The host's download policy.
- *   `estimate()`                          → `{ quota, usage }` or null.
- *   `fetchAsset(url, { signal, onProgress })` → `{ bytes, text }`.
- *   `digest(bytes)`                       → lower-case SHA-256 hex. INJECTED —
- *                                           see the header for both reasons.
- *   `store`                               → `stage`/`activate`/`discard`, the
- *                                           `proofStore.mjs` shape.
- *   `onStep(step, info)`                  → optional progress/trace hook.
- *
- * `run(request)` resolves to `{ ok: true, pack, words, trace }` or a refusal
- * with the step it happened at. It never throws for a refusal: a thrown error is
- * a bug in an effect, and a caller that has to tell an expected refusal from a
- * bug by catching cannot.
- */
 export function createPackInstaller(effects: PackInstallerEffects): PackInstaller {
   const trace: PackTraceEntry[] = [];
 
@@ -696,8 +433,6 @@ export function createPackInstaller(effects: PackInstallerEffects): PackInstalle
     effects.onStep?.(step, info);
   }
 
-  /** The state machine's states. Each returns a refusal or the state it hands
-   *  to the next step; the driver below walks `PACK_STEPS` in order. */
   const states: Record<
     PackStepName,
     (state: PackInstallState, request: PackInstallRequest) => Promise<PackStepOutcome>
@@ -764,10 +499,6 @@ export function createPackInstaller(effects: PackInstallerEffects): PackInstalle
         }
         done += byteLength(result.bytes);
         fetched.push({ asset, ...result });
-        // Per-asset progress, reported whether or not the host's `fetchAsset`
-        // streams. The design asks for byte progress to be explicit, and the
-        // granularity an effect that cannot stream can honestly offer is one tick
-        // per asset — which is stated rather than dressed up as a smooth bar.
         effects.onStep?.("fetch", { loaded: done, total: state.bytes });
       }
       if (request.signal?.aborted) return packRefusal(PACK_REFUSAL.cancelled, "fetch");
@@ -796,10 +527,6 @@ export function createPackInstaller(effects: PackInstallerEffects): PackInstalle
             cause: errorText(error),
           });
         }
-        // Compared case-insensitively on OUR side only: the manifest's own
-        // digest was already required to be lower-case hex by `validateManifest`,
-        // so this tolerates an effect that returns upper case without tolerating
-        // a manifest that declares one.
         if (hex.toLowerCase() !== entry.asset.sha256) {
           return packRefusal(PACK_REFUSAL.digest, "verify", { id: entry.asset.id });
         }
@@ -828,10 +555,6 @@ export function createPackInstaller(effects: PackInstallerEffects): PackInstalle
         provenance: manifest.provenance,
         words: Object.freeze([...words].sort()),
       });
-      // The TEMPORARY namespace of the design. Staging can fail, and a
-      // staging failure has to be a refusal that leaves the previous version
-      // exactly where it was — which is why it is a separate call from
-      // `activate` rather than one write with a flag.
       try {
         await effects.store?.stage?.(record);
       } catch (error) {
@@ -860,16 +583,9 @@ export function createPackInstaller(effects: PackInstallerEffects): PackInstalle
     },
 
     async cleanup(state) {
-      // Runs on the way OUT, success or failure — which is why it is a step and
-      // not a `finally` somewhere: a cleanup that only runs on one path is how
-      // a half-written temp namespace survives a refusal and gets promoted by
-      // the next attempt.
       try {
         await effects.store?.discard?.(state.manifest?.packId ?? "");
       } catch {
-        // A temp namespace that will not clear is not worth failing an install
-        // that otherwise succeeded: the records are keyed by version, so the
-        // leftovers are inert. They are reported, not fatal.
         note("cleanup", { swept: false });
         return state;
       }
@@ -878,9 +594,7 @@ export function createPackInstaller(effects: PackInstallerEffects): PackInstalle
   };
 
   return {
-    /** The steps this machine will run, in order. */
     steps: PACK_STEPS,
-    /** What actually happened, for a guard to assert against. */
     trace,
 
     async run(request: PackInstallRequest): Promise<PackInstallSuccess | PackInstallRefusal> {

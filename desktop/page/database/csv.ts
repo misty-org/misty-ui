@@ -3,13 +3,6 @@
 import type { CanvasUser, Tone } from "../ui/index";
 import type { DbField, DbOption, FieldType } from "./types";
 
-/**
- * Parse CSV or TSV text into rows of cells.
- * - RFC 4180 quoting: `"a, b"`, escaped quotes `""`, newlines inside quotes.
- * - LF, CRLF and lone CR line endings.
- * - Delimiter: tab when the header line (outside quotes) has tabs and no commas, else comma.
- * - A leading BOM is dropped. Rows whose cells are all blank are dropped.
- */
 export function parseCsv(text: string): string[][] {
   if (text.charCodeAt(0) === 0xfeff) text = text.slice(1);
   const d = detectDelimiter(text);
@@ -17,7 +10,7 @@ export function parseCsv(text: string): string[][] {
   let row: string[] = [];
   let cur = "";
   let q = false;
-  let any = false; // the current row has started
+  let any = false;
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
     if (q) {
@@ -69,11 +62,6 @@ function detectDelimiter(text: string): string {
   return tabs > 0 && commas === 0 ? "\t" : tabs > commas ? "\t" : ",";
 }
 
-/**
- * Quote one CSV cell when needed. A cell starting with `=`, `+`, `-`, `@`, tab or CR (and not
- * a plain number) gets a leading `'` so spreadsheets open it as text, never as a formula
- * (CSV injection, OWASP).
- */
 export function csvCell(v: unknown): string {
   let s = String(v ?? "");
   if (/^[=+\-@\t\r]/.test(s) && !NUM.test(s)) s = "'" + s;
@@ -90,7 +78,6 @@ const BOOL = /^(true|false|yes|no|y|n|x|✓)$/i;
 const DATE = /^\d{4}[-/]\d{2}[-/]\d{2}$/;
 const URLRE = /^https?:\/\/\S+$/i;
 
-/** Detect the field type of one column from its raw values (header excluded). */
 export function detectType(values: string[], header = ""): FieldType {
   const v = values.map((x) => x.trim()).filter((x) => x !== "");
   if (!v.length) return "text";
@@ -138,7 +125,6 @@ export function matchUser(name: string, users: CanvasUser[]): CanvasUser | undef
   return users.find((u) => u.name.toLowerCase() === n || u.id.toLowerCase() === n);
 }
 
-/** Detect fields for a parsed CSV (row 0 is the header). First column is always the title. */
 export function detectFields(parsed: string[][], users: CanvasUser[] = []): DbField[] {
   const hdr = parsed[0] ?? [];
   const data = parsed.slice(1);
@@ -164,7 +150,6 @@ export function detectFields(parsed: string[][], users: CanvasUser[] = []): DbFi
   return fields;
 }
 
-/** Convert one raw CSV string into a typed cell value for a field. */
 export function coerce(raw: string, type: FieldType, users: CanvasUser[] = []): string | number | boolean | string[] | null {
   const x = (raw ?? "").trim();
   switch (type) {

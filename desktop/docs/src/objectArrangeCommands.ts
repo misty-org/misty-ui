@@ -1,32 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The Arrange COMMANDS: position, stacking, grouping, rotation, and text in a
-// shape.
-//
-// The rules are `objectArrange.mjs` (pure) and the DOM is
-// `objectArrangeChrome.mjs`; this is the layer between them — the one that
-// decides what is offered, says WHY when it is not, and runs the engine call
-// through the host's single gated edit path.
-//
-// Every facade call reached from here shipped with no caller at all
-// (`canGroupObjects`/`groupObjects`/`ungroupObject`, `setObjectZOrder`,
-// `setObjectPosition`, `setObjectRotation`/`setObjectFlip`,
-// `addTextToShape`) — the house rule, the pattern this repository pays for most
-// often. Word's Shape Format ▸ Arrange group is the model for all of it.
-//
-// `io` is its whole contact with the application:
-//
-//   `doc()`          the engine handle
-//   `selection()`    the live object selection
-//   `state()`        `arrangeState()` — the ONE per-repaint gather
-//   `runEdit(fn,o)`  the gated, undoable edit path (async, resolves to a bool)
-//   `setStatus(s,k)`
-//   `t(key, params)`
-//   `select(entry)`  select the object an `objectOrder()` row describes
-//   `modifier`       the localised Ctrl/⌘ label, derived not spelled
-//
-// Cost: O(1) per command. `state()` is gathered once by the caller; nothing
-// here asks the document a second question, and nothing here runs on a
-// pointermove path.
+
 import {
   combineEditResults,
   positionAvailability,
@@ -73,41 +46,19 @@ export interface ObjectArrangeCommandsIo {
 }
 
 export function createObjectArrangeCommands(io: ObjectArrangeCommandsIo) {
-  /** Ctrl on Windows/Linux, ⌘ on a Mac — derived, never spelled, because a spec
-   *  that asserts a Mac glyph fails on the Linux runner. */
   const OBJECT_MULTI_SELECT_MODIFIER = io.modifier;
 
-  /** The objects held ALONGSIDE the primary selection, for Group.
-   *
-   *  Word, PowerPoint and Docs all build a multi-object selection with
-   *  Ctrl/Cmd+click, and grouping is the only command here that needs more than
-   *  one object — which is why this is a plain list rather than a second
-   *  selection model. It is dropped whenever the primary selection changes by
-   *  any other route, so it can never name an object that is no longer there.
-   *
-   *  Each entry carries BOTH ids, because the engine answers two different
-   *  questions from two different ones: `groupObjects` takes the top-level
-   *  ROOTS, and `objectRect` — which is what draws the held outline — is
-   *  answered for the SUBJECT. Holding only the root drew nothing at all. */
   let objectMultiSelect: { root: string; node: string }[] = [];
 
-  /** The nodes a Group command acts on: the primary selection first, then the
-   *  others in the order they were picked — which the engine keeps as the new
-   *  group's child order, and therefore as its paint order. */
   function groupCandidateNodes(): string[] {
     if (!io.selection() || io.selection()!.mode !== "selected") return [];
     return [io.selection()!.ref.root, ...objectMultiSelect.map((held) => held.root)];
   }
 
-  /** Whether Group is offered, and why not — the ENGINE's verdict and the
-   *  ENGINE's sentence, except for the one case it was never asked about. */
   function groupability(): { can: boolean; reason: string } {
     const nodes = groupCandidateNodes();
     if (!io.doc() || nodes.length === 0) return { can: false, reason: io.t("object.wrap.notAnObject") };
     if (nodes.length < 2) {
-      // The engine would answer "grouping needs at least two objects", which is
-      // true and useless. This says what to DO, and it is the only reason here
-      // this host writes for itself.
       return {
         can: false,
         reason: io.t("object.group.selectMore", { modifier: OBJECT_MULTI_SELECT_MODIFIER }),
@@ -122,8 +73,6 @@ export function createObjectArrangeCommands(io: ObjectArrangeCommandsIo) {
     };
   }
 
-  /** Every placed top-level object right now — the "before" side of a diff.
-   *  O(objects), on a command, never on a repaint. */
   function placedIds(): Set<string> {
     try {
       return new Set((JSON.parse(io.doc()!.objectOrder()) as ObjectOrderEntry[]).map((entry) => entry.node));
@@ -132,7 +81,6 @@ export function createObjectArrangeCommands(io: ObjectArrangeCommandsIo) {
     }
   }
 
-  /** Selects whatever object appeared since `before`. */
   function selectAppeared(before: Set<string>) {
     let entry: ObjectOrderEntry | null = null;
     try {
@@ -143,9 +91,6 @@ export function createObjectArrangeCommands(io: ObjectArrangeCommandsIo) {
     if (entry) io.select(entry);
   }
 
-  /** Whether restacking applies. A top-level float is ordered by
-   *  `@relativeHeight`; a group child by its index among its siblings. An inline
-   *  object is ordered by the text flow and has no stacking of its own. */
   function zOrderAvailability(state: ArrangeState | null): { enabled: boolean; reason: string | null } {
     if (!state) return { enabled: false, reason: io.t("object.wrap.notAnObject") };
     if (!state.read.floating && !state.read.groupChild) {
@@ -154,8 +99,6 @@ export function createObjectArrangeCommands(io: ObjectArrangeCommandsIo) {
     return { enabled: true, reason: null };
   }
 
-  /** Applies one cell of Word's Position gallery. An in-line object is floated
-   *  first, because a position is a claim only an anchor can carry. */
   function applyObjectPosition(preset: PositionPreset) {
     const state = io.state();
     if (!state) return;
@@ -167,27 +110,11 @@ export function createObjectArrangeCommands(io: ObjectArrangeCommandsIo) {
     void io.runEdit(() => {
       const payload = JSON.stringify(positionPayload(preset));
       if (!availability.floatFirst) return io.doc()!.setObjectPosition(state.root, payload);
-      // Two engine actions for one gesture: the host must repaint BOTH
-      // results' pages, or the float's reflow never reaches the screen.
       const floated = io.doc()!.setObjectAnchorKind(state.root, "floating");
       return combineEditResults(floated, io.doc()!.setObjectPosition(state.root, payload));
     }, { gate: true });
   }
 
-  /** Word's Bring to Front / Bring Forward / Send Backward / Send to Back.
-   *
-   *  WHICH node is restacked matters, because OOXML stacks the two cases
-   *  differently. A top-level float is ordered by `wp:anchor@relativeHeight`
-   *  against the other floats in its band; a shape inside a group is ordered by
-   *  its index among its siblings. Every shape this host inserts is wrapped in a
-   *  group-of-one — the only shape a shape takes in this model — so its SUBJECT
-   *  is technically a group child, and restacking it reorders it among its one
-   *  sibling: a silent no-op, which is exactly what it did. The subject is
-   *  restacked only when it really has siblings; otherwise the ROOT is, which is
-   *  the object the reader sees.
-   *
-   *  The sibling count costs ONE engine call, on the command, never on a
-   *  repaint. */
   function setObjectZOrderCommand(order: string) {
     const state = io.state();
     const availability = zOrderAvailability(state);
@@ -207,7 +134,6 @@ export function createObjectArrangeCommands(io: ObjectArrangeCommandsIo) {
     void io.runEdit(() => io.doc()!.setObjectZOrder(target, order), { gate: true });
   }
 
-  /** Word's Arrange ▸ Group. */
   async function groupSelectedObjects() {
     const verdict = groupability();
     if (!verdict.can) {
@@ -215,10 +141,6 @@ export function createObjectArrangeCommands(io: ObjectArrangeCommandsIo) {
       return;
     }
     const nodes = groupCandidateNodes();
-    // The object that appeared is the new group. The engine reports a caret, not
-    // the node it created, so the host diffs the placed order — the same way
-    // insert does. Selecting it is what Word does, and without it the chip goes
-    // on describing a shape that is now somebody's child.
     const before = placedIds();
     const applied = await io.runEdit(() => io.doc()!.groupObjects(JSON.stringify(nodes)), { gate: true });
     if (!applied) return;
@@ -227,7 +149,6 @@ export function createObjectArrangeCommands(io: ObjectArrangeCommandsIo) {
     io.setStatus(io.t("object.grouped"));
   }
 
-  /** Word's Arrange ▸ Ungroup, peeling one layer at a time as Word does. */
   async function ungroupSelectedObject() {
     if (!io.doc() || io.selection()?.kind !== "group") {
       io.setStatus(io.t("object.ungroup.notAGroup"), "error");
@@ -240,8 +161,6 @@ export function createObjectArrangeCommands(io: ObjectArrangeCommandsIo) {
     io.setStatus(io.t("object.ungrouped"));
   }
 
-  /** Word's Rotate menu. Flips are ABSOLUTE in the facade, so a menu row reads
-   *  what the object carries and writes the opposite flag back (`rotationPlan`). */
   function rotateSelectedObject(value: string) {
     const state = io.state();
     if (!state?.transform) {
@@ -259,10 +178,6 @@ export function createObjectArrangeCommands(io: ObjectArrangeCommandsIo) {
     );
   }
 
-  /** Word's and Docs' "Add text": a `wps:wsp` with a `wps:txbx` IS a shape with
-   *  text, so this is a node rewrite rather than an overlay — a star stays a star
-   *  and gets words inside it. The caret the engine returns is the new body's,
-   *  which is what lets a double-click drop you straight into typing. */
   async function addTextToSelectedShape(): Promise<boolean> {
     if (!io.doc() || io.selection()?.kind !== "shape") {
       io.setStatus(io.t("object.addText.notAShape"), "error");
@@ -273,16 +188,11 @@ export function createObjectArrangeCommands(io: ObjectArrangeCommandsIo) {
 
   return {
     multiSelect: () => objectMultiSelect,
-    /** Adds an object to the multi-selection (Ctrl/⌘+click), or removes it when
-     *  it is already held — which is how both competitors' modifier behaves. */
     toggleMember(ref: ArrangeObjectRef) {
       const at = objectMultiSelect.findIndex((held) => held.root === ref.root);
       if (at >= 0) objectMultiSelect.splice(at, 1);
       else objectMultiSelect.push({ root: ref.root, node: ref.subject ?? ref.root });
     },
-    /** Drops the extra members. Called whenever the primary selection moves by
-     *  any route but the modifier click, so the list can never name an object
-     *  that is no longer on screen. */
     clearMembers() {
       objectMultiSelect = [];
     },
@@ -298,27 +208,6 @@ export function createObjectArrangeCommands(io: ObjectArrangeCommandsIo) {
   };
 }
 
-/**
- * The Layout ▸ Arrange rows, as the ribbon/palette surface table takes them.
- *
- * Declared here rather than in `main.js` for the reason every row in that table
- * gives: one declaration is what stops the ribbon button, the enablement rule
- * and the palette entry drifting into three opinions. The English `label` and
- * `kw` are read at import, before a catalogue exists, exactly as the sibling
- * Layout and References rows are — `layout-references-surface.spec.mjs` is the
- * guard that every one of them reaches the palette too.
- *
- * `layout.arrange.bringForward` shipped permanently DISABLED carrying "Bring
- * forward needs a z-order operation the engine does not expose yet".
- * `setObjectZOrder` exists now, so the control is live and the reason is gone: a
- * reason left standing after its gap closed is the same lie as an overstatement.
- *
- * O(rows), a fixed twelve.
- *
- * @param {object} commands what `createObjectArrangeCommands` returned
- * @param {object} buttons  the ribbon faces, as thunks (they are looked up at
- *                          import and may not exist on an embedded chrome)
- */
 export interface ArrangeSurfaceButtons {
   bringForward(): HTMLElement | null;
   sendBackward(): HTMLElement | null;

@@ -11,7 +11,6 @@ export interface BootSlidesOptions {
   host: SlidesHost;
 }
 
-/** Mount and boot the presentation editor inside `root`, wired to `host`. Returns a teardown callback. */
 export function bootEditor({ root, scope, host }: BootSlidesOptions): () => void {
   scope.host = host;
   setSlidesRoot(root);

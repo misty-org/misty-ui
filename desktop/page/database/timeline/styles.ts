@@ -1,8 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Styles for the Timeline and Workload views (prototype v04-approved/timeline.html, `.gt`, `.bar`,
-// `.wl`, `.ph-*`). Design tokens only; injected once.
-
 export const TL_CSS = `
 .mcdb-tl,.mcdb-wl,.mcdb-tl-ph{position:relative;font-size:.8125rem}
 .mcdb-tl-tb{display:flex;align-items:center;gap:.375rem;padding:.5rem 0;flex-wrap:wrap}

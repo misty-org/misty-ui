@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Custom Tiptap nodes. Node and attribute names are part of the
-// file format: never rename them.
 import { InputRule, Mark, Node, mergeAttributes, type Editor } from "@tiptap/core";
 import { NodeViewContent, NodeViewWrapper, ReactNodeViewRenderer, type ReactNodeViewProps } from "@tiptap/react";
 import { Plugin, PluginKey, TextSelection } from "@tiptap/pm/state";
@@ -29,12 +27,9 @@ import { WireframeBlock } from "../../../src/display/WireframeBlock";
 type AtomViews = typeof import("./atomviews");
 let atomViews: AtomViews | null = null;
 let atomLoad: Promise<AtomViews> | null = null;
-/** The file, image, link card and embed views are their own chunk. Fetched as
- *  soon as this module runs, so it is in before a document's first sync. */
 export const loadAtomViews = () => (atomLoad ??= import("./atomviews").then((m) => (atomViews = m)));
 void loadAtomViews().catch(() => (atomLoad = null));
 
-/** A node view that renders the loaded atom view, or an empty wrapper for the moment it takes. */
 function atomView(name: "FileView" | "ImageView" | "BookmarkView" | "EmbedView") {
   function AtomView(props: ReactNodeViewProps) {
     const [, loaded] = useReducer((x: number) => x + 1, 0);
@@ -54,13 +49,10 @@ const ImageView = atomView("ImageView");
 const TONES = ["blue", "green", "amber", "red", "purple", "pink", "gray"] as const;
 const CALLOUT_ICONS = ["lightbulb", "info", "target", "triangle-alert", "sparkles", "clock", "calendar", "flag", "star", "map-pin"];
 
-/** Interactive atom node views own their events; ProseMirror must not eat them. */
 const ownEvents = {
   stopEvent: ({ event }: { event: Event }) => !(event.type.startsWith("drag") || event.type === "drop"),
   ignoreMutation: () => true,
 };
-
-// ---------- callout ----------
 
 function CalloutView({ node, updateAttributes, editor }: ReactNodeViewProps) {
   const tone = String(node.attrs.tone ?? "blue");
@@ -131,8 +123,6 @@ export const Callout = Node.create({
   },
 });
 
-// ---------- toggle ----------
-
 function ToggleView({ node, updateAttributes, editor }: ReactNodeViewProps) {
   const [localOpen, setLocalOpen] = useState<boolean>(!!node.attrs.open);
   useEffect(() => setLocalOpen(!!node.attrs.open), [node.attrs.open]);
@@ -150,7 +140,6 @@ function ToggleView({ node, updateAttributes, editor }: ReactNodeViewProps) {
         onMouseDown={(e) => e.preventDefault()}
         onClick={() => {
           setLocalOpen(!open);
-          // Viewers can expand locally; only editors persist the state.
           if (editor.isEditable) updateAttributes({ open: !open });
         }}
       >
@@ -176,7 +165,6 @@ export const Toggle = Node.create({
   },
   addKeyboardShortcuts() {
     return {
-      // ⌘/Ctrl+Enter anywhere inside a toggle opens or closes it: the chevron is not in the tab order.
       "Mod-Enter": ({ editor }) => {
         const { $from } = editor.state.selection;
         for (let d = $from.depth; d > 0; d--) {
@@ -188,7 +176,6 @@ export const Toggle = Node.create({
             .chain()
             .command(({ tr }) => {
               tr.setNodeMarkup(at, undefined, { ...n.attrs, open });
-              // Closing with the caret in the hidden body: move it to the summary.
               if (!open && $from.parent.type.name !== "toggleSummary") tr.setSelection(TextSelection.near(tr.doc.resolve(at + 2)));
               return true;
             })
@@ -205,7 +192,6 @@ export const Toggle = Node.create({
           .chain()
           .command(({ tr }) => {
             tr.setNodeMarkup(togglePos, undefined, { ...toggle.attrs, open: true });
-            // summary: togglePos+1 … ; content starts after summary
             const contentStart = togglePos + 1 + toggle.child(0).nodeSize;
             tr.setSelection(TextSelection.near(tr.doc.resolve(contentStart + 2)));
             return true;
@@ -249,8 +235,6 @@ export const ToggleContent = Node.create({
   renderHTML: ({ HTMLAttributes }) => ["div", mergeAttributes(HTMLAttributes, { "data-type": "toggleContent", class: "toggle-content" }), 0],
 });
 
-// ---------- columns ----------
-
 export const Columns = Node.create({
   name: "columns",
   group: "block",
@@ -258,7 +242,6 @@ export const Columns = Node.create({
   defining: true,
   isolating: true,
   addAttributes: () => ({
-    // Whole percents per column, "25,75"; absent = equal widths.
     widths: {
       default: null,
       parseHTML: (el: HTMLElement) => el.getAttribute("data-widths"),
@@ -280,7 +263,6 @@ export const Column = Node.create({
   content: "block+",
   isolating: true,
   addAttributes: () => ({
-    // Optional label line above the column's blocks (absent = none, "" = shown, empty).
     title: {
       default: null,
       parseHTML: (el: HTMLElement) => el.getAttribute("data-title"),
@@ -293,9 +275,6 @@ export const Column = Node.create({
     return ReactNodeViewRenderer(ColumnView);
   },
 });
-
-// ---------- bookmark (link card) ----------
-
 
 const atom = { group: "block", atom: true, selectable: true, draggable: true } as const;
 
@@ -310,9 +289,6 @@ export const Bookmark = Node.create({
   },
 });
 
-// ---------- embed (sandboxed, allow-list) ----------
-
-
 export const Embed = Node.create({
   name: "embed",
   ...atom,
@@ -324,9 +300,6 @@ export const Embed = Node.create({
   },
 });
 
-// ---------- file attachment ----------
-
-/** Transient attr: the local upload id while bytes are in flight. Never part of exports. */
 const uploadAttr = { upload: { default: null, rendered: false, keepOnSplit: false } };
 
 export const FileAttachment = Node.create({
@@ -337,13 +310,11 @@ export const FileAttachment = Node.create({
     size: { default: 0 },
     url: { default: "" },
     mime: { default: "" },
-    // "card" | "preview"; absent = preview for PDFs, card otherwise.
     display: {
       default: null,
       parseHTML: (el: HTMLElement) => (["card", "preview"].includes(el.getAttribute("data-display") ?? "") ? el.getAttribute("data-display") : null),
       renderHTML: (a: Record<string, unknown>) => (a.display ? { "data-display": String(a.display) } : {}),
     },
-    // Inline preview height in CSS px; absent = 70 % of the viewport, at most 900.
     height: {
       default: null,
       parseHTML: (el: HTMLElement) => Number(el.getAttribute("data-height")) || null,
@@ -357,7 +328,6 @@ export const FileAttachment = Node.create({
     return ReactNodeViewRenderer(FileView, ownEvents);
   },
   addKeyboardShortcuts() {
-    // Enter or Space on a selected attachment opens the preview.
     const preview = ({ editor }: { editor: Editor }) => {
       const sel = editor.state.selection as unknown as { node?: { type: { name: string } }; from: number };
       if (sel.node?.type.name !== "fileAttachment") return false;
@@ -371,19 +341,12 @@ export const FileAttachment = Node.create({
   },
 });
 
-// ---------- image with caption and upload ----------
-
-
-
-
-
 export const CanvasImage = Image.extend({
   draggable: true,
   addAttributes() {
     return {
       ...this.parent?.(),
       caption: { default: "", parseHTML: (el: HTMLElement) => el.getAttribute("data-caption") ?? "", renderHTML: (a: Record<string, unknown>) => ({ "data-caption": a.caption }) },
-      // Optional layout: width in % of the text column, alignment. Default = full width, centred.
       width: {
         default: null,
         parseHTML: (el: HTMLElement) => clampWidth(el.getAttribute("data-width")),
@@ -402,8 +365,6 @@ export const CanvasImage = Image.extend({
   },
 }).configure({ inline: false, allowBase64: true });
 
-// ---------- code block: language picker, copy, lazy highlighting ----------
-
 type HighlightModule = typeof import("./highlight");
 const hlStore = createStore<HighlightModule | null>(null);
 let hlLoad: Promise<HighlightModule> | null = null;
@@ -420,7 +381,6 @@ function hasCodeBlock(editor: Editor) {
   return found;
 }
 
-/** Load the grammars after first paint, and only once the document has a code block. */
 function ensureHighlight(editor: Editor) {
   if (hlInstalled.has(editor) || !hasCodeBlock(editor)) return;
   hlInstalled.add(editor);
@@ -523,11 +483,6 @@ export const CanvasCodeBlock = CodeBlock.extend({
 
 const loadDbBlock = () => loadDatabase().then((m) => ({ default: m.DatabaseBlock }));
 
-/**
- * Database and board blocks break out of the 760px text column to a wider
- * measure (CSS `.wideblock`). Tables scroll sideways inside; this marks each
- * scroller with which edges hide more content so CSS can fade them.
- */
 function useEdgeFade() {
   const ref = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
@@ -562,24 +517,12 @@ function useEdgeFade() {
   return ref;
 }
 
-/**
- * Database and board blocks are draggable atoms, so a press-and-move anywhere inside them
- * used to start a native drag of the whole block, which cancelled the block's own pointer
- * drags (moving shapes, resizing columns, kanban cards). They only worked in full screen,
- * where the block is portalled out of the draggable node. A drag that starts on the block
- * node itself is refused when the press began inside the block's content. Reordering still
- * works from the gutter handle, and draggable elements inside the block keep their own drags.
- */
 function useContentOwnsDrag<T extends HTMLElement>() {
   const ref = useRef<T | null>(null);
   useEffect(() => {
     const inner = ref.current;
-    // The draggable element is Tiptap's node container, above NodeViewWrapper.
     const node = inner?.closest<HTMLElement>('[draggable="true"]');
     if (!inner || !node) return;
-    // Cancelling dragstart is too late: Chrome has already sent pointercancel to the block's
-    // own gesture. Instead the node stops being draggable for the length of a press that
-    // starts inside the content, so the browser never begins a block drag.
     const down = (e: PointerEvent) => {
       if (e.target instanceof globalThis.Node && inner.contains(e.target)) node.draggable = false;
     };
@@ -635,8 +578,6 @@ export const Database = Node.create({
   },
 });
 
-// ---------- linked chart (plain SVG, loaded on demand) ----------
-
 const loadChartBlock = () => import("./chart/ChartBlock").then((m) => ({ default: m.ChartBlock }));
 
 function ChartView({ node, updateAttributes }: ReactNodeViewProps) {
@@ -670,8 +611,6 @@ export const Chart = Node.create({
     return ReactNodeViewRenderer(ChartView, ownEvents);
   },
 });
-
-// ---------- comment mark ----------
 
 export const CommentMark = Mark.create({
   name: "commentMark",

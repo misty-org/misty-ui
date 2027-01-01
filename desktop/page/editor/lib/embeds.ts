@@ -1,8 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Embed allow-list: only these providers render as iframes, and only
-// through the provider's own embed URL. Everything else becomes a link card.
-
 export type Provider = "youtube" | "vimeo" | "loom" | "figma" | "maps";
 
 export interface EmbedInfo {
@@ -14,7 +11,6 @@ export interface EmbedInfo {
 
 const LABEL: Record<Provider, string> = { youtube: "YouTube", vimeo: "Vimeo", loom: "Loom", figma: "Figma", maps: "Google Maps" };
 
-/** The allow-listed providers, in picker order, with a URL shape to show as the example. */
 export const PROVIDERS: { id: Provider; label: string; icon: string; example: string }[] = [
   { id: "youtube", label: LABEL.youtube, icon: "circle-play", example: "https://www.youtube.com/watch?v=…" },
   { id: "vimeo", label: LABEL.vimeo, icon: "circle-play", example: "https://vimeo.com/123456789" },
@@ -85,7 +81,6 @@ export function hostOf(url: string): string {
   }
 }
 
-/** A link-preview card for `url`, as Tiptap JSON. */
 export function bookmarkNode(url: string) {
   const site = hostOf(url);
   return { type: "bookmark", attrs: { url, title: site, description: "", site } };

@@ -15,7 +15,6 @@ export const MIN_COLUMNS = 2;
 export const MAX_COLUMNS = 4;
 const MIN_PCT = 15;
 
-/** Column widths in percent (sum 100). */
 export function widthsOf(node: PMNode): number[] {
   const n = node.childCount;
   const raw = String(node.attrs.widths ?? "")
@@ -30,7 +29,6 @@ export function widthsOf(node: PMNode): number[] {
 export const widthsAttr = (w: number[]): string | null =>
   w.every((x) => Math.abs(x - 100 / w.length) < 0.5) ? null : w.map((x) => Math.round(x)).join(",");
 
-/** CSS for the columns grid. */
 export function gridTemplate(widths: string | null | undefined): string | undefined {
   const w = String(widths ?? "")
     .split(",")
@@ -39,10 +37,6 @@ export function gridTemplate(widths: string | null | undefined): string | undefi
   return w.length >= MIN_COLUMNS ? w.map((x) => `minmax(0,${x}fr)`).join(" ") : undefined;
 }
 
-/**
- * Moves the boundary after column `i` to `pct` (of the row), snapped to quarters. Returns the
- * new widths, or null when a column would get narrower than {@link MIN_PCT}.
- */
 export function moveBoundary(widths: number[], i: number, pct: number): number[] | null {
   const start = widths.slice(0, i).reduce((a, b) => a + b, 0);
   const end = start + widths[i] + widths[i + 1];
@@ -54,7 +48,6 @@ export function moveBoundary(widths: number[], i: number, pct: number): number[]
   return next;
 }
 
-/** The next quarter boundary left (-1) or right (+1) of the current one. */
 export function stepBoundary(widths: number[], i: number, dir: -1 | 1): number[] | null {
   const at = widths.slice(0, i + 1).reduce((a, b) => a + b, 0);
   for (let q = dir > 0 ? Math.floor(at / 25 + 1e-6) + 1 : Math.ceil(at / 25 - 1e-6) - 1; q > 0 && q < 4; q += dir) {
@@ -64,7 +57,6 @@ export function stepBoundary(widths: number[], i: number, dir: -1 | 1): number[]
   return null;
 }
 
-/** Inserts an empty column at `index` (equal widths again) and puts the caret in it. */
 export function addColumn(view: EditorView, pos: number, index: number): boolean {
   const node = view.state.doc.nodeAt(pos);
   if (!node || node.type.name !== "columns" || node.childCount >= MAX_COLUMNS) return false;
@@ -82,7 +74,6 @@ export function addColumn(view: EditorView, pos: number, index: number): boolean
   return true;
 }
 
-/** Removes column `index`; with two columns the other one's blocks replace the layout. */
 export function removeColumn(view: EditorView, pos: number, index: number): boolean {
   const node = view.state.doc.nodeAt(pos);
   if (!node || node.type.name !== "columns") return false;
@@ -110,7 +101,6 @@ export function removeColumn(view: EditorView, pos: number, index: number): bool
   return true;
 }
 
-/** Adds (or removes) the optional title line of every column in the layout. */
 export function setColumnTitles(editor: Editor, pos: number, on: boolean) {
   const node = editor.state.doc.nodeAt(pos);
   if (!node || node.type.name !== "columns") return;

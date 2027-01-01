@@ -12,7 +12,6 @@ export interface BootSheetsOptions {
   host: SheetsHost;
 }
 
-/** Mount and boot the spreadsheet editor inside `root`, wired to `host`. Returns a teardown callback. */
 export function bootEditor({ root, scope, host }: BootSheetsOptions): () => void {
   scope.host = host;
   setSheetsRoot(root);

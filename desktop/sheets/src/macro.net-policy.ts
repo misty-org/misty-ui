@@ -1,16 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Which network requests a macro or custom function may even ask for. Pure
-// functions: no DOM, no engine, no `fetch` — the host's broker
-// (`editor.network.js`) and its spec both import this.
-//
-// Everything here is decided on what `new URL` makes of the address, never on
-// the text the script wrote: the WHATWG parser is what `fetch` itself uses, so
-// it is the only reading of `https://0x7f.1/` (it is `127.0.0.1`) or
-// `https://2130706433/` (also `127.0.0.1`) that matches the request the
-// browser would make.
-
-/// In one place.
 export const NET_LIMITS = Object.freeze({
   methods: Object.freeze(["GET", "HEAD", "POST"] as readonly string[]),
   headers: Object.freeze(["accept", "content-type"] as readonly string[]),
@@ -19,15 +8,10 @@ export const NET_LIMITS = Object.freeze({
   timeoutMs: 10_000,
   concurrent: 4,
   perMinute: 60,
-  /// Header values longer than this are refused (a header is not a body).
   maxHeaderValue: 1024,
-  /// URLs longer than this are refused (Chrome's own limit is 2 MB; a URL is
-  /// not a body either, and 1 MB of query string would be the body cap's way
-  /// round).
   maxUrlLength: 8 * 1024,
 });
 
-/// Names that resolve only on a local network, or to this machine.
 const LOCAL_SUFFIXES = [".local", ".localhost", ".internal", ".lan", ".home.arpa", ".test"];
 
 export interface CheckUrlOptions {
@@ -48,16 +32,10 @@ export type CheckRequestResult =
   | { ok: true; method: string; headers: Record<string, string>; body: string | null }
   | { ok: false; reason: string };
 
-/// `host` with a trailing dot removed and lower-cased: `Example.COM.` is the
-/// same site as `example.com`, and a check that compared the two spellings
-/// would let the first through a list that names the second.
 export function normalHost(host: unknown): string {
   return String(host ?? "").toLowerCase().replace(/\.+$/, "");
 }
 
-/// An IP literal as the URL parser leaves it: `[…]` for v6, dotted decimal for
-/// v4 (every other v4 spelling — hex, octal, a single integer, fewer parts —
-/// has already been rewritten to dotted decimal by `new URL`).
 export function isIpLiteral(hostname: unknown): boolean {
   const h = normalHost(hostname);
   if (h.startsWith("[") || h.includes(":")) return true;
@@ -69,9 +47,6 @@ function hostOf(origin: unknown): string | null {
   try { return normalHost(new URL(String(origin)).hostname); } catch { return null; }
 }
 
-/// Is `raw` an address a script may ask for?
-///
-/// `opts.pageOrigin` — the app's own origin. Answers `{ ok: true, url, site }` where `site` is `https://host` (what the consent prompt names), or `{ ok: false, reason }`.
 export function checkUrl(raw: unknown, opts: CheckUrlOptions = {}): CheckUrlResult {
   const text = String(raw ?? "");
   if (text.length > NET_LIMITS.maxUrlLength) return { ok: false, reason: "the address is too long" };
@@ -79,8 +54,6 @@ export function checkUrl(raw: unknown, opts: CheckUrlOptions = {}): CheckUrlResu
   try { u = new URL(text); } catch { return { ok: false, reason: "not an absolute address" }; }
   if (u.protocol !== "https:") return { ok: false, reason: "only https: addresses can be reached" };
   if (u.username || u.password) return { ok: false, reason: "an address may not carry a user name or password" };
-  // `new URL` drops a port that is the scheme's default, so any port left is
-  // another one.
   if (u.port !== "") return { ok: false, reason: "only the default port can be reached" };
   const host = normalHost(u.hostname);
   if (!host) return { ok: false, reason: "the address has no host" };
@@ -92,15 +65,10 @@ export function checkUrl(raw: unknown, opts: CheckUrlOptions = {}): CheckUrlResu
   const own = [opts.pageOrigin].map(hostOf).filter((h): h is string => Boolean(h));
   if (own.includes(host)) return { ok: false, reason: "Misty Sheets's own servers cannot be reached from a workbook" };
   const site = `https://${host}`;
-  // The request goes to the normalised host, so what was checked is what is
-  // fetched.
   u.hostname = host;
   return { ok: true, url: u.href, site };
 }
 
-/// The request a script asked for, cut down to what the design lets through:
-/// `{ ok: true, method, headers, body }` or `{ ok: false, reason }`. `body` is
-/// a string or `null`; `headers` a plain object of the two allowed names.
 export function checkRequest(req: RawNetRequest | null | undefined): CheckRequestResult {
   const method = String(req?.method ?? "GET").toUpperCase();
   if (!NET_LIMITS.methods.includes(method)) return { ok: false, reason: `method ${method} is not allowed (GET, HEAD or POST)` };
@@ -126,7 +94,6 @@ export function checkRequest(req: RawNetRequest | null | undefined): CheckReques
   return { ok: true, method, headers, body };
 }
 
-/// Bytes `s` takes as UTF-8, without allocating them.
 export function utf8Length(s: string): number {
   let n = 0;
   for (let i = 0; i < s.length; i++) {

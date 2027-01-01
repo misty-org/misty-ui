@@ -1,13 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Lucide icons only (never emoji). Every icon goes through <Ic> so stroke width
-// and sizing stay consistent with the approved prototype (strokeWidth 1.75).
-//
-// Only icons a document can show at first paint are bundled here: the top bar,
-// the header, status and error screens, and the blocks' own views (callout
-// icons, toggles). The file, image, link card and embed views bring theirs (atomviews.tsx). Menu, toolbar, slash-menu, template,
-// gallery and picker icons live in icons-extra.ts, which App fetches right after
-// first paint; until it arrives <Ic> keeps an empty box of the same size, so nothing shifts.
 import {
   Calendar, Check, ChevronDown, ChevronRight, File as FileIcon, CircleCheck, CirclePause, Clock, CloudOff, Copy, Download, Ellipsis, Eye,
   FileText, Flag, Info, LayoutTemplate, Lightbulb, LoaderCircle, Lock,
@@ -26,7 +18,6 @@ export const ICONS: Record<string, LucideIcon> = {
   target: Target, "triangle-alert": TriangleAlert, "user-round": UserRound, "users-round": UsersRound, "wifi-off": WifiOff, x: X,
 };
 
-/** Icons a person can pick for the canvas header and callouts. */
 export const PICKABLE = [
   "file-text", "rocket", "target", "lightbulb", "notebook-pen", "calendar", "users-round", "map", "flag",
   "star", "heart", "zap", "bookmark", "bell", "compass", "palette", "code-xml", "bug", "briefcase",
@@ -36,7 +27,6 @@ export const PICKABLE = [
 const extra = createStore<Record<string, LucideIcon> | null>(null);
 let loading: Promise<void> | null = null;
 
-/** Loads the template / picker icons. Safe to call often. */
 export function loadExtraIcons(): Promise<void> {
   return (loading ??= import("./icons-extra").then(
     (m) => extra.set(m.EXTRA),

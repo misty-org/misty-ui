@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// What an attachment is and where its bytes can be read from. Tiny and eager:
-// the file card uses it at first paint; everything that renders previews is lazy.
 import { resolveAsset } from "../../lib/assets";
 
 export type FileKind = "pdf" | "image" | "text" | "video" | "audio" | "other";
@@ -19,16 +17,13 @@ export function fileKind(mime: string, name: string): FileKind {
   return "other";
 }
 
-/** `display` attr, with PDFs shown as an inline preview unless someone chose the card. */
 export function fileDisplay(attr: unknown, kind: FileKind): FileDisplay {
   if (attr === "card" || attr === "preview") return kind === "pdf" || attr === "card" ? attr : "card";
   return kind === "pdf" ? "preview" : "card";
 }
 
-/** Whether the bytes can be shown in this browser at all (there is a URL to read). */
 export const hasBytes = (url: string) => !!url && !/^javascript:/i.test(url);
 
-/** The link a person opens or downloads. */
 export const openUrl = (url: string) => resolveAsset(url);
 
 export function fmtSize(n: number): string {
@@ -48,5 +43,4 @@ export function kindIcon(kind: FileKind, mime: string, name: string): string {
   return "file-text";
 }
 
-/** DOM event the block menu sends to a file card: `preview`, `expand`, `rename`, `menu`. */
 export const FILE_EVENT = "misty-canvas:file";

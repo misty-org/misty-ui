@@ -2,8 +2,6 @@
 
 import { currentScope, defineLocal, type DocsScope } from "./scope";
 
-/** The app the editor runs inside: it hands the document in, keeps what is saved and hears about edits, in place of
- *  the file picker, the download and the startup URL. */
 export interface DocsHost {
   document?: { bytes: Uint8Array; name: string } | null;
   save?(file: { bytes: Uint8Array; name: string; mimeType: string; format: string }): void | Promise<void>;

@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Opening a file: the picker, and drag and drop onto the window.
-
 import { editorSignal } from "./domRoot";
 import { surfaceOf } from "./scope";
 import { setSlidesUi } from "./slidesUiStore";

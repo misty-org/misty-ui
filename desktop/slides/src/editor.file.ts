@@ -144,7 +144,7 @@ async function saveAs(): Promise<void> {
   if (!state.deck || saving) return;
   const deckName = state.deck.name;
   let format: string = extensionOf(deckName) || "pptx";
-  try { format = (await readInfo()).format || format; } catch { /* the name's */ }
+  try { format = (await readInfo()).format || format; } catch { }
   const macros = format.endsWith("m");
   const offered: DeckExtension[] = macros ? ["pptx", "potx", "ppsx", "pptm", "potm", "ppsm"] : ["pptx", "potx", "ppsx"];
   const curExt = extensionOf(deckName);

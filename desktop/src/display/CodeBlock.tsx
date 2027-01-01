@@ -4,7 +4,6 @@ import { cn } from "../classNames";
 import { CopyButton } from "../controls/CopyButton";
 import {
   highlightCode,
-  normalizeCodeLanguage,
   type CodeLanguage,
   type CodeTokenKind,
 } from "./highlightCode";

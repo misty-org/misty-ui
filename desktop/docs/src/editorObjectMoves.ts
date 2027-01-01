@@ -1,8 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Object alt text, moving and nudging an object with snap guides, and entering
-// an object's text. Moved out of `main.js` unchanged; it reaches the
-// rest of the editor only through the context `ed`.
 import { OBJECT_LABELS, traversalRoot } from "./objectTraversal";
 import { defineModal } from "./modal";
 import { clearGuides, paintGuides } from "./objectGuides";
@@ -16,14 +13,12 @@ export interface ObjectMovesPosition {
   offset: number;
 }
 
-/** A page record (`pages[]` in `main.ts`), as far as this module reads it. */
 export interface ObjectMovesPage {
   readonly pageNumber: number;
   readonly hTwip: number;
   readonly overlay?: HTMLElement | null;
 }
 
-/** The selected object (`objectSelection` in `main.ts`), as far as this module reads it. */
 export interface ObjectMovesSelection {
   node: string;
   ref: { root: string; subject: string };
@@ -39,13 +34,11 @@ export interface ObjectMovesSelection {
 
 export type ObjectMovesGuides = ReturnType<typeof paintGuides> | null;
 
-/** The alignment lines and snap radius of one gesture's page, from `snapContextFor`. */
 export interface ObjectMovesSnap {
   targets: ReturnType<typeof pageSnapTargets>;
   tolerance: number;
 }
 
-/** A floating-object move drag in progress (`objectMoveDrag` in `main.ts`). */
 export interface ObjectMoveDrag {
   node: string;
   root: string;
@@ -65,7 +58,6 @@ export interface ObjectMoveDrag {
   guideEls: ObjectMovesGuides;
 }
 
-/** A gesture whose guides `paintSnapGuides` and `clearSnapGuides` draw and remove. */
 export interface ObjectMovesGuideGesture {
   page: ObjectMovesPage;
   guideEls: ObjectMovesGuides;
@@ -89,37 +81,23 @@ export interface EditorObjectMovesEd {
   updateToolbar(): void;
 }
 
-/** What the Alt text dialog renders: the description as typed, and its note (null until the dialog first opens). */
 export const altTextSlice = defineSlice("altText", () => ({
   text: "",
   note: null as string | null,
   error: false,
 }));
 
-/** The Alt text dialog's own handlers, for its component. */
 export const altTextLocal = defineLocal("altText", () => ({
   apply: null as (() => void) | null,
   input: null as ((text: string) => void) | null,
 }));
 
-/** Installs this domain on the editor context `ed` and returns what the rest
- *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createObjectMoves(ed: EditorObjectMovesEd) {
-  // ---- Object alt text + crop dialogs -----------------------------------------
-  // Reuse the shared `.dialog-overlay`/`.dialog-card` system (as the bookmark
-  // manager does). The node is captured on open so the dialog stays bound to one
-  // object even though `objectSelection` remains live behind the modal overlay.
   const scope = currentScope();
   const altTextInput = (): HTMLTextAreaElement | null => null;
   const ALT_TEXT_HINT = "Leave empty to remove the alt text. Enter applies; Shift+Enter adds a line.";
-  /** The object a currently-open object dialog is editing. The dialog stays bound
-   *  to it even though `objectSelection` keeps moving behind the modal. */
   let objectDialogNode: string | null = null;
 
-  /** True (after surfacing the standard read-only/untracked message) if an object
-   *  edit must not apply in the current review mode. Object edits are fail-closed
-   *  in Suggesting (untracked) and read-only in Viewing — the same gate `runEdit`
-   *  applies for delete/wrap; the dialogs pre-check it so they can close cleanly. */
   function objectEditBlocked() {
     return ed.blockMutationInViewing() || ed.blockUntrackedInSuggesting();
   }
@@ -140,8 +118,6 @@ export function createObjectMoves(ed: EditorObjectMovesEd) {
   function openAltTextDialog() {
     if (!ed.doc || !ed.objectSelection?.canAltText) return;
     objectDialogNode = ed.objectSelection.node;
-    // Prefill the current alt text so the user refines it rather than blind-
-    // overwriting (Word/Docs both show the existing description).
     const descr = ed.doc.objectDescr(ed.objectSelection.node) ?? "";
     commit(() => {
       altTextSlice.set(scope, { text: descr });
@@ -154,10 +130,6 @@ export function createObjectMoves(ed: EditorObjectMovesEd) {
     altTextModal.close();
   }
 
-  /** Applies the alt text as one undoable action. The engine rejects an
-   *  over-length description; that is shown inline (its raw error name is internal
-   *  vocabulary) rather than as the toolbar's generic status. Empty input sends
-   *  `null`, which clears the alt text. */
   function applyAltText() {
     if (!ed.doc || !objectDialogNode) return;
     const text = altTextSlice.get(scope).text.trim();
@@ -187,20 +159,10 @@ export function createObjectMoves(ed: EditorObjectMovesEd) {
     if (altTextSlice.get(scope).error) setAltTextNote("", false);
   };
 
-  // Threshold (twips) beyond which a float body drag counts as a move, not a click.
   const MOVE_THRESHOLD_TWIP = 40;
 
-  /** Begins a floating-object move drag: previews an outline that
-   *  follows the pointer; the model is untouched until release. */
-  // How close a dragged edge comes before the page pulls it onto a line, in CSS
-  // pixels — converted to twips at the CURRENT zoom, so the pull is the same
-  // distance under the finger at 50% as at 200%.
   const SNAP_TOLERANCE_PX = 7;
 
-  /** The alignment lines `page` offers, and the snap radius in that page's twips.
-   *  Called ONCE per gesture (at pointer-down), never per pointer move: it asks
-   *  the engine for the page's ruler geometry, and a drag that re-asked would be
-   *  paying an engine call per sample for an answer that cannot change. */
   function snapContextFor(page: ObjectMovesPage): ObjectMovesSnap | null {
     let targets;
     try {
@@ -213,19 +175,17 @@ export function createObjectMoves(ed: EditorObjectMovesEd) {
       });
       g.free?.();
     } catch {
-      return null; // no geometry, no guides — the drag is simply free
+      return null;
     }
     const { sx } = ed.scaleOf(page);
     return { targets, tolerance: sx > 0 ? SNAP_TOLERANCE_PX / sx : 0 };
   }
 
-  /** Draws (or hides) the alignment guides for a live drag, on the drag's page. */
   function paintSnapGuides(drag: ObjectMovesGuideGesture, guides: Parameters<typeof paintGuides>[2]) {
     if (!drag.page.overlay) return;
     drag.guideEls = paintGuides(drag.page.overlay, drag.guideEls, guides, ed.scaleOf(drag.page));
   }
 
-  /** Removes a gesture's guides. */
   function clearSnapGuides(drag: ObjectMovesGuideGesture | null | undefined) {
     if (drag?.guideEls) clearGuides(drag.guideEls);
     if (drag) drag.guideEls = null;
@@ -234,10 +194,9 @@ export function createObjectMoves(ed: EditorObjectMovesEd) {
   function startObjectMove(event: PointerEvent, page: ObjectMovesPage, node: string) {
     if (!ed.doc || !ed.objectSelection?.canMove || ed.objectSelection.node !== node) return;
     if (ed.reviewMode === "viewing" || ed.reviewMode === "suggesting") {
-      // Selection still happened; a move is simply not offered in these modes.
       return;
     }
-    const rect = ed.doc.objectRect(node); // [page, x, y, w, h] twips
+    const rect = ed.doc.objectRect(node);
     if (rect.length < 5) return;
     const [, x, y, w, h] = rect;
     const preview = document.createElement("div");
@@ -252,8 +211,6 @@ export function createObjectMoves(ed: EditorObjectMovesEd) {
     ed.objectMoveDrag = {
       node,
       root: ed.objectSelection.ref.root,
-      // Set only for a shape INSIDE a group, which moves within its group
-      // instead of moving the group. `commitObjectMove` branches on it.
       child: insideGroupSelection() ? node : null,
       page,
       startClientX: event.clientX,
@@ -269,16 +226,10 @@ export function createObjectMoves(ed: EditorObjectMovesEd) {
       snap: snapContextFor(page),
       guideEls: null,
     };
-    // The move gesture takes the pointer the way the resize gesture already does:
-    // a touch drag otherwise never became a move at all (the browser had already
-    // committed to scrolling by the time `updateObjectMove` ran), and a mouse drag
-    // died the moment the pointer left the sheet.
     event.preventDefault();
     page.overlay?.setPointerCapture?.(event.pointerId);
   }
 
-  /** Updates the move preview from the pointer delta (page-local twips), pulled
-   *  onto the page's alignment lines when an edge or the centre comes close. */
   function updateObjectMove(event: PointerEvent) {
     if (!ed.objectMoveDrag) return;
     const drag = ed.objectMoveDrag;
@@ -287,8 +238,6 @@ export function createObjectMoves(ed: EditorObjectMovesEd) {
     const dyTwip = Math.round((event.clientY - drag.startClientY) / sy);
     let x = Math.max(0, drag.startX + dxTwip);
     let y = Math.max(0, drag.startY + dyTwip);
-    // Alt is the Word/Docs escape hatch: hold it and the page stops pulling, so a
-    // deliberate 2mm-off-centre placement is still reachable.
     if (drag.snap && !event.altKey) {
       const snapped = snapBox({ x, y, w: drag.startW, h: drag.startH }, drag.snap.targets, drag.snap.tolerance);
       x = snapped.x;
@@ -305,9 +254,6 @@ export function createObjectMoves(ed: EditorObjectMovesEd) {
     event.preventDefault();
   }
 
-  /** Commits (or cancels) a float move on release: one `SetAnchor` to the new
-   *  absolute page position (page-local twips → EMU). Returns whether a drag was
-   *  active. A bare click (no movement) commits nothing — it was a select. */
   function finishObjectMove(event: Event) {
     if (!ed.objectMoveDrag) return false;
     const drag = ed.objectMoveDrag;
@@ -323,14 +269,11 @@ export function createObjectMoves(ed: EditorObjectMovesEd) {
     return true;
   }
 
-  /** Nudges the selected floating object one `objectNudge` step (`objectKeys.mjs`
-   *  owns which key means which step), as a single `SetAnchor` op (gated in
-   *  Viewing/Suggesting like a drag-move). */
   function nudgeSelectedObject({ dx, dy, step }: { dx: number; dy: number; step: number }) {
     if (!ed.doc || !ed.objectSelection?.canMove) return;
     const subject = ed.objectSelection.node;
     const root = ed.objectSelection.ref.root;
-    const rect = ed.doc.objectRect(subject); // [page, x, y, w, h] twips
+    const rect = ed.doc.objectRect(subject);
     if (rect.length < 5) return;
     if (insideGroupSelection()) {
       ed.runEdit(
@@ -346,19 +289,10 @@ export function createObjectMoves(ed: EditorObjectMovesEd) {
     });
   }
 
-  /** Whether the selection is a shape INSIDE a group, which moves within the
-   *  group rather than moving the group. */
   function insideGroupSelection() {
     return traversalRoot(ed.objectSelection?.ref) !== null;
   }
 
-  /** Commits a finished drag.
-   *
-   *  A shape inside a group moves by a DELTA in its own parent's space;
-   *  everything else sets an absolute page position. Using the absolute call for
-   *  both is what made dragging a grouped shape move the whole group — the
-   *  object being dragged was the child and the object
-   *  being moved was its root. */
   function commitObjectMove(drag: ObjectMoveDrag) {
     if (drag.child) {
       return ed.doc!.moveGroupChildBy(
@@ -374,7 +308,6 @@ export function createObjectMoves(ed: EditorObjectMovesEd) {
     );
   }
 
-  /** Aborts an in-progress float move, discarding the preview (Escape / cancel). */
   function cancelObjectMove() {
     if (!ed.objectMoveDrag) return;
     ed.objectMoveDrag.preview.remove();
@@ -383,10 +316,6 @@ export function createObjectMoves(ed: EditorObjectMovesEd) {
     ed.drawSelection();
   }
 
-  /** Enters a container object's edit mode. A leaf object (image)
-   *  has no edit mode — its primary context action is a later image slice. Placing
-   *  a caret *inside* a text box's flowed body is the P1G-OBJ-TEXTBOX slice; here
-   *  the grammar transitions state and the surrounding-text caret is shown. */
   function enterObjectEditMode(at: ObjectMovesPosition | null = null) {
     if (!ed.objectSelection) return;
     if (ed.objectSelection.kind === "group" && ed.descendSelectedGroup()) return;
@@ -397,14 +326,6 @@ export function createObjectMoves(ed: EditorObjectMovesEd) {
       return;
     }
     ed.objectSelection = { ...ed.objectSelection, mode: "editing" };
-    // Put the caret IN the box. Edit mode used to be a state flag and nothing
-    // else: the border changed, and there was no caret and nowhere for a keystroke
-    // to go, so "entering" a text box did not let you type in it. The box's
-    // content is ordinary block content in the same id space, so this is an
-    // ordinary caret position once the geometry can be resolved.
-    // Prefer the point the user actually clicked; fall back to probing the box
-    // when entry came from the keyboard (Enter on a selected box), which has no
-    // point of its own.
     const caret = at ?? caretInsideObject(ed.objectSelection.node);
     if (caret) {
       ed.selection = { anchor: caret, focus: caret };
@@ -416,9 +337,6 @@ export function createObjectMoves(ed: EditorObjectMovesEd) {
     ed.updateToolbar();
   }
 
-  /** A caret position inside object `node`'s text, found by probing its own
-   *  rectangle — the engine resolves a point to text-box content, and the object's
-   *  placed rect is the one region guaranteed to be inside it. */
   function caretInsideObject(node: string): ObjectMovesPosition | null {
     const modelCaret = ed.doc?.textBoxCaret?.(node);
     if (modelCaret) {
@@ -429,8 +347,6 @@ export function createObjectMoves(ed: EditorObjectMovesEd) {
     const flat = ed.doc?.objectRect(node);
     if (!flat || flat.length < 5) return null;
     const [pageNumber, x, y, w, h] = flat;
-    // Probe down the box's own left-to-middle band; the first line of content is
-    // near the top, but vertical anchoring can push it down.
     for (let dy = 4; dy < h; dy += Math.max(20, Math.round(h / 12))) {
       const hit = ed.doc!.textBoxHitTest(pageNumber, Math.round(x + Math.min(w / 2, 200)), Math.round(y + dy));
       if (!hit) continue;
@@ -441,15 +357,6 @@ export function createObjectMoves(ed: EditorObjectMovesEd) {
     return null;
   }
 
-  /** Paints a clickable target over each checklist item's checkbox marker (checklist
-   *  authoring). The checkbox glyph itself is baked into the page raster
-   *  by the layout engine; this overlay is the *model-as-truth* click target
-   *  (`doc.checklistMarkers()` gives each marker's engine rect + node + state) that
-   *  toggles the item's checked state via one edit op, then re-renders. Like the
-   *  review markers it never mutates the canvas; unlike them it carries its own
-   *  handler (the checkbox is a control, not passive text). Gated through
-   *  `runNodeEdit` so it is blocked in Viewing and Suggesting, consistent with the
-   *  other list edits. */
   return {
     cancelObjectMove, clearSnapGuides, enterObjectEditMode, finishObjectMove, insideGroupSelection,
     nudgeSelectedObject, objectEditBlocked, openAltTextDialog, paintSnapGuides, snapContextFor,

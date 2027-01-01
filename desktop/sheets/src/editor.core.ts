@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+
 import initWasm, * as wasmModule from "../pkg/misty_sheets_wasm";
 import { editorSignal, hasSheetsRoot, htmlEl, type SheetsRoot } from "./domRoot";
 import { chromeSlice, currentScope, maybeCurrentScope, surfaceOf } from "./scope";
@@ -89,15 +90,6 @@ export interface GeoState {
   colOf: Map<number, number>;
   rowOf: Map<number, number>;
 }
-// Misty Sheets canvas grid editor. The WASM engine owns the workbook, computes the
-// layout + display text, and recalculates; this file draws the grid and text on
-// a canvas and routes edits back to the engine.
-// The topic modules this file was split into.
-//
-// This file keeps the shared mutable state and the 74 functions that write it;
-// everything that only *reads* moved out, so no function body had to change.
-// The imports below are what this file still calls; the re-exports keep the
-// module's public surface.
 import { register as registerCommand, run as runRegisteredCommand } from "./commands";
 import { paintList } from "./editor.paintlist";
 import { registerRibbonCommands } from "./editor.commands";
@@ -356,23 +348,10 @@ import {
 } from "./editor.sheets";
 
 import { dropStaleStatusMessage, wireStatusBar } from "./editor.statusbar";
-// The macro engine: a sandboxed worker runs the macro
-// against a copy of the workbook, and the editor replays what it did as one
-// undo step.
-// Open and save off the page's thread: whether one is running, Esc's verb, and
-// the switch a test uses to run both on this thread as before. The Macros window
-// and the autostart offer: View ▸ Macros, Developer ▸ Macros and Alt+F8 open the
-// window; a workbook's autostart macros are offered on open and never run
-// without the person choosing Run.
 import { openMacrosWindow } from "./editor.macros-window";
 import { openVbaViewer } from "./editor.vba-viewer";
 import { caretPoint, initFormulaBarSizer, keepCaretInView } from "./editor.formula-bar";
-// Network access only after the person allows it:
-// the grants this device holds, listed in File ▸ Options ▸ Trust Center.
 import { openTrustCenter } from "./editor.network";
-// Custom worksheet functions: after every frame, a cheap look at
-// whether the engine is waiting on a custom function's answer, or the
-// workbook's function sources changed, and the sandbox is put to work.
 import { customFunctionInfo, customFunctionsTick } from "./editor.custom-functions";
 
 export { chartDragRect, chartHandlePoints } from "./editor.charts";
@@ -470,7 +449,6 @@ export let wasm: WasmModule = wasmModule;
 let sheetsWasmPromise: Promise<unknown> | null = null;
 let sheetsWasmReady = false;
 
-/** Pre-compiles and instantiates the Sheets WebAssembly engine once per page lifetime. */
 export async function warmSheetsEngine(): Promise<void> {
   if (sheetsWasmReady) return;
   if (!sheetsWasmPromise) {
@@ -490,46 +468,16 @@ export async function warmSheetsEngine(): Promise<void> {
   await sheetsWasmPromise;
 }
 
-// --- Mount root -------------------------------------------------------------
-//
-// Every DOM lookup goes through here rather than through `document`: the
-// editor renders inside the app's own page.
 let mistySheetsRoot: HTMLElement = undefined as unknown as HTMLElement;
-/// The node floating layers (menus, tooltips, submenus) attach to.
 export let mistySheetsOverlayHost: HTMLElement = undefined as unknown as HTMLElement;
-/// The element carrying `data-theme` and the accent override, so a theme
-/// switch inside the editor does not restyle the page around it.
 export let mistySheetsThemeHost: HTMLElement = undefined as unknown as HTMLElement;
 
 export const qs = <T extends HTMLElement = HTMLElement>(sel: string): T | null => mistySheetsRoot.querySelector<T>(sel);
 export const qsa = <T extends HTMLElement = HTMLElement>(sel: string): NodeListOf<T> => mistySheetsRoot.querySelectorAll<T>(sel);
 export const activeEl = (): Element | null => document.activeElement;
 
-
-// Header strip sizes. Zero when the sheet hides its headers (OOXML's
-// showRowColHeaders="0"), which is what makes the grid start at the very
-// top-left corner: everything else measures the body as "past HW/HH", so the
-// whole layout follows from these two numbers.
-// **Both were hard constants, and both were wrong**.
-//
-// The column band was 24px, the tallest of the five competitors. 20px is where
-// three of the four sit, and it is exactly Excel's default row height — which is
-// what makes the band read as "one row tall" rather than as a bar.
-//
-// The row band was a fixed 46px, wrong at both ends. At rows 1-99 the label
-// needs 6-16px and the band spent 46, giving away ~30px of grid width on every
-// frame of every ordinary sheet. At the bottom it was too narrow: `1048576`
-// measures 50px at the header's font against a 46px band, so the last rows drew
-// a **truncated number** — confirmed by driving the Name Box to `A1048576`,
-// which is the only route that jumps past the data edge.
-//
-// So the row band is derived from the digits actually reachable, and **stepped**
-// rather than continuous: a band that tracked the exact widest label would
-// reflow the entire grid while scrolling. LibreOffice's rule.
-const HEADER_H = 20; // column-header height (px)
-const HEADER_W_MIN = 30; // never narrower than this, however few the digits
-// Widths for 1..7 digits, measured once at the header's own font and cached.
-// Indexed by digit count, so `ROW_BAND[3]` is the band for rows up to 999.
+const HEADER_H = 20;
+const HEADER_W_MIN = 30;
 let rowBandCache: number[] | null = null;
 function rowBandFor(digits: number): number {
   if (!rowBandCache) {
@@ -538,9 +486,6 @@ function rowBandFor(digits: number): number {
     if (probe) {
       probe.font = "12px system-ui, sans-serif";
       for (let d = 1; d <= 7; d++) {
-        // `8` is the widest digit in most faces, which is why LibreOffice sizes
-        // from `"8888"` rather than from the label actually on screen — the band
-        // must not change when 1999 scrolls past 8888.
         rowBandCache.push(Math.ceil(probe.measureText("8".repeat(d)).width) + 10);
       }
     } else {
@@ -550,29 +495,18 @@ function rowBandFor(digits: number): number {
   const d = Math.max(1, Math.min(7, digits));
   return Math.max(HEADER_W_MIN, rowBandCache[d]);
 }
-// Seeded at the two-digit band; `syncHeaderMetrics()` sizes it properly on
-// the first frame, before anything is drawn.
 export let HW = 30;
 export let HH = HEADER_H;
-// Outline gutter: the strip left of the row headers / above the column headers
-// holding the group rails and their collapse toggles. Zero-width unless the
-// sheet actually has an outline, so a normal sheet is unaffected.
-const OUTLINE_STEP = 11; // px of indent per nesting level
+const OUTLINE_STEP = 11;
 let GW = 0;
 let GH = 0;
 let outlineRowMax = 0;
 let outlineColMax = 0;
-export let outlineToggles: OutlineToggle[] = []; // [{x,y,w,h,index,columns}] rebuilt each frame
-/// Where the select-all triangle was drawn, so a test clicks the mark rather
-/// than a coordinate it computed the same way the renderer did.
+export let outlineToggles: OutlineToggle[] = [];
 let cornerMarkBox: ScreenRect | null = null;
-// Re-read the active sheet's header visibility. Called at the top of measure(),
-// so every frame lays out against the current setting.
 function syncHeaderMetrics() {
   let hidden = false;
   try { hidden = !!(wasm && wasm.session_headers_hidden(state.sheet)); } catch {}
-  // The deepest nesting on each axis sizes its gutter. Asking for zero lines
-  // returns just the maximum, so this costs nothing on a sheet with no outline.
   outlineRowMax = outlineColMax = 0;
   if (wasm && !hidden) {
     try {
@@ -582,166 +516,76 @@ function syncHeaderMetrics() {
   }
   GW = outlineRowMax ? outlineRowMax * OUTLINE_STEP + 8 : 0;
   GH = outlineColMax ? outlineColMax * OUTLINE_STEP + 8 : 0;
-  // HW/HH are the *total* inset the grid starts after, so every existing
-  // geometry consumer follows the gutter without knowing it exists. The header
-  // strips themselves draw from GW/GH inward.
-  // The band is sized for the deepest row currently reachable, not for the
-  // deepest row that exists — otherwise every sheet pays for 1,048,576.
-  // `state.scroll.row` plus a viewport's worth is what the next frame can show,
-  // and the step means the answer only changes at a power of ten.
   const deepest = Math.max(1, (state.scroll?.row ?? 0) + 200, (state.sel?.row ?? 0) + 1);
   HW = hidden ? 0 : rowBandFor(String(deepest).length) + GW;
   HH = hidden ? 0 : HEADER_H + GH;
 }
-// One indent level, in px — Excel's is about three space-widths.
 const INDENT_PX = 10;
-// Zoom is applied to the *canvas context*, not to the geometry: the grid keeps
-// measuring in engine pixels and only the drawing (and the viewport it has to
-// fill) is scaled. That keeps every offset the engine reports directly
-// comparable with what is drawn — the alternative, scaling column widths and
-// row heights, would put drawn and modelled geometry back out of step.
 export const ZOOM_MIN = 0.25, ZOOM_MAX = 2;
 export let COL_W = 64;
 export let ROW_H = 20;
 
 export const state: EditorState = {
   sheet: 0,
-  scrollX: 0, // absolute content pixel offset (left of the viewport)
-  scrollY: 0, // absolute content pixel offset (top of the viewport)
-  firstRow: 0, // first visible row (derived from scrollY in measure())
-  zoom: 1,     // canvas magnification (Ctrl+wheel / View ▸ Zoom)
-  firstCol: 0, // first visible column (derived from scrollX in measure())
-  sel: { row: 0, col: 0 }, // focus cell
-  anchor: { row: 0, col: 0 }, // selection anchor
-  selKind: "cells", // "cells" | "rows" | "cols" | "all"
-  endMode: false, // Excel's End mode: armed by `End`, spent by the next arrow
-  ranges: [], // committed extra rectangles for a multi-range (Ctrl+click) selection
+  scrollX: 0,
+  scrollY: 0,
+  firstRow: 0,
+  zoom: 1,
+  firstCol: 0,
+  sel: { row: 0, col: 0 },
+  anchor: { row: 0, col: 0 },
+  selKind: "cells",
+  endMode: false,
+  ranges: [],
   dragging: false,
-  headerDrag: null, // "row" | "col" | null — which axis a header drag extends
+  headerDrag: null,
   editing: false,
-  resize: null, // active header resize: { axis:"col"|"row", index, previewPx, scope }
-  freezeDrag: null, // active freeze-divider drag: { axis:"col"|"row", px, py }
-  // Dragging an already-selected header to reorder it: { axis, at, count, before }.
-  // Sheets' rule, and it is the one that leaves drag-to-extend alone — grabbing
-  // a header *outside* the selection still selects and extends, as it always
-  // did. `before` is in pre-move coordinates, which is where the indicator the
-  // user is looking at actually sits.
+  resize: null,
+  freezeDrag: null,
   moveDrag: null,
-  fill: null, // active drag-fill: { src:{r0,c0,r1,c1}, dst:{...} }
+  fill: null,
   freeze: { fc: 0, fr: 0, bodyX0: 30, bodyY0: 20 },
 };
-let fillHandleRect: { x: number; y: number } | null = null; // screen rect of the fill handle (for hit-testing)
-// The two touch range handles, in grid units, refreshed by every `draw()`.
-// `null` on either corner means that corner is scrolled out of the body and so
-// is neither drawn nor grabbable. See the design note above `touchHandleAt`.
+let fillHandleRect: { x: number; y: number } | null = null;
 let touchHandles: { tl: { x: number; y: number } | null; br: { x: number; y: number } | null } = { tl: null, br: null };
-// The live handle drag: which corner the finger has, if any. Module scope
-// rather than closure scope because `autoScrollTick` reads it.
 let handleDrag: { corner: "tl" | "br" } | null = null;
-// Whether a finger has ever touched this grid. See `touchHandlesOn`.
 let touchSeen = false;
-export let validationChevron: ValidationChevron | null = null; // {x,y,w,h,values} of the active cell's list-dropdown button
-let commentCells = new Set<string>(); // "r,c" of cells with a note in view (for hover tooltip)
-// "r,c" of linked cells in view. Kept as a set rather than asked per cell so a
-// screenful of links costs one call, and so the click handler can tell in O(1)
-// whether a click is on a link before doing anything slower.
+export let validationChevron: ValidationChevron | null = null;
+let commentCells = new Set<string>();
 let linkCells = new Set<string>();
-/// A mouse press on a linked cell, waiting to learn whether it is a click
-/// (follow the link) or a hold (just select the cell).
 let linkPress: { row: number; col: number; held: boolean; timer?: ReturnType<typeof setTimeout> | number } | null = null;
-/// How long a press must last to be a hold rather than a click. Excel does not
-/// document its figure; this is about the point the pointer changes there.
 const LINK_HOLD_MS = 600;
-// Tables on the current sheet, refreshed each draw. Held so the header
-// filter-button hit test does not have to ask the engine on every mousedown.
 let tablesInView: TableOutline[] = [];
-// Decoded pictures, keyed by package part.
-//
-// An <img> decodes asynchronously, so the first frame after a load has nothing
-// to draw and a redraw has to be asked for once it does — otherwise the picture
-// only appears the next time something else happens to repaint.
 export const imageCache = new Map();
 
-// The pixel rectangle an anchored object occupies.
-//
-// Three things this has to get right, each of which was wrong before:
-//
-//  * the far edge is the *trailing* edge of the last row and column, not the
-//    leading one — `colXAt(c1)` drew every frame a column and a row short;
-//  * `fscreen*` rather than the raw accessors, so an edge scrolled out of the
-//    window still has a position. The old code bailed out when the top-left was
-//    not drawn, which made a whole chart vanish the moment its first row
-//    scrolled off the top;
-//  * the EMU offsets, so an edge sits where it was dragged instead of snapping
-//    to the nearest gridline.
-/// EMUs per CSS pixel at 96 dpi — OOXML's own constant.
 const EMU_PER_PX = 9525;
 export const emuToPx = (emu: number): number => emu / EMU_PER_PX;
 const pxToEmu = (px: number): number => Math.round(px * EMU_PER_PX);
-/// Whether a rectangle is entirely outside the drawable area.
 export const offCanvas = (r: ScreenRect): boolean =>
   r.x + r.w < HW || r.y + r.h < HH || r.x > canvas.clientWidth || r.y > canvas.clientHeight;
 
-// Pictures anchored on the sheet, drawn under the charts and over the cells.
-
-// Chart frames from the last paint, for hit-testing; the selected chart; and
-// the drag in progress. A chart floats over the grid rather than occupying
-// cells, so none of this can come from the cell hit test.
 export let chartFrames: ChartFrameRect[] = [];
 export let chartSel: ChartSelection | null = null;
 export let chartDrag: ChartDragState | null = null;
-/// Handle radius, and the slop a click gets when aiming at one.
 export const CHART_HANDLE = 4;
 
-// Bytes of chart payload the last frame pulled across the WASM boundary.
-//
-// Pinned by `editor.frame-budget.spec.mjs`. Until that row this
-// frame asked for every chart's series with **every point resolved** and used
-// the anchor rectangle out of it, so the cost of drawing a chart tracked the
-// size of the range its series named — 2 MB a frame for a chart on an empty
-// sheet whose series name whole columns. A byte count is the thing that was
-// wrong; a wall-clock assertion on it would be flaky.
-
-// Every chart on the sheet, at its anchored cells.
-//
-// A chart is anchored in *cells*, which is why it moves with the rows under it
-// and why this has to be recomputed each frame rather than positioned once.
 function drawCharts(withQuad: (row: number, col: number, fn: () => void) => void): void {
   if (!wasm) return;
   chartFrames = [];
   let charts = [];
-  // Anchors only. The picture comes from `session_chart_items` below, per
-  // chart and only for the ones on screen; asking for the *data* here as well
-  // resolved every series of every chart, on and off screen, to build a
-  // rectangle out of eight integers of the answer.
   try {
     const payload = wasm.session_chart_frames(state.sheet);
     charts = JSON.parse(payload);
   } catch { return; }
   for (const [index, ch] of charts.entries()) {
     const { x: x0, y: y0, w, h } = anchoredRect(ch);
-    // Kept for hit-testing: a chart floats over cells rather than occupying
-    // them, so clicking one cannot go through the cell grid. Recorded even
-    // when it is off-screen, so the frame list is a faithful account of where
-    // every chart is rather than of which ones happen to be visible.
     chartFrames.push({ index, x: x0, y: y0, w, h });
     if (offCanvas({ x: x0, y: y0, w, h })) continue;
     ctx.save();
     ctx.beginPath();
     ctx.rect(x0, y0, w, h);
     ctx.clip();
-    // From the engine's own display list, which is what the PNG renderer draws
-    // from too. The frame is passed in rather than derived there: a
-    // chart is anchored in cells, and the scroll offset, the frozen panes and
-    // the zoom that turn those into pixels are all resolved here, every frame.
-    // Deriving them a second time inside the engine would be a second thing to
-    // keep in step, which is the fault this removes.
     try {
-      // The frame goes in as **twips**, because that is the unit the layout
-      // works in — `PX = 15.0` there is 1440/96. Passing CSS pixels made every
-      // chart's plot area come out negative, so `push_chart` drew its frame and
-      // returned before a single bar: an empty box where a chart had been.
-      // `paintList` converts the items back on the way out.
       const T = 1440 / 96;
       paintList(
         ctx,
@@ -757,61 +601,26 @@ function drawCharts(withQuad: (row: number, col: number, fn: () => void) => void
         ),
       );
     } catch {
-      // A chart that cannot be laid out is a hole in the picture; it must not
-      // take the rest of the frame with it.
     }
     ctx.restore();
   }
   drawChartSelection();
 }
 
-// The selected chart's outline and its eight handles, plus the live outline
-// while one is being dragged.
-//
-// Drawn after every chart so it is never painted over by a chart stacked on
-// top of the selected one.
-
-// The rectangle a drag is currently proposing, in pixels.
-
-// One chart: frame, title, then whichever picture its kind calls for.
-
-// Series colours, taken from the workbook's theme accents so a chart matches
-// the file it came from rather than a palette invented here.
-
-// The value range a chart's axis has to cover, always including zero so a bar's
-// length is proportional to its value.
-
-
-// Category labels under the plot, thinned to whatever fits: overlapping labels
-// are less readable than fewer of them.
-
-// A cell's text colour. The cell's own wins; a table supplies one where the
-// cell has none, because a table style's colours are part of the style, not of
-// the cells — and because the block a table paints is light whatever the
-// application theme is, so the grid's own text colour would vanish on it.
-// The table text colour at a cell, or null where the cell's own style wins.
 export function tableTextAt(r: number, c: number): string | null {
   for (const t of tablesInView) {
     if (r < t.r0 || r > t.r1 || c < t.c0 || c > t.c1) continue;
     const isHeader = (t.headers ?? 0) > 0 && r === t.r0;
     const isTotals = (t.totals ?? 0) > 0 && r === t.r1;
-    // The header's colour is part of the style — white on a Medium accent —
-    // and the body's is whatever reads against the light block a table is.
     return isHeader || isTotals ? "#" + t.headerText : "#" + t.bodyText;
   }
   return null;
 }
 let errorCells = new Set<string>();
-let numericTextCells = new Set<string>(); // "r,c" of cells holding a number stored as text
-/// Excel's corner marks: green top-left for an error-checking
-/// flag, red top-right for a note. Fixed colours, not theme tokens — Excel
-/// keeps them in its dark mode too, and they are what a user already reads.
+let numericTextCells = new Set<string>();
 const ERROR_FLAG_COLOR = "#2f9e44";
 const NOTE_MARK_COLOR = "#e5484d";
 
-// What each spreadsheet error actually means, in the terms that caused it.
-// "#VALUE!" alone tells you something broke; it does not tell you what to look
-// for, which is the whole difficulty of fixing someone else's sheet.
 const ERROR_HELP: Record<string, string> = {
   "#DIV/0!": "Dividing by zero, or by an empty cell.",
   "#VALUE!": "A value has the wrong type — often text where a number is expected.",
@@ -824,11 +633,10 @@ const ERROR_HELP: Record<string, string> = {
   "#CALC!": "The calculation produced nothing — a filter that matched no rows, usually.",
   "#BUSY!": "A custom function is still computing; the answer appears when it arrives.",
 };
-export let dragPos: { px: number; py: number } | null = null; // latest pointer {px,py} during a selection/fill drag
-let autoRaf = 0; // rAF handle for edge auto-scroll while dragging
+export let dragPos: { px: number; py: number } | null = null;
+let autoRaf = 0;
 
-// The normalized selection rectangle (inclusive) from anchor..focus.
-const DEFAULT_SCROLL_DAMP = 0.8; // rows-per-wheel factor; tunable in settings
+const DEFAULT_SCROLL_DAMP = 0.8;
 let scrollDamp = DEFAULT_SCROLL_DAMP;
 
 export let canvas!: HTMLCanvasElement;
@@ -853,11 +661,6 @@ export const status = {
   dataset: statusDataset,
 } as unknown as HTMLElement;
 
-/// A theme token's resolved value.
-///
-/// Read from the mount's own root rather than `document.body`, or an embedded
-/// editor would paint its canvas from the *host page's* tokens while its chrome
-/// used ours.
 const css = (name: string): string =>
   getComputedStyle(mistySheetsRoot)
     .getPropertyValue(name)
@@ -872,32 +675,19 @@ export function readColors() {
     headerBg: css("--misty-sheets-surface-color") || "#f6f7f9",
     accent: css("--misty-sheets-accent-color") || "#0e7a55",
     sel: css("--misty-sheets-selection-color") || "rgba(14,122,85,.11)",
-    // Distinct from the selection tint: a find hit and the active cell must not
-    // read as the same thing.
     findHit: css("--misty-sheets-find-highlight-color") || "rgba(245,158,11,.28)",
-    // Table banding. Deliberately faint and theme-derived: a band is a reading
-    // aid, and one strong enough to compete with a fill or a conditional
-    // format would make the user's own formatting harder to see, not easier.
     tableHeader: css("--misty-sheets-table-header-color") || "rgba(47,109,246,.16)",
     tableBand: css("--misty-sheets-table-band-color") || "rgba(127,140,170,.09)",
-    // Read from the theme rather than hardcoded: the freeze divider sits on the
-    // grid, so it has to darken and lighten with it. `colors.freezeLine` was
-    // already consulted at the draw site but never populated here, so the
-    // fallback was always what showed.
     freezeLine: css("--misty-sheets-freeze-line-color") || "#5f6368",
   };
 }
 
-
-// Per-frame geometry of the visible window: the engine supplies each visible
-// column's width and row's height (real `.xlsx` sizes), and we accumulate them
-// into leading-edge offsets so drawing and hit-testing honor variable sizing.
 export const geo: GeoState = {
-  colW: [], // width (px) of the i-th visible column (firstCol + i)
-  colX: [], // canvas x of its leading edge (includes the HW header)
+  colW: [],
+  colX: [],
   rowH: [],
   rowY: [],
-  cols: 0, // columns whose leading edge is within the viewport
+  cols: 0,
   rows: 0,
   colIdx: [],
   rowIdx: [],
@@ -905,73 +695,34 @@ export const geo: GeoState = {
   rowOf: new Map<number, number>(),
 };
 
-export const MIN_LINE = 8; // conservative floor used to bound how many lines to fetch
-export const RESIZE_GRAB = 5; // px proximity to a header boundary that arms a resize
-export let geoItems: CellPaintItem[] = []; // cells for the visible window, fetched in measure(), reused by draw()
-// Bordered cells just left of / above the window, whose borders reach into it.
+export const MIN_LINE = 8;
+export const RESIZE_GRAB = 5;
+export let geoItems: CellPaintItem[] = [];
 let edgeItems: CellPaintItem[] = [];
-// Centre-across runs touching the window, keyed "row,labelCol" → {r, c0, c1}.
 let contRuns = new Map<string, { r: number; c0: number; c1: number }>();
-export let sheetMerges: CellRect[] = []; // merged ranges of the active sheet, refreshed each draw
-let dragTab = -1; // index of the sheet tab being dragged (reorder)
+export let sheetMerges: CellRect[] = [];
+let dragTab = -1;
 
-// The height a cell needs, or null if it cannot grow its row. Shared by the
-// per-frame measure and the document-wide growth map below — if these two ever
-// disagreed, the drawn rows and the scroll offsets would disagree with them.
-// Measured heights, keyed by everything that can change one. Sheets repeat text
-// heavily — a label column is the same string a thousand times — and measuring
-// each occurrence separately was the bulk of a rebuild. Cleared on zoom, which
-// is the only thing that changes the metrics without changing the key.
 export let heightMemo = new Map<string, number | null>();
 
-
-// --- Auto-height growth, document-wide ------------------------------------
-//
-// A wrapped or rotated cell makes its row taller than the height the engine
-// knows about. Measuring text is the host's job, so the engine cannot account
-// for it — and when only the *visible* rows were measured, everything derived
-// from engine offsets was wrong past the first grown row: scroll anchoring
-// hitched at row boundaries, the scrollbar extent came up short, scroll-into-view
-// under-scrolled so the selection crept off screen, and a resize drag started
-// offset by the accumulated growth.
-//
-// So the growth is computed for every candidate row on the sheet, once, and
-// folded into the offsets through `rowOffsetPx` / `rowAtPx`. Rebuilt whenever
-// the document, zoom or column widths change.
-export let growthRows: number[] = [];   // ascending row indices that grow
-// growthPrefix[i] = summed growth of the first i entries, so it has one more
-// element than growthRows and growthPrefix[n] is the total.
+export let growthRows: number[] = [];
 export let growthPrefix: number[] = [0];
 export let growthTotal = 0;
 export let growthDirty = true;
-// Row → growth in px over `growthBase`, for every candidate row the map covers.
-// The single answer to "how tall is this row": `measure()` draws rows from it
-// and the offsets above are summed from it, so the drawn grid and every
-// position derived from offsets cannot disagree — and since it is built from the
-// whole sheet, never from the window, scrolling cannot change a row's height.
 export let growthByRow = new Map<number, number>();
 export let growthBase = 20;
-// Rows at or before this index are fully measured. The engine lists candidates
-// in row order and stops at a cap, so a truncated list covers every row before
-// the one it stopped in; past that, `measure()` falls back to the window.
 export let growthCoveredTo = Infinity;
-// The engine's edit counter and sheet when the map was built. Any edit — the
-// editor's own, an undo, a co-editor's, a macro's or an agent's — moves the
-// counter, so the map cannot go stale because some path forgot to say so.
 let growthKey = "";
 
 export function invalidateGrowth() { growthDirty = true; }
 
-/// Rebuild the growth map if the document, sheet or anything else it depends on
-/// has changed since it was built.
 export function syncGrowth() {
   let key = "";
-  try { key = `${state.sheet}|${wasm ? wasm.session_edits_applied() : 0}`; } catch { /* no session yet */ }
+  try { key = `${state.sheet}|${wasm ? wasm.session_edits_applied() : 0}`; } catch { }
   if (key !== growthKey) { growthKey = key; growthDirty = true; }
   if (growthDirty) rebuildGrowth();
 }
 
-// Zoom changes the metrics without changing any memo key, so the memo has to go.
 export function clearHeightMemo() { heightMemo = new Map(); }
 
 export function rebuildGrowth() {
@@ -987,12 +738,8 @@ export function rebuildGrowth() {
   const base = payload.default || 20;
   growthBase = base;
   const extra = new Map();
-  // Column widths are looked up once per distinct column, not once per cell: a
-  // wrapped column of ten thousand rows is one lookup, not ten thousand.
   const widths = new Map();
   for (const it of payload.cells || []) {
-    // Column width matters only for wrapping, and comes from the engine rather
-    // than the drawn window — a candidate may be far outside the viewport.
     let cw = widths.get(it.c);
     if (cw === undefined) { cw = colWidthOf(it.c); widths.set(it.c, cw); }
     const needed = neededRowHeight(it, cw);
@@ -1013,34 +760,10 @@ export function rebuildGrowth() {
   }
   growthTotal = acc;
   if (payload.truncated) {
-    // Never silently: a partial map means offsets past the cut are wrong again.
     status.textContent = "too many auto-height rows to measure — scrolling may drift";
   }
 }
 
-// A column's width from the engine, cached per frame-independent lookup.
-
-// Total growth of rows strictly before `row`.
-
-// Effective offset of a row's top edge: what the engine says, plus the growth of
-// every grown row above it.
-
-// Inverse of `rowOffsetPx`. Growth is monotonic, so subtracting the growth above
-// the current guess and re-asking the engine converges in a couple of steps.
-
-// Absolute screen position of a column's left / row's top edge (any index).
-// Freeze-aware screen position: frozen lines (index < fc/fr) are pinned and
-// ignore the scroll offset; body lines subtract it. In the no-freeze case this
-// equals screenX/screenY. Used where geometry must line up under frozen panes
-// (merged-cell painting spans across cells, so it can't use per-cell geo).
-// Drawn geometry wins where it exists: measure() grows rows for wrapped text
-// and tall fonts (auto row height), which the engine's offsets know nothing
-// about. Mixing the two made a merge drift from its own cells by the accumulated
-// growth — and since that growth depends on which rows are in the window, the
-// drift changed on every scroll step and the block appeared to slide over the
-// grid. Engine offsets remain the fallback for lines outside the window.
-// The trailing (right/bottom) edge of a line: from the drawn geometry when the
-// line itself is drawn, else the start of the following line.
 export const fscreenXEnd = (col: number): number => {
   const x = colXAt(col);
   return x !== undefined ? x + colWAt(col) : fscreenX(col + 1);
@@ -1049,22 +772,8 @@ export const fscreenYEnd = (row: number): number => {
   const y = rowYAt(row);
   return y !== undefined ? y + rowHAt(row) : fscreenY(row + 1);
 };
-// The merge covering (row,col), if any.
-// Whether a merge intersects the current (effective) selection.
 
-// The canvas font string for a cell (family + size from its style, or defaults).
-// Font size in px: the cell's own size (pt→px at 96dpi), else the 11pt default
-// the toolbar reports for an unstyled cell (kept in sync so "11" isn't a lie).
-// Cache the CSS font stack per requested family. font_css_stack (wasm) routes a
-// name through the shared substitution table (Calibri→Carlito, Arial→Liberation
-// Sans, …) + the bundled @font-face fonts, so a cell's font renders as its
-// metric-compatible face on every machine instead of silently falling back to
-// the system font. Cached because draw() asks per cell, but families repeat.
 export const _fontStackCache = new Map();
-// The font families the toolbar picker offers, from the engine's substitution
-// table (single source of truth) — every entry renders as a bundled face, so
-// the list can never offer a family this build would have to guess at. Typed
-// names outside the list still work; they go through the same table.
 let _fontFamilies: { n: string; k: string; f: string }[] | null = null;
 function fontFamilies(): { n: string; k: string; f: string }[] {
   if (!_fontFamilies) {
@@ -1073,23 +782,6 @@ function fontFamilies(): { n: string; k: string; f: string }[] {
   return _fontFamilies ?? [];
 }
 
-// The font for one rich-text run: the run's own properties where it states
-// them, the cell's where it does not. A run inherits rather than replaces —
-// `<rPr>` carries only what differs, so treating an absent property as a reset
-// would drop the cell's font on every partially-formatted string.
-
-// Total width of a rich string, measured run by run — each run has its own
-// font, so measuring the concatenated text with one font gives a width that is
-// wrong wherever the runs differ, and the alignment then drifts.
-
-// Draw a rich string starting at `x` on baseline `y`, returning the width used.
-// Baseline y for a single line given the cell's vertical alignment.
-
-// Word-wrap a cell's text to `maxW` px (hard-breaking over-long words).
-
-// Measure the wrap, (re)build `geo` from engine sizes at the current pixel
-// scroll, and return `{ w, h }`. Scrolling is fluid: `scrollX/scrollY` are
-// absolute content offsets, so the first visible line can be partially clipped.
 function measure() {
   syncHeaderMetrics();
   const rect = wrap.getBoundingClientRect();
@@ -1101,8 +793,6 @@ function measure() {
     state.freeze = { fc: 0, fr: 0, bodyX0: HW, bodyY0: HH };
     return v;
   }
-  // Frozen panes: the top `fr` rows and left `fc` columns stay pinned; the rest
-  // scroll. The drawn line list is [frozen 0..fc-1 at fixed x] + [scrolling fsc..].
   const fz = JSON.parse(wasm.session_frozen(state.sheet));
   const fc = fz.cols, fr = fz.rows;
   const frozenW = fc > 0 ? wasm.session_col_offset_px(state.sheet, fc) : 0;
@@ -1110,8 +800,6 @@ function measure() {
   const bodyX0 = HW + frozenW, bodyY0 = HH + frozenH;
   state.freeze = { fc, fr, bodyX0, bodyY0 };
 
-  // First scrolling line + its sub-pixel clip. scrollX/Y move the scrolling
-  // region, whose content origin is column `fc` / row `fr`.
   const absX = frozenW + state.scrollX;
   const fsc = Math.max(fc, wasm.session_col_at_px(state.sheet, Math.round(absX)));
   const subX = absX - wasm.session_col_offset_px(state.sheet, fsc);
@@ -1134,7 +822,6 @@ function measure() {
   for (let r = 0; r < fr; r++) { geo.rowIdx.push(r); geo.rowH.push(frozenRowH[r]); }
   for (let i = 0; i < scrollRowH.length; i++) { geo.rowIdx.push(fsr + i); geo.rowH.push(scrollRowH[i]); }
 
-  // Live resize preview: override affected line sizes (matched by real index).
   if (state.resize) {
     const rz = state.resize;
     const idxArr = rz.axis === "col" ? geo.colIdx : geo.rowIdx;
@@ -1146,25 +833,6 @@ function measure() {
     }
   }
 
-  // **Trim the line lists to the window before anything is fetched for them.**
-  //
-  // `colCap`/`rowCap` are floored by `MIN_LINE = 8` because a line *can* be
-  // 8px, so the cap has to assume they all are. On an ordinary sheet they are
-  // not: a 1280x800 view of 100px columns asked the engine for 157 columns and
-  // 73 rows — 2920 cells — to draw 13 by 29. Everything downstream then
-  // measured, mapped and considered eight times the cells the frame could
-  // show, and it is why the cost tracked visible columns: narrow
-  // columns mean more of the fetch is real.
-  //
-  // The cap stays as it is — it is the safe over-estimate that makes one
-  // engine call enough. This throws away what the sizes prove is off-screen.
-  //
-  // One line past the edge is kept deliberately: it is where a spilling label
-  // clips, and what `colAtX`/`rowAtY` fall back to. Zero-width hidden lines do
-  // not advance the cursor, so a run of hidden columns is crossed rather than
-  // mistaken for the edge. Rows are trimmed on their *stored* heights, before
-  // auto-height grows them — growth only makes a row taller, so this can
-  // over-fetch and never under-fetch.
   const keepLines = (idx: number[], sizes: number[], origin: number, split: number, splitOrigin: number, limit: number, fallback: number): number => {
     let p = origin;
     let keep = 0;
@@ -1181,34 +849,14 @@ function measure() {
   geo.colIdx.length = keepC; geo.colW.length = keepC;
   geo.rowIdx.length = keepR; geo.rowH.length = keepR;
 
-  // Index → slot maps (needed by the accessors and auto-height below).
   geo.colOf = new Map(); geo.colIdx.forEach((c, i) => geo.colOf.set(c, i));
   geo.rowOf = new Map(); geo.rowIdx.forEach((r, i) => geo.rowOf.set(r, i));
 
-  // Fetch the visible cells once (covering the frozen bands), reused by draw,
-  // and grow rows that contain wrapped text / tall fonts (auto row height).
   const lastRowIdx = geo.rowIdx[geo.rowIdx.length - 1] ?? fsr;
   const lastColIdx = geo.colIdx[geo.colIdx.length - 1] ?? fsc;
   const firstColIdx = fc > 0 ? 0 : fsc;
-  // **One line more on the leading edges, for borders**. A
-  // border wider than a pixel is centred on its edge, so half of the right
-  // border of the column just left of the window — and of the bottom border of
-  // the row just above it — lies inside the first drawn column/row. Without
-  // those cells the half went missing exactly when the view stopped on a
-  // boundary. Same call, a slightly larger rectangle; the extra cells are held
-  // apart in `edgeItems` so nothing else mistakes them for window cells.
   const edgeCol = fc > 0 ? -1 : fsc - 1;
   const edgeRow = fr > 0 ? -1 : fsr - 1;
-  //
-  // **Per pane, not the bounding box**. With frozen panes the
-  // window is up to four rectangles — the corner, the frozen rows' scrolled
-  // part, the frozen columns' scrolled part, and the body — and fetching their
-  // bounding box from row and column 0 read every cell scrolled past: 100k
-  // cells a frame at row 20,000, to draw a few hundred. Each axis is now its
-  // frozen band plus its body band, crossed in one engine call. On a frozen
-  // axis the body band starts one line early — the edge line, which the border
-  // pass takes from `geoItems` there (it always did: the old fetch from 0
-  // held it) — and an unfrozen axis keeps its edge in `edgeItems` as before.
   const axisBands = (frozenN: number, first: number, edge: number, last: number): [number, number][] => {
     if (frozenN <= 0) return [[Math.max(0, edge), last]];
     const bands: [number, number][] = [[0, Math.min(frozenN - 1, last)]];
@@ -1218,12 +866,8 @@ function measure() {
   };
   const rowBands = axisBands(fr, fsr, edgeRow, lastRowIdx);
   const colBands = axisBands(fc, fsc, edgeCol, lastColIdx);
-  // The rows actually drawn — without the edge row — which is what the spill
-  // and centre-across scans below are about.
   const drawnRowBands = (fr > 0 ? [[0, Math.min(fr - 1, lastRowIdx)], [fsr, lastRowIdx]] : [[fsr, lastRowIdx]])
     .filter(([a, b]) => b >= a);
-  // Where the body's columns start, as fetched: anything left of it (and right
-  // of the frozen columns) has scrolled out and can only reach in by spilling.
   const bodyColStart = colBands[colBands.length - 1][0];
   edgeItems = [];
   geoItems = [];
@@ -1233,58 +877,23 @@ function measure() {
     if (it.c === edgeCol || it.r === edgeRow) { if (it.bd) edgeItems.push(it); }
     else geoItems.push(it);
   }
-  // **Centre-across runs, whole**. A label is centred over its
-  // run of `centerContinuous` cells, which is usually wider than the part on
-  // screen; the run is the engine's answer, keyed by its label cell. Asked only
-  // when the window holds a centre-across cell at all (the engine sends even
-  // bare ones), so an ordinary sheet pays nothing. Asked before the spill
-  // gather below, which then keeps a label that has scrolled out to the left —
-  // it is in the cells that fetch reads anyway.
   contRuns = new Map();
   if (geoItems.some((it) => it.a === "cont")) {
-    // Per drawn band: with frozen rows the window's rows are not contiguous,
-    // and asking across the gap would scan every row scrolled past.
     try {
       for (const [b0, b1] of drawnRowBands) {
         for (const run of JSON.parse(
           wasm.session_center_across_runs(state.sheet, b0, b1, firstColIdx, lastColIdx),
         )) contRuns.set(run.r + "," + run.c0, run);
       }
-    } catch { /* an engine without the export draws runs as before */ }
+    } catch { }
   }
-  // Text spills across empty neighbours, so a label whose own cell is outside
-  // the window can still be showing inside it — and only the *nearest*
-  // populated cell on each side can, since anything beyond is blocked by it.
-  // Without these a long label vanished the instant its own column scrolled
-  // off, taking the visible half of the text with it. Excel keeps drawing it.
-  //
-  // Two calls at most, whatever the row count: everything between the furthest
-  // owner and the window is empty by definition, so one window per side picks
-  // up exactly the owners.
   try {
-    // Per drawn row band, for the reason the fetch above is:
-    // across the gap between a frozen row and the body is every row scrolled
-    // past. The body's columns start at `bodyColStart`; on an unfrozen axis
-    // that is the window's first column, as it always was.
     const span = { left: null, right: null };
     for (const [b0, b1] of drawnRowBands) {
       const one = JSON.parse(wasm.session_spill_owners(state.sheet, b0, b1, fc > 0 ? bodyColStart : fsc, lastColIdx));
       if (one.left !== null) span.left = span.left === null ? one.left : Math.min(span.left, one.left);
       if (one.right !== null) span.right = span.right === null ? one.right : Math.max(span.right, one.right);
     }
-    // **Reduce to the nearest populated cell per row, and filter after.**
-    //
-    // The band between the furthest owner and the window is not empty — only
-    // the *columns outside the span* are — so this used to push every
-    // populated cell in it, which on a wide sheet is unbounded and was hundreds
-    // of items a frame.
-    //
-    // Filtering to spillable text *before* reducing was also wrong, and wrong
-    // in a way that showed on screen: a blocking **number** between a far label
-    // and the window never entered the set, so the spill scan ran straight
-    // through the column that should have stopped it and drew the label into a
-    // window Excel would not show it in. The nearest cell wins whatever it
-    // holds; only then is it asked whether it can spill.
     const gather = (a: number, b: number, fromLeft: boolean): void => {
       const nearest = new Map<number, CellPaintItem>();
       const pushed = new Set<CellPaintItem>();
@@ -1296,30 +905,20 @@ function measure() {
         }
       }
       for (const it of nearest.values()) {
-        // Only text can spill: a number too wide for its cell becomes `#`
-        // inside it, and a wrapped or clipped cell stays put by definition.
         if (it.t && !it.n && !it.w && !it.cl && !it.shrink) { geoItems.push(it); pushed.add(it); }
       }
-      // A centre-across label off the left edge is in this same fetch — it
-      // holds a value, so the span reaches it — and is kept whatever is nearer.
       if (fromLeft && contRuns.size) {
         for (const it of fetched) {
           if (contRuns.has(it.r + "," + it.c) && !pushed.has(it)) geoItems.push(it);
         }
       }
     };
-    // With frozen columns the scrolled-out band is `fc..bodyColStart-1`: a
-    // frozen column is already fetched, and is clipped to its own pane.
     if (fc > 0) {
       const from = span.left === null ? null : Math.max(span.left, fc);
       if (from !== null && from <= bodyColStart - 1) gather(from, bodyColStart - 1, true);
     } else if (span.left !== null && fsc > 0) gather(span.left, fsc - 1, true);
     if (span.right !== null) gather(lastColIdx + 1, span.right, false);
-  } catch { /* nothing outside the window is the common case */ }
-  // A label the left gather already picked up needs nothing more; one it did
-  // not (the gather keeps it, but cannot when no spill span was found) is
-  // fetched by itself. Every `session_cells` call pays for the sheet's
-  // conditional-format statistics, so this is the rare path, not the usual one.
+  } catch { }
   if (contRuns.size) {
     const have = new Set(geoItems.map((it) => it.r + "," + it.c));
     for (const [key, run] of contRuns) {
@@ -1328,15 +927,9 @@ function measure() {
         const label = (JSON.parse(wasm.session_cells(state.sheet, run.r, run.c0, run.r, run.c0)) as CellPaintItem[])
           .find((t) => t.r === run.r && t.c === run.c0);
         if (label) { geoItems.push(label); have.add(key); }
-      } catch { /* drawn without its label, as before */ }
+      } catch { }
     }
   }
-  // Rows the workbook sized itself are pinned: auto-height must not override an
-  // imported height (nor one the user dragged), exactly as Excel stops
-  // auto-fitting a row once its height is set. Without this every styled row of
-  // an opened file was silently re-heighted by the editor.
-  // (geo.rowIdx is the frozen band followed by the scrolled body, so ask per
-  // contiguous run rather than over the gap between them.)
   const pinnedRows = new Set();
   for (let i = 0; i < geo.rowIdx.length; ) {
     let j = i;
@@ -1345,18 +938,13 @@ function measure() {
     flags.forEach((p, k) => { if (p) pinnedRows.add(geo.rowIdx[i] + k); });
     i = j + 1;
   }
-  // Heights come from the sheet-wide growth map, never from the cells on
-  // screen: a row's height must not depend on which columns are in view.
   syncGrowth();
   for (let i = 0; i < geo.rowIdx.length; i++) {
     const row = geo.rowIdx[i];
-    // A hidden row is 0 px — growing it would make it reappear.
     if (geo.rowH[i] <= 0 || pinnedRows.has(row) || row > growthCoveredTo) continue;
     const grow = growthByRow.get(row);
     if (grow && growthBase + grow > geo.rowH[i]) geo.rowH[i] = growthBase + grow;
   }
-  // Past a truncated map (more candidates than the engine lists — the status
-  // bar already says scrolling may drift there) the window is all there is.
   if (growthCoveredTo !== Infinity) {
     for (const it of geoItems) {
       if (!it.t || it.r <= growthCoveredTo) continue;
@@ -1368,14 +956,13 @@ function measure() {
     }
   }
 
-  // Positions: frozen lines from HW/HH, scrolling lines from bodyX0/Y0 − sub.
   geo.colX = new Array(geo.colIdx.length);
   let x = HW; geo.cols = 0;
   for (let i = 0; i < geo.colIdx.length; i++) {
     if (i === fc) x = bodyX0 - subX;
     geo.colX[i] = x;
     if (x < v.w) geo.cols = i + 1;
-    x += geo.colW[i] ?? COL_W; // hidden lines are 0 — must NOT fall back to COL_W
+    x += geo.colW[i] ?? COL_W;
   }
   geo.rowY = new Array(geo.rowIdx.length);
   let y = HH; geo.rows = 0;
@@ -1383,25 +970,13 @@ function measure() {
     if (i === fr) y = bodyY0 - subY;
     geo.rowY[i] = y;
     if (y < v.h) geo.rows = i + 1;
-    y += geo.rowH[i] ?? ROW_H; // hidden lines are 0 — must NOT fall back to ROW_H
+    y += geo.rowH[i] ?? ROW_H;
   }
   return v;
 }
 
-// Pixel width for an OOXML border line-style token.
-
-// Draw one cell-border edge from a "style:color" spec (color may be empty).
-
-// Size + position the custom scrollbar thumbs from the current scroll and the
-// used extent (plus a buffer so you can always scroll a little past the data).
 export let scrollMeta = { maxScrollY: 1, maxScrollX: 1, vSpan: 1, hSpan: 1 };
 
-// Hold the scroll inside the content extent. Wheeling or paging past the end
-// used to leave the grid parked in blank space with no way back but scrolling
-// the other way — the thumb had already bottomed out, so it gave no hint that
-// anything had moved.
-// The scrollbar tracks' own size, which changes with the window and nothing
-// else. Dropped by `invalidateTrackSize` rather than re-read every frame.
 const trackSize = { h: 0, w: 0 };
 export function invalidateTrackSize() { trackSize.h = 0; trackSize.w = 0; }
 
@@ -1409,24 +984,13 @@ function updateScrollbars(v: { w: number; h: number }): void {
   if (!wasm) return;
   const b = usedBounds();
   const viewH = v.h - HH, viewW = v.w - HW;
-  // A fixed buffer past the data, not one measured from the current scroll.
-  // Including `scrollY` made the extent grow as you scrolled, so the end could
-  // never be reached: scrolling past the data kept going forever, and every one
-  // of those frames did the geometry work again. That is the drag past the last
-  // row, and it is also why `clampScroll` had nothing to clamp to.
   const contentH = Math.max(rowOffsetPx(Math.max(b.rows + 50, 100)), viewH + 200);
   const contentW = Math.max(
     wasm.session_col_offset_px(state.sheet, Math.max(b.cols + 12, 26)),
     viewW + 200,
   );
-  // Set visibility before reading track dimensions so `vscroll.clientHeight`
-  // is never measured while `display: none`.
   vscroll.style.display = contentH > viewH + 1 ? "block" : "none";
   hscroll.style.display = "block";
-  // Read once and remembered. `clientHeight` on an element whose layout was
-  // just dirtied forces a synchronous reflow, and this ran every frame — so the
-  // scrollbar paid to flush the whole editor's layout to learn a number that
-  // only changes when the window does.
   if (trackSize.h === 0 && vscroll.style.display !== "none") {
     trackSize.h = vscroll.clientHeight;
   }
@@ -1446,45 +1010,18 @@ function updateScrollbars(v: { w: number; h: number }): void {
   scrollMeta = { maxScrollY, maxScrollX, vSpan, hSpan };
 }
 
-// A header boundary under the pointer, if any (for resize hit-testing).
-
-// Screen position/size of a drawn column/row (or default/undefined if not drawn).
 export const colWAt = (col: number): number => { const i = geo.colOf.get(col); return i !== undefined ? geo.colW[i] : COL_W; };
 export const rowHAt = (row: number): number => { const i = geo.rowOf.get(row); return i !== undefined ? geo.rowH[i] : ROW_H; };
 export const colXAt = (col: number): number | undefined => { const i = geo.colOf.get(col); return i !== undefined ? geo.colX[i] : undefined; };
 export const rowYAt = (row: number): number | undefined => { const i = geo.rowOf.get(row); return i !== undefined ? geo.rowY[i] : undefined; };
 export const firstDrawnCol = () => geo.colIdx[0] ?? 0;
 export const firstDrawnRow = () => geo.rowIdx[0] ?? 0;
-// The first drawn line of the *scrolling body* — past the frozen band, which
-// occupies the first fc/fr entries of colIdx/rowIdx.
 export const firstBodyCol = () => geo.colIdx[state.freeze.fc] ?? state.firstCol;
 export const firstBodyRow = () => geo.rowIdx[state.freeze.fr] ?? state.firstRow;
 
-// The clipped [x, x+w) pixel span covering columns c0..c1, kept inside the pane
-// those columns belong to. Both limits are pane-relative, which matters twice
-// over when something is frozen: with fractional scroll the first body column
-// is drawn a sliver *behind* the freeze line (so an unclamped span paints a
-// strip into the frozen band that slides as you scroll), and a range whose
-// start has scrolled out must clamp to the body's left edge rather than
-// collapse to zero width (which made the whole selection disappear).
-
-
-// The clip rect of the quadrant a cell belongs to (whole body when no freeze).
-
-// --- App-header collapse ----------------------------------------------------
-// The header bar (branding, status, Open, Settings) is 52px of chrome that a
-// user working in a large sheet may not want. Collapsing hands that space to
-// the grid; the toggle stays in the menu bar, which is never hidden, so there
-// is always a way back. Remembered across sessions — it is a workspace
-// preference, not a property of the document.
 function setHeaderCollapsed(_collapsed: boolean): void {
   resize();
 }
-
-// Set the magnification and re-fit the canvas. Clamped to 25–200%, Excel's
-// range; 100% is exact so Ctrl+Alt+0 always lands back on crisp text. (Plain
-// Ctrl+0 is Excel's hide-column and is bound that way here.)
-
 
 export function draw() {
   const v = measure();
@@ -1493,8 +1030,6 @@ export function draw() {
   ctx.fillRect(0, 0, v.w, v.h);
 
   const rectSel = selRect();
-  // The highlighted rectangle spans the whole row/column/sheet for header/corner
-  // selections, and stays clamped to the visible body otherwise.
   let sX, sY;
   if (state.selKind === "all") {
     sX = { x: HW, w: v.w - HW };
@@ -1510,18 +1045,9 @@ export function draw() {
     sY = spanY(rectSel.r0, rectSel.r1, v);
   }
 
-  // The pane quadrants (one whole body when nothing is frozen). Selection tint,
-  // gridlines and cells are each drawn clipped to their quadrant so frozen and
-  // scrolling panes never bleed into one another.
   const F = state.freeze;
-  // geo index where body lines begin: the first `fc`/`fr` entries of colIdx/
-  // rowIdx are the frozen lines, the rest are the scrolling body.
   const nCol = geo.colX.length, nRow = geo.rowY.length;
   const splitC = Math.min(F.fc, nCol), splitR = Math.min(F.fr, nRow);
-  // Each quadrant carries the geo line-index ranges it owns, so gridlines are
-  // drawn per pane. This matters because with fractional scroll the first body
-  // line sits at bodyX0/Y0 − sub (just inside the frozen band's clip); gating
-  // by index keeps that stray line out of the frozen panes.
   const quads = F.fc || F.fr
     ? [
         { x: HW, y: HH, w: F.bodyX0 - HW, h: F.bodyY0 - HH, ci0: 0, ci1: splitC, ri0: 0, ri1: splitR },
@@ -1531,8 +1057,6 @@ export function draw() {
       ].filter((q) => q.w > 0 && q.h > 0)
     : [{ x: HW, y: HH, w: Math.max(0, v.w - HW), h: Math.max(0, v.h - HH), ci0: 0, ci1: nCol, ri0: 0, ri1: nRow }];
 
-  // Selection tint + gridlines, per quadrant. Grid lines can be hidden per
-  // sheet (Excel's showGridLines="0") — the selection tint still paints.
   let gridHidden = false;
   try { gridHidden = wasm && wasm.session_gridlines_hidden(state.sheet); } catch {}
   for (const q of quads) {
@@ -1540,21 +1064,10 @@ export function draw() {
     ctx.beginPath();
     ctx.rect(q.x, q.y, q.w, q.h);
     ctx.clip();
-    // **The tint is not painted here any more**. It used to be,
-    // and every opaque fill drawn afterwards erased it: table shading, banded
-    // rows, conditional formatting, any cell with a background. Selecting a
-    // column tinted the empty cells and none of the filled ones, so in a table
-    // the only surviving mark was the active cell's outline — reported exactly
-    // that way. It is painted below instead, after the fills. This pass keeps
-    // the gridlines, which must stay under everything.
     if (gridHidden) { ctx.restore(); continue; }
     ctx.strokeStyle = colors.grid;
     ctx.lineWidth = 1;
     ctx.beginPath();
-    // Vertical lines: the columns this quadrant owns, spanning its height. Skip
-    // the trailing line when it is the body's fractional left edge (ci1===fc),
-    // which the freeze divider covers instead — this is what stopped the stray
-    // gridline bleeding into a frozen pane.
     for (let i = q.ci0; i <= q.ci1; i++) {
       if (i === q.ci1 && q.ci1 === splitC && (F.fc || F.fr)) continue;
       const x = Math.floor(i < geo.colX.length ? geo.colX[i] : v.w) + 0.5;
@@ -1571,19 +1084,15 @@ export function draw() {
     ctx.restore();
   }
 
-  // Outer body clip (keeps content out of the header strips). Cells additionally
-  // clip to their own quadrant below.
   ctx.save();
   ctx.beginPath();
   ctx.rect(HW, HH, Math.max(0, v.w - HW), Math.max(0, v.h - HH));
   ctx.clip();
 
-  // Cell fills + text (fetched in measure(), reused here).
   const lastCol = (geo.colIdx[geo.colIdx.length - 1] ?? state.firstCol) + 1;
   const items = geoItems;
   sheetMerges = wasm ? JSON.parse(wasm.session_merges(state.sheet)) : [];
 
-  // Clip a cell's drawing to its pane quadrant (a no-op when nothing is frozen).
   const frozen = F.fc || F.fr;
   const withQuad = (row: number, col: number, fn: () => void): void => {
     if (!frozen) { fn(); return; }
@@ -1595,10 +1104,6 @@ export function draw() {
     fn();
     ctx.restore();
   };
-  // Draw once per pane, clipped to it — for overlays (selection outline, copy
-  // marching ants, drag-fill preview) whose rect may legitimately span more
-  // than one pane, so clipping to a single cell's quadrant would truncate them
-  // while not clipping at all lets them stroke across the frozen bands.
   const perQuad = (fn: () => void): void => {
     if (!frozen) { fn(); return; }
     for (const q of quads) {
@@ -1610,14 +1115,6 @@ export function draw() {
       ctx.restore();
     }
   };
-  // A merge that straddles a freeze line is not one rectangle but one per pane:
-  // its frozen half is pinned while its body half scrolls, so a single rect
-  // built from a pinned left edge and a scrolling right edge is wrong the
-  // moment they disagree — and once the body half scrolls out it goes
-  // *negative*, which canvas draws as a block flipped back over the frozen
-  // pane, sliding with every wheel tick. Each entry here is one pane's slice:
-  // its clip, its own geometry, and whether it holds the merge's anchor cell
-  // (the half that carries the text).
   function mergeSlices(m: CellRect) {
     const clipRect = { x: HW, y: HH, w: v.w - HW, h: v.h - HH };
     if (!frozen) {
@@ -1627,8 +1124,6 @@ export function draw() {
         w: fscreenXEnd(m.c1) - fscreenX(m.c0), h: fscreenYEnd(m.r1) - fscreenY(m.r0),
       }];
     }
-    // Per axis: the frozen half spans c0…fc-1 (clamped at the freeze line), the
-    // body half spans max(c0,fc)…c1. Each is measured in its own pane's frame.
     const xs = [], ys = [];
     if (m.c0 < F.fc) {
       const x = fscreenX(m.c0);
@@ -1668,14 +1163,9 @@ export function draw() {
     ctx.restore();
   };
 
-  // Charts, drawn over the grid at their anchors. Read-only: the engine parses
-  // the chart part for display and still writes it back from its own bytes, so
-  // nothing here can change the file.
   drawImages();
   drawCharts(withQuad);
 
-  // Manual page breaks, as the dashed rules Excel draws. A break that is only
-  // visible once you print is a break you set by accident and never find.
   if (wasm) {
     let brk: { rows: number[]; cols: number[] } = { rows: [], cols: [] };
     try { brk = JSON.parse(wasm.session_page_breaks(state.sheet)); } catch {}
@@ -1704,46 +1194,23 @@ export function draw() {
     }
   }
 
-  // Tables: header shading and banded rows.
-  //
-  // This has to run before the cell pass, not after it: the fills are opaque,
-  // and painting them later covers the text. The block used to sit near the end
-  // of draw() with a comment claiming otherwise — it got away with it only
-  // because the two colours it used were 16%-alpha washes.
-  // Before the cell pass, because the *text* consults it: a header cell in a
-  // filter range has to keep the arrow's width clear, and reading this after
-  // the labels were laid out would have measured them against the previous
-  // frame's filters — wrong for exactly one frame, which is the frame in which
-  // a table is created.
   refreshFilterInfo();
   tablesInView = [];
   if (wasm) {
     try { tablesInView = JSON.parse(wasm.session_tables(state.sheet)); } catch {}
     for (const t of tablesInView) {
-      // Colours come from the table's own style name resolved against the
-      // workbook theme, not from constants here: a file whose author chose a
-      // green style has to open green.
-      //
-      // The body is filled too, not just the bands. A table is a light block in
-      // Excel whatever the application theme is, and painting only the bands
-      // left light stripes across a dark grid with unreadable text on them.
       for (let r = t.r0; r <= t.r1; r++) {
         const ry = rowYAt(r);
         if (ry === undefined) continue;
         const rh = rowHAt(r);
         const isHeader = (t.headers ?? 0) > 0 && r === t.r0;
         const isTotals = (t.totals ?? 0) > 0 && r === t.r1;
-        // Bands count from the first *data* row, so a header does not shift
-        // the stripe pattern by one and make the first data row look banded
-        // when it should not be.
         const dataIndex = r - t.r0 - ((t.headers ?? 0) > 0 ? 1 : 0);
         const banded = t.stripes && !isHeader && !isTotals && dataIndex % 2 === 1;
         for (let c = t.c0; c <= t.c1; c++) {
           const cx = colXAt(c);
           if (cx === undefined) continue;
           const cw = colWAt(c);
-          // A column stripe alternates on top of the row banding, and an
-          // emphasised first/last column reads as banded too.
           const colBanded = t.colStripes && (c - t.c0) % 2 === 1;
           const emphasised = (t.firstCol && c === t.c0) || (t.lastCol && c === t.c1);
           const fill = (isHeader || isTotals)
@@ -1751,9 +1218,6 @@ export function draw() {
             : (banded || colBanded || emphasised) ? "#" + t.bandFill : "#" + t.bodyFill;
           withQuad(r, c, () => { ctx.fillStyle = fill; ctx.fillRect(cx, ry, cw, rh); });
         }
-        // The rule under the header is what a Light style has instead of a
-        // fill, so it is drawn for every family rather than only where the
-        // header is coloured.
         if (isHeader || isTotals) {
           const y = isHeader ? ry + rh - 1 : ry;
           for (let c = t.c0; c <= t.c1; c++) {
@@ -1769,15 +1233,7 @@ export function draw() {
     }
   }
 
-  // Data bars sit behind the value: drawn after the cell fills so they read as
-  // part of the cell, before the text so they never obscure it.
   ctx.textBaseline = "middle";
-  // **The geometry comes from the engine, not from here.** These numbers used
-  // to be written out twice — once in `misty-sheets-render` and once in this
-  // file — and agreed only because somebody had copied them across, which is
-  // the two-renderers-can-disagree shape `conditional.rs` argues against,
-  // reintroduced one layer up. The canvas still paints; it no longer
-  // decides.
   const bar = dataBarStyle();
   for (const it of items) {
     if (it.bar === undefined) continue;
@@ -1799,9 +1255,6 @@ export function draw() {
     const w = colWAt(it.c) - 1, h = rowHAt(it.r) - 1;
     withQuad(it.r, it.c, () => {
       if (it.grad) {
-        // A gradient replaces the fill rather than joining it: `<fill>` holds
-        // a pattern or a gradient, never both. The angle is measured from the
-        // horizontal, as OOXML states it.
         const rad = ((it.grad.deg || 0) * Math.PI) / 180;
         const g = ctx.createLinearGradient(
           x + 1, y + 1,
@@ -1815,13 +1268,6 @@ export function draw() {
         return;
       }
       if (it.pat) {
-        // A pattern's *background* fills the cell and its foreground draws the
-        // motif on top. Painting only the foreground — as a solid — is what
-        // made every patterned cell look like a flat block of the wrong
-        // colour. The motifs are approximated by density rather than matched
-        // hatch for hatch: the alternative is eighteen bitmaps for something
-        // almost no sheet uses, and a wrong-density hatch still reads as a
-        // hatch.
         ctx.fillStyle = it.bg2 ? "#" + it.bg2 : colors.bg;
         ctx.fillRect(x + 1, y + 1, w, h);
         const PAT_DENSITY: Record<string, number> = { gray125: 0.125, gray0625: 0.0625, lightGray: 0.25,
@@ -1839,16 +1285,6 @@ export function draw() {
       ctx.fillRect(x + 1, y + 1, w, h);
     });
   }
-  // **The selection tint, over everything that paints a background**.
-  //
-  // Below the table shading and the cell fills, and above nothing else — the
-  // text pass runs after this, so a selected cell's value stays as readable as
-  // an unselected one's.
-  //
-  // `--misty-sheets-selection-color` is translucent by design (`rgba(…, .10)`), which is
-  // what makes one pass serve both cases: over white it composites to exactly
-  // the tint this used to draw, and over a table's fill it reads as the same
-  // selection rather than replacing the fill.
   if (state.selKind !== "none") {
     for (const q of quads) {
       ctx.save();
@@ -1857,7 +1293,6 @@ export function draw() {
       ctx.clip();
       ctx.fillStyle = colors.sel;
       ctx.fillRect(sX.x, sY.y, sX.w, sY.h);
-      // Banked ranges of a multi-range selection get the same tint.
       for (const rg of state.ranges) {
         const ex = spanX(rg.c0, rg.c1, v), ey = spanY(rg.r0, rg.r1, v);
         ctx.fillRect(ex.x, ey.y, ex.w, ey.h);
@@ -1866,11 +1301,6 @@ export function draw() {
     }
   }
 
-  // The merges touching each drawn row. Built once per frame so the text pass
-  // can ask "is this cell inside a merge?" with a lookup over the one or two
-  // merges on its row, instead of scanning the whole sheet's merge list for
-  // every cell it paints (which made draw() O(visible cells × total merges),
-  // on the unthrottled wheel-scroll path).
   const mergesByRow = new Map<number, CellRect[]>();
   for (const m of sheetMerges) {
     for (const r of geo.rowIdx) {
@@ -1882,9 +1312,6 @@ export function draw() {
   }
   const drawnMergeAt = (r: number, c: number): CellRect | undefined => mergesByRow.get(r)?.find((m) => c >= m.c0 && c <= m.c1);
 
-  // Cells that hold text — these block a neighbor's overflow. A merged block is
-  // occupied over its whole span (not just its anchor), or a neighbour's text
-  // would spill across it.
   const occupied = new Set<string>();
   for (const it of items) if (it.t) occupied.add(it.r + "," + it.c);
   for (const [r, list] of mergesByRow) {
@@ -1892,50 +1319,25 @@ export function draw() {
       if (list.some((m) => c >= m.c0 && c <= m.c1)) occupied.add(r + "," + c);
     }
   }
-  // What stops a spill: text, or any merged block — asked of the merge list
-  // itself, not only of `occupied`, whose merge entries cover the *window's*
-  // columns. A label whose path crosses an empty merge that has scrolled out
-  // used to run straight through it into the window, while the
-  // same merge on screen stopped it.
   const blocks = (r: number, c: number): boolean => occupied.has(r + "," + c) || drawnMergeAt(r, c) !== undefined;
   for (const it of items) {
     if (!it.t) continue;
-    // Merged text belongs to the merge pass below, which lays it out across the
-    // whole block. Drawing it here too anchors right/centre alignment to the
-    // *anchor cell* instead, leaving a fragment outside the block that the
-    // merge pass never covers — a ghost of the label beside it.
     if (drawnMergeAt(it.r, it.c)) continue;
-    // The row must be in the window, but the *column* need not: a spill owner
-    // fetched from outside it is here precisely so its text can reach in, and
-    // `colXAt` has no answer for a column that was never drawn.
     const yTop = rowYAt(it.r);
     if (yTop === undefined) continue;
     const drawnHere = geo.colOf.has(it.c);
-    if (!drawnHere && (it.w || it.cl || it.shrink)) continue; // cannot spill
+    if (!drawnHere && (it.w || it.cl || it.shrink)) continue;
     const x = drawnHere ? (colXAt(it.c) ?? fscreenX(it.c)) : fscreenX(it.c);
     const cellW = drawnHere ? colWAt(it.c) : fscreenXEnd(it.c) - x;
-    // **A filter arrow is part of the cell, so the label does not get all of
-    // it.** `drawFilterRegion` puts the arrow in the right-hand
-    // `FILTER_ARROW_W` of every header cell in a filter range, and the text
-    // pass laid the label out against the whole cell — so a label wider than
-    // what was left was drawn *underneath* its own control ("Revenue" reading
-    // as "Revenu", with the arrow on the last letter). Every use of the cell's
-    // width below is the drawable width instead: the fit test, the spill scan,
-    // shrink-to-fit, the clip, and right/centre alignment. Zero everywhere
-    // else, so nothing but a filter header changes.
     const arrowW = filterArrowReserve(it.r, it.c, cellW);
     const w = Math.max(0, cellW - arrowW);
     const h = rowHAt(it.r);
     const y = textY(it, yTop, h, cellLineH(it));
     ctx.font = cellFont(it);
-    // `it.a` carries the OOXML mode, not just an edge: fill, justify,
-    // centre-across and distributed all need their own layout. `align` is the
-    // edge each of them starts from.
     const mode = it.a;
     const align =
       mode === "r" ? "right" : mode === "c" || mode === "cont" ? "center" : "left";
 
-    // Wrapped cells: multi-line, clipped to the (auto-grown) cell — no overflow.
     if (it.w) {
       const lh = cellLineH(it);
       const lines = wrapLines(it, w - 8);
@@ -1946,16 +1348,10 @@ export function draw() {
       ctx.clip();
       ctx.font = cellFont(it);
       ctx.fillStyle = cellFg(it);
-      // Indent shifts the text off its leading edge (Excel: ~3 space-widths
-      // per level), so an indented label lines up under its parent.
       const ind = (it.in || 0) * INDENT_PX;
       const tx = align === "right" ? x + w - 5 - ind : align === "center" ? x + w / 2 : x + 5 + ind;
       ctx.textAlign = align;
       const block = lines.length * lh;
-      // Vertical justify/distribute spread the lines over the cell's height
-      // instead of stacking them at one edge. Justify puts the first line hard
-      // at the top and the last hard at the bottom; distribute leaves an equal
-      // gap outside them too.
       const spread = it.va === "vj" || it.va === "vd";
       const slack = Math.max(0, h - 6 - block);
       const gaps = it.va === "vd" ? lines.length + 1 : Math.max(1, lines.length - 1);
@@ -1970,8 +1366,6 @@ export function draw() {
               : yTop + Math.max(0, (h - block) / 2)) + lh / 2;
       const stretch = mode === "just" || mode === "dist";
       lines.forEach((ln, i) => {
-        // Justify stretches every line but the last; distributed stretches that
-        // one too, which is the only difference between the two.
         const last = i === lines.length - 1;
         if (stretch && !(last && mode === "just")) {
           drawStretched(ln, x + 5 + ind, w - 10 - ind, ly);
@@ -1983,9 +1377,6 @@ export function draw() {
       ctx.restore();
       continue;
     }
-    // Rotated text: draw it under a transform anchored at the cell's centre and
-    // clipped to the cell. OOXML's encoding is 0-90 counter-clockwise, 91-180 for
-    // (value - 90) clockwise, and 255 for letters stacked without rotating.
     if (it.rot) {
       ctx.save();
       if (frozen) { const q = quadClip(it.r, it.c, v); ctx.beginPath(); ctx.rect(q.x, q.y, q.w, q.h); ctx.clip(); }
@@ -1995,7 +1386,6 @@ export function draw() {
       ctx.fillStyle = cellFg(it);
       ctx.textAlign = "center";
       if (it.rot === 255) {
-        // Stacked: one glyph per line, upright.
         const lh = cellLineH(it);
         const chars = [...String(it.t)];
         let sy = yTop + lh / 2 + 2;
@@ -2013,8 +1403,6 @@ export function draw() {
       ctx.restore();
       continue;
     }
-    // "Fill" repeats the text until the cell is full — Excel's separator-row
-    // idiom. Repeating is the mode, so it happens before any overflow scan.
     if (mode === "fill") {
       const unit = textWidth(ctx.font, String(it.t));
       ctx.save();
@@ -2025,26 +1413,12 @@ export function draw() {
       ctx.fillStyle = cellFg(it);
       ctx.textAlign = "left";
       if (unit > 0.5) {
-        // Guarded on a real width: a zero-width string would loop forever.
         for (let fx = x + 5; fx < x + w; fx += unit) ctx.fillText(String(it.t), fx, y);
       }
       ctx.restore();
       continue;
     }
-    // "Center across selection": centre over this cell plus the run of empty
-    // cells to its right. It looks like a merge but merges nothing, so the
-    // cells underneath stay individually addressable.
     if (mode === "cont") {
-      // The span is the run of *cells that also carry the mode* — that is how
-      // OOXML encodes the group, one `centerContinuous` per cell. Centring over
-      // every empty neighbour instead would fling a lone label into the middle
-      // of the viewport.
-      //
-      // The run's extent comes from the engine (`contRuns`), not from walking
-      // the window's columns: a run wider than the view was centred over the
-      // part on screen, so the label slid as the sheet scrolled.
-      // A frozen label still stops at the freeze line — the body's columns
-      // scroll out from under it.
       let last = contRuns.get(it.r + "," + it.c)?.c1 ?? it.c;
       if (F.fc > 0 && it.c < F.fc) last = Math.min(last, F.fc - 1);
       const spanR = fscreenXEnd(last);
@@ -2059,9 +1433,6 @@ export function draw() {
       ctx.restore();
       continue;
     }
-    // Superscript / subscript on the *cell* font: drawn smaller and offset,
-    // and applied before measuring so the spill scan and alignment use the size
-    // actually drawn rather than the nominal one.
     let supShift = 0;
     if (it.sup) {
       const px = Math.max(6, cellPx(it) * 0.72);
@@ -2071,54 +1442,20 @@ export function draw() {
       supShift = it.sup === "superscript" ? -cellPx(it) * 0.32 : cellPx(it) * 0.18;
     }
     let text = String(it.t);
-    // Rich text is measured run by run: each has its own font, so measuring
-    // the concatenation with the cell's font gives a width that is wrong
-    // wherever they differ — and the spill scan below would then borrow the
-    // wrong number of neighbouring columns.
     let tw = it.runs ? runsWidth(it) : textWidth(ctx.font, text);
 
-    // Text overflows across adjacent EMPTY cells (Excel behavior). Extend the
-    // clip rectangle left/right over blank neighbours until the text fits or a
-    // non-empty cell blocks it.
-    //
-    // The scan stays inside the cell's own pane: a frozen cell can't borrow the
-    // body's columns (they scroll out from under it) and a body cell can't
-    // reach back under the frozen band. Bounding by index rather than leaving
-    // it to the clip is what makes the *extent* right — the text is then cut at
-    // the real boundary instead of being laid out as if the pane went on.
     const inFrozenCols = F.fc > 0 && it.c < F.fc;
     const spillLo = inFrozenCols ? 0 : Math.max(state.firstCol, F.fc);
-    const spillHi = inFrozenCols ? F.fc : lastCol; // exclusive
+    const spillHi = inFrozenCols ? F.fc : lastCol;
     let clipL = x, clipR = x + w;
-    // A header label that has been shortened says so.
-    //
-    // The boundary here is a *control*, not the cell's edge, and that is what
-    // makes a hard clip the wrong choice in this one place: a reader cannot
-    // tell a truncated label from one the arrow is sitting on top of, which is
-    // the exact confusion being fixed. The ellipsis is the mark that
-    // distinguishes them. Everywhere else a clipped cell still simply clips —
-    // there the cell edge is itself the signal, and Excel does the same.
     if (arrowW && !it.runs && tw > w - 8) {
       const room = Math.max(0, w - 8);
-      // One estimate from the width already measured, then a walk. Header
-      // labels are short, and this runs only for the ones that do not fit, so
-      // it costs a handful of measurements on a frame with a table on it.
       let cut = Math.min(text.length, Math.max(0, Math.floor((room / tw) * text.length)));
       while (cut > 0 && ctx.measureText(text.slice(0, cut) + "…").width > room) cut -= 1;
       while (cut < text.length && ctx.measureText(text.slice(0, cut + 1) + "…").width <= room) cut += 1;
       text = cut > 0 ? text.slice(0, cut) + "…" : "";
       tw = ctx.measureText(text).width;
     }
-    // A number never spills, not even into an empty neighbour: Excel fills the
-    // cell with "#" instead, because a number cut off mid-digits still reads as
-    // a real — and wrong — value. This holds under "clip" too, for the same
-    // reason.
-    //
-    // Except under General (`gv` carries the raw value only then): Excel
-    // rounds a General number's decimals or switches it to scientific to fit —
-    // a shortened General number is the same value at lower
-    // precision, not a truncation — and hashes only one that cannot be
-    // shortened at all. Shrink-to-fit keeps its existing path.
     const fitted = it.n && it.gv !== undefined && !it.shrink && tw > w - 8
       ? fitGeneral(ctx.font, it.gv, text, w - 8)
       : null;
@@ -2129,24 +1466,9 @@ export function draw() {
       const hashW = textWidth(ctx.font, "#") || 1;
       text = "#".repeat(Math.max(1, Math.floor((w - 8) / hashW)));
       tw = textWidth(ctx.font, text);
-    // "Clip" (`it.cl`) is the third state of the overflow control: stop at the
-    // cell edge rather than borrowing empty neighbours. Excel has no such
-    // setting — it always spills — so this skips the spill scan entirely and
-    // leaves the span at the cell's own bounds.
-    // Shrink-to-fit joins `clip` in skipping the spill scan: both mean "stay
-    // inside this cell", so borrowing a neighbour first and then shrinking
-    // would leave the text scaled down *and* overhanging.
     } else if (!it.cl && !it.shrink && tw > w - 8) {
       if (align !== "right") {
         let c = it.c;
-        // Stop at a non-empty cell OR a column that isn't drawn (e.g. the gap
-        // between a frozen band and the scrolling body) — colXAt is undefined
-        // there and would make the clip NaN.
-        // The scan may cross columns that are not drawn: a label whose own
-        // cell is left of the window spills *into* it, and stopping at the
-        // first undrawn column would stop at the very first step. `fscreen*`
-        // has a position for any column, drawn or not. The pane bounds still
-        // apply, so a frozen cell cannot borrow the body's columns.
         while (clipR - x < tw + 8 && c + 1 < spillHi && !blocks(it.r, c + 1)) {
           c += 1;
           clipR = fscreenXEnd(c);
@@ -2154,9 +1476,6 @@ export function draw() {
       }
       if (align !== "left") {
         let c = it.c;
-        // Same reasoning as the rightward scan: a right-aligned label whose
-        // cell is off the *right* edge spills back into the window, and the
-        // columns it crosses on the way are not drawn either.
         while (x + w - clipL < tw + 8 && c - 1 >= spillLo && !blocks(it.r, c - 1)) {
           c -= 1;
           clipL = fscreenX(c);
@@ -2169,10 +1488,6 @@ export function draw() {
     ctx.beginPath();
     ctx.rect(clipL, yTop, clipR - clipL, h);
     ctx.clip();
-    // Shrink-to-fit: scale the font down until the text fits its own cell,
-    // rather than spilling or clipping. Applied after the spill scan so it
-    // overrides it — the whole point of the setting is that the text stays
-    // inside, so borrowing a neighbour first would defeat it.
     if (it.shrink && tw > w - 8) {
       const scale = Math.max(0.4, (w - 8) / tw);
       const px = Math.max(5, cellPx(it) * scale);
@@ -2188,9 +1503,6 @@ export function draw() {
     else if (align === "center") { ctx.textAlign = "center"; tx = x + w / 2; }
     else { ctx.textAlign = "left"; tx = x + 5 + ind; }
     if (it.runs && text === it.t) {
-      // Rich text: each run carries its own font, so it is drawn piece by
-      // piece. Only when the text is the cell's own — a "#####" overflow
-      // placeholder has no runs to speak of.
       const total = runsWidth(it);
       const startX = align === "right" ? tx - total : align === "center" ? tx - total / 2 : tx;
       const savedAlign = ctx.textAlign;
@@ -2211,9 +1523,6 @@ export function draw() {
         ctx.moveTo(lx, y + 7.5);
         ctx.lineTo(lx + lw, y + 7.5);
         ctx.stroke();
-        // A double or accounting underline is a second rule below the first.
-        // Drawing one line for all four kinds is what made a ledger's
-        // accounting underline read as an ordinary one.
         if (it.uk === "double" || it.uk === "doubleAccounting") {
           ctx.beginPath();
           ctx.moveTo(lx, y + 10.5);
@@ -2226,31 +1535,12 @@ export function draw() {
     ctx.restore();
   }
 
-  // A table's own outline, over its fills and its text.
-  //
-  // Before the cell borders below on purpose: a border the *file* puts on a
-  // cell is the author's and wins over the style's edge.
   if (tablesInView.length) drawTableOutlines(withQuad, tablesInView, geo);
 
-  // Cell borders (from the engine), drawn over fills/text.
-  //
-  // Including the cells just outside the leading edges: a wide border is
-  // centred on its edge, so the left neighbour's right border and the upper
-  // neighbour's bottom border are partly inside the window. On a frozen axis
-  // the body's band of the main fetch starts one line early and holds those
-  // cells; on an unfrozen one, `edgeItems` does.
   const edgeC = firstBodyCol() - 1 >= F.fc ? firstBodyCol() - 1 : -1;
   const edgeR = firstBodyRow() - 1 >= F.fr ? firstBodyRow() - 1 : -1;
   const borderX = (c: number): number | undefined => colXAt(c) ?? (c === edgeC ? fscreenX(c) : undefined);
   const borderY = (r: number): number | undefined => rowYAt(r) ?? (r === edgeR ? fscreenY(r) : undefined);
-  // In sheet order, whichever list a cell came from: where two borders meet,
-  // the later one is drawn over the earlier, so the order is part of the
-  // picture and must not depend on which cells are the window's. Both lists
-  // come out of one row-major fetch, so this is a merge, not a sort. An edge
-  // cell is taken from `items` only on a frozen axis (where the body's band
-  // of the fetch starts one line early); otherwise it is
-  // `edgeItems`' — a spill owner gathered into `items` at the same address
-  // would be drawn twice.
   const bordered = [];
   let e = 0;
   for (const it of items) {
@@ -2277,8 +1567,6 @@ export function draw() {
       drawEdge(bd.r, x + w, yTop, x + w, yTop + h);
       drawEdge(bd.t, x, yTop, x + w, yTop);
       drawEdge(bd.b, x, yTop + h, x + w, yTop + h);
-      // Diagonals: one line description, drawn along either corner-to-corner
-      // direction the cell asks for — a cell can carry both, forming a cross.
       if (bd.d) {
         if (bd.dd) drawEdge(bd.d, x, yTop, x + w, yTop + h);
         if (bd.du) drawEdge(bd.d, x, yTop + h, x + w, yTop);
@@ -2286,14 +1574,7 @@ export function draw() {
     });
   }
 
-  // Merged ranges: paint each as one cell — erase interior gridlines, redraw the
-  // top-left cell's fill + text across the span, outline it.
   for (const m of sheetMerges) {
-    // The block's fill and text are its top-left cell's, wherever that cell is.
-    // `items` holds only the window, so once the anchor scrolls out (a banner
-    // merged across from column A, scrolled right) it is not there — and the
-    // block painted white and lost its title as column A left the view. Fetch
-    // the anchor itself when the window did not; only for merges actually drawn.
     let it = items.find((t) => t.r === m.r0 && t.c === m.c0);
     let anchorFetched = it !== undefined;
     const anchorItem = () => {
@@ -2315,8 +1596,6 @@ export function draw() {
         ctx.strokeStyle = colors.grid;
         ctx.lineWidth = 1;
         ctx.strokeRect(Math.floor(mx) + 0.5, Math.floor(my) + 0.5, Math.round(mw) - 1, Math.round(mh) - 1);
-        // The text belongs to the anchor's half; the other half of a straddling
-        // merge shows only the fill, as its own pane's slice of the block.
         if (it && it.t && s.anchor) {
           ctx.save();
           ctx.beginPath();
@@ -2334,9 +1613,6 @@ export function draw() {
     }
   }
 
-  // Find highlights: every match on this sheet gets a soft tint, so "3 of 47"
-  // is answerable by looking at the sheet rather than by stepping through it.
-  // The current match keeps the ordinary selection, which stays distinct.
   if (findState.matches.length && findState.open) {
     ctx.fillStyle = colors.findHit;
     for (const m of findState.matches) {
@@ -2347,10 +1623,6 @@ export function draw() {
     }
   }
 
-  // Range finder: while a formula is being edited, outline each block it
-  // references, one colour per reference, matching the order they appear in the
-  // text. Drawn under the selection so the active cell still reads as active.
-  // A reference to another sheet is not outlined here — it is not on screen.
   if (refSpans.length) {
     ctx.lineWidth = 1.5;
     ctx.setLineDash([]);
@@ -2363,10 +1635,6 @@ export function draw() {
     });
   }
 
-  // Range border (multi-cell selections only) + focus-cell border. A single-cell
-  // selection is drawn solely by the focus border below, which spans a merge —
-  // otherwise this would stroke a box around just the merge's anchor cell,
-  // showing a spurious interior line inside the merge.
   ctx.strokeStyle = colors.accent;
   ctx.lineWidth = 2;
   const singleCell = rectSel.r0 === rectSel.r1 && rectSel.c0 === rectSel.c1;
@@ -2375,7 +1643,6 @@ export function draw() {
   }
   const fm = mergeAt(state.sel.row, state.sel.col);
   if (fm) {
-    // One outline per pane the merge occupies, each in that pane's geometry.
     for (const s of mergeSlices(fm)) {
       withSliceClip(s, () => {
         ctx.strokeStyle = colors.accent;
@@ -2395,7 +1662,6 @@ export function draw() {
     });
   }
 
-  // Marching-ants outline around the copy/cut source (animated dash offset).
   if (clipMarch && clipMarch.sheet === state.sheet) {
     const mx = spanX(clipMarch.c0, clipMarch.c1, v), my = spanY(clipMarch.r0, clipMarch.r1, v);
     if (mx.w > 1 && my.h > 1) {
@@ -2410,7 +1676,6 @@ export function draw() {
     }
   }
 
-  // Drag-fill preview outline.
   if (state.fill && state.fill.dst) {
     const d = state.fill.dst;
     const dx = spanX(d.c0, d.c1, v), dy = spanY(d.r0, d.r1, v);
@@ -2421,20 +1686,11 @@ export function draw() {
     ctx.setLineDash([]);
   }
 
-  // Fill handle at the selection's bottom-right corner (cell selections only).
   fillHandleRect = null;
   if (state.selKind === "cells" && !state.fill) {
     const hc = colXAt(rectSel.c1), hr = rowYAt(rectSel.r1);
     if (hc !== undefined && hr !== undefined) {
       const hx = hc + colWAt(rectSel.c1), hy = hr + rowHAt(rectSel.r1);
-      // Not drawn where the primary pointer is coarse and the touch handle has
-      // taken the same corner. **Found by looking at a screenshot**: the 6px
-      // square peeked out from beside the 14px circle and read as a second,
-      // smaller thing to grab — on a device where it has never been grabbable,
-      // because the mouse path that owns it hit-tests within 5px of a point.
-      // `fillHandleRect` is still recorded either way, so a mouse on a hybrid
-      // device (which keeps the square, its primary pointer being fine) loses
-      // nothing.
       if (!(coarsePrimaryPointer() && touchHandlesOn())) {
         withQuad(rectSel.r1, rectSel.c1, () => {
           ctx.fillStyle = colors.accent;
@@ -2448,22 +1704,8 @@ export function draw() {
     }
   }
 
-  // Touch range handles, on the block's two diagonal corners. Positions are
-  // recomputed every frame and remembered for hit-testing, exactly as the fill
-  // handle above is; a corner that has scrolled out of the body gets `null`
-  // rather than a clamped position, so a handle is never grabbable somewhere
-  // its corner is not.
   touchHandles = { tl: null, br: null };
   if (touchHandlesOn() && state.selKind === "cells" && !state.fill) {
-    // The outward offset is clamped back inside the corner's own pane.
-    //
-    // **Found by screenshotting a selection on A1**: the top-left handle's
-    // centre came out at (HW − 7, HH − 7), which is inside the header corner
-    // box, so the body clip erased it entirely — while `touchHandleAt` went on
-    // answering "tl" for a finger there. An affordance that is invisible and
-    // still live is the worst of both: nothing tells the user it is there, and
-    // pressing the headers starts a range drag they did not ask for. Clamping
-    // the drawn point is what makes the two agree, since both read this.
     const pen = (row: number, col: number, x: number, y: number): { x: number; y: number } => {
       const q = quadClip(row, col, v);
       return {
@@ -2490,8 +1732,6 @@ export function draw() {
         ctx.arc(h.x, h.y, TOUCH_HANDLE_R, 0, Math.PI * 2);
         ctx.fillStyle = colors.accent;
         ctx.fill();
-        // A ring in the page background, so the handle stays visible against a
-        // dark cell fill and against the selection tint alike.
         ctx.strokeStyle = colors.bg;
         ctx.lineWidth = 2;
         ctx.stroke();
@@ -2501,15 +1741,9 @@ export function draw() {
     dot(touchHandles.br, rectSel.r1, rectSel.c1);
   }
 
-  // Autofilter header buttons, drawn before the validation chevron so the
-  // active cell's own dropdown wins if the two ever land on the same cell.
-  // (`refreshFilterInfo()` ran before the cell pass: the *text* has to know
-  // where the arrows are, so reading the model here would have laid this
-  // frame's labels out against last frame's arrows.)
   drawFilterButtons(withQuad);
   drawTraceArrows(withQuad);
 
-  // Data-validation dropdown button on the active cell (if it has a list rule).
   validationChevron = null;
   if (wasm && state.selKind === "cells" && !state.fill) {
     let vals = null;
@@ -2531,29 +1765,8 @@ export function draw() {
     }
   }
 
-  // The rule's input hint, shown while its cell is selected — Excel's "Input
-  // Message". A constraint explained only after you have typed something wrong
-  // is explained too late, and the wording was being carried through every save
-  // without ever being shown.
   refreshValidationPrompt();
 
-  // **Error-checking flags**. Excel's convention, kept exactly: a *green*
-  // triangle in the *top-left* marks an error-checking flag — a formula whose
-  // result is an error (#DIV/0!, #NAME?, …) and a number stored as text alike —
-  // and the *top-right* belongs to a note, in red (drawn below). The two kinds
-  // never share a corner, so a flagged cell with a note shows both marks rather
-  // than one hiding the other.
-  //
-  // This used to be the other way round: a red mark top-left on an error and a
-  // green one top-right on a text number, so an error read as "has a comment"
-  // at a glance and a text number with a note lost its flag under the red.
-  //
-  // Hovering explains either flag (see the mousemove handler); the hover keys
-  // on the cell, not the corner, so nothing there depends on where this sits.
-  //
-  // `SUM` over a column of text returns 0, which is what Excel returns too, and
-  // a person reading that zero had no way to tell a correct empty sum from a
-  // column an importer turned into strings — this mark is that cue.
   errorCells = new Set();
   numericTextCells = new Set();
   for (const it of items) {
@@ -2573,9 +1786,6 @@ export function draw() {
     });
   }
 
-  // Hyperlinks: underline them and tint them, which is the only cue that a
-  // cell is clickable. Drawn before the comment markers so a cell with both
-  // still shows its note triangle on top.
   linkCells = new Set();
   if (wasm) {
     const lr0 = geo.rowIdx[0] ?? state.firstRow, lc0 = geo.colIdx[0] ?? state.firstCol;
@@ -2593,8 +1803,6 @@ export function draw() {
           .getPropertyValue("--misty-sheets-accent-color").trim() || "#3b82f6";
         ctx.lineWidth = 1;
         ctx.beginPath();
-        // Sit the rule on the text baseline rather than the cell floor, or it
-        // reads as a bottom border instead of an underline.
         const baseline = ly + lh - Math.max(4, Math.round(lh * 0.22));
         ctx.moveTo(lx + 3, baseline + 0.5);
         ctx.lineTo(lx + lw - 3, baseline + 0.5);
@@ -2603,9 +1811,6 @@ export function draw() {
     }
   }
 
-  // Note / comment indicators — a small red triangle in the top-right corner,
-  // Excel's convention. The model keeps notes and threaded
-  // comments as one type (`CellComment`), so one mark serves both.
   commentCells = new Set();
   if (wasm) {
     const r0 = geo.rowIdx[0] ?? state.firstRow, c0 = geo.colIdx[0] ?? state.firstCol;
@@ -2625,29 +1830,18 @@ export function draw() {
       });
     }
   }
-  ctx.restore(); // end body clip
+  ctx.restore();
 
-
-  // Which columns/rows are covered by the current selection (for header tint).
   const rr = selRect();
   const colInSel = (c: number): boolean => state.selKind === "all" ||
     (state.selKind === "cols" ? c >= rr.c0 && c <= rr.c1 : state.selKind === "cells" && c >= rr.c0 && c <= rr.c1);
   const rowInSel = (r: number): boolean => state.selKind === "all" ||
     (state.selKind === "rows" ? r >= rr.r0 && r <= rr.r1 : state.selKind === "cells" && r >= rr.r0 && r <= rr.r1);
 
-  // Headers (painted over the body edges), with the selected band tinted.
-  // A sheet may hide them (OOXML showRowColHeaders="0"); HW/HH are then 0, the
-  // grid runs to the corner, and this whole block is skipped.
   if (HW || HH) {
   ctx.fillStyle = colors.headerBg;
   ctx.fillRect(0, 0, v.w, HH);
   ctx.fillRect(0, 0, HW, v.h);
-  // **A select-all mark in the corner**. The corner held two freeze-drag
-  // handles and nothing that said what clicking it does — a white pill above a
-  // grey bar, which reads as debris rather than as a control. Excel draws a
-  // right-angled triangle in the lower right of the corner box; Google Sheets
-  // draws one too. The click already selected the sheet;
-  // what was missing was anything saying so.
   if (HW && HH) {
     const pad = 4;
     const size = Math.min(HW, HH) - pad * 2;
@@ -2666,8 +1860,6 @@ export function draw() {
   ctx.font = "12px system-ui, sans-serif";
   ctx.textBaseline = "middle";
   ctx.textAlign = "center";
-  // Column headers, frozen segment then scrolling segment (each clipped so the
-  // scrolling headers can't bleed into the frozen band).
   const drawColHeaders = (clipX: number, clipW: number, wantFrozen: boolean): void => {
     if (clipW <= 0) return;
     ctx.save(); ctx.beginPath(); ctx.rect(clipX, GH, clipW, HH - GH); ctx.clip();
@@ -2701,21 +1893,14 @@ export function draw() {
   drawRowHeaders(F.bodyY0, v.h - F.bodyY0, false);
   drawHiddenMarkers();
   drawOutlineGutter(v);
-  } // end headers
+  }
   drawFreezeDividers(v);
-  // The lifted band first and the drop line over it: the line is the precise
-  // half of the feedback, so nothing translucent may sit on top of it.
   drawMoveGhost(v);
-  // After the dividers, so a drop indicator over a frozen band is still visible.
   drawMoveDropIndicator(v);
   drawFreezeHandles();
 
-  // The in-cell editor is a DOM element over the canvas: keep it on its cell as
-  // the grid scrolls or resizes under it (grid-wrap's overflow clips it once the
-  // cell leaves the viewport), instead of leaving it parked mid-air.
   if (editSurface === inline) positionInline();
   else if (imeArmed) placeImeHost();
-  // An open note box rides along with its cell for the same reason.
   placeNoteEditor();
   updateNameBox();
   updateNumberFormatReadout();
@@ -2728,108 +1913,39 @@ export function draw() {
   updateStats();
   if (wasm) refreshFormulaBar();
   if (wasm && activePanel) refreshPanel();
-  // Last, so a host's listener sees the state the frame just painted rather
-  // than the one it started from.
   if (wasm) emitStateEvents();
   if (wasm) { try { customFunctionsTick(); } catch {} }
 }
 
-// px proximity to the freeze divider that arms a drag.
-//
-// Was 4, which is under half a fingertip and barely a mouse's worth of slop:
-// the divider is a 1px line, so a user aiming at it missed more often than not
-// and reasonably concluded a frozen pane could not be moved or removed at all.
-// The menu's Unfreeze was the only reliable route, and it is two clicks inside
-// a popup nobody opens looking for it.
-//
-// 8 is the smallest that reliably catches a deliberate aim without stealing
-// clicks from the cell beside it — the divider sits on a gridline, so a grab
-// zone much wider starts swallowing selections.
 export const FREEZE_GRAB = 8;
 
-// Prominent, draggable freeze dividers (Sheets-style), drawn on top of the
-// headers. During a drag the line follows the pointer as a live preview.
+export const FREEZE_HANDLE = 7;
 
+export let navBlock: CellRect | null = null;
+let tabOrigin: number | null = null;
 
-// Grab handles for *creating* a freeze, in the corner box above the row header.
-//
-// `freezeHit` below can only find a divider that already exists, because the
-// divider is drawn at the freeze line and there is no line at zero. So every
-// drag gesture worked on a freeze somebody had already made through the menu,
-// and there was no gesture that made one — the affordance a user goes looking
-// for first. These are the two handles Sheets puts in the corner: drag the
-// right-hand one out to freeze columns, the bottom one down to freeze rows.
-//
-// They live *inside* the corner box on purpose. The obvious alternative — a
-// grab zone on the body's leading edge — sits exactly where column A's cells
-// are, and would swallow ordinary selection clicks forever after.
-export const FREEZE_HANDLE = 7; // px thickness of a corner grab handle
-
-// Is the pointer on a freeze divider (draggable to change or remove the freeze)?
-// Only in the body region (col divider below the column header, row divider
-// right of the row header), so it never conflicts with header-border resize.
-
-// Commit a freeze-divider drag: the new frozen count is the line/column under
-// the pointer; dragging into the header (px<=HW / py<=HH) removes that axis.
-
-// Show Sum/Avg/Count of the selection (only for a multi-cell selection), like
-// a real spreadsheet's status bar.
-
-
-// --- Enter / Tab navigation ------------------------------------------------
-//
-// Two Excel behaviours that both need somewhere to remember a little context.
-//
-// Inside a multi-cell selection, Enter and Tab walk *within* the block and wrap
-// at its edges, leaving the selection itself alone. `state.sel` is the active
-// cell everywhere else in this file, and the block is derived from anchor+sel —
-// so moving `sel` would shrink the very selection being walked. `navBlock` holds
-// the block still while `sel` moves inside it; `selRect` prefers it when set.
-//
-// And a run of Tabs remembers the column it started in, so Enter returns there
-// and drops a row — which is what makes tabbing across a record and pressing
-// Enter land at the start of the next one rather than wherever you stopped.
-export let navBlock: CellRect | null = null;   // {r0,c0,r1,c1} being walked, or null
-let tabOrigin: number | null = null;  // column a Tab run began in
-
-// Any selection change by other means ends both runs.
 function resetNavRuns() {
   navBlock = null;
   tabOrigin = null;
 }
 
-/// Hold `b` as the selection with the active cell where it is (Ctrl+A): Excel
-/// selects the current region and leaves the active cell
-/// inside it, which anchor+sel alone cannot say.
 export function holdBlock(b: CellRect): void {
   navBlock = { r0: b.r0, c0: b.c0, r1: b.r1, c1: b.c1 };
 }
 
-/// Let go of a held block, so the selection is anchor+sel again.
 export function releaseBlock() {
   navBlock = null;
 }
 
-// The block Enter/Tab should walk, or null for a single cell.
-
-// Step the active cell within `b`, wrapping at the edges. `axis` is "row" for
-// Enter (down the column, then to the next column) or "col" for Tab.
-
-// Enter: inside a block, walk it; otherwise return to the Tab run's origin
-// column and drop a row, or just drop a row.
 export function enterStep(back = false): void {
   const b = navTarget();
   if (b) { navBlock = b; stepWithin(b, "row", back); return; }
   const col = tabOrigin !== null ? tabOrigin : state.sel.col;
   tabOrigin = null;
-  // Merge-aware for the same reason the arrows are: Enter on a vertically
-  // merged cell otherwise lands back inside it and the cursor never moves.
   const to = stepFrom(state.sel.row, state.sel.col, back ? -1 : 1, 0);
   select(to.row, col);
 }
 
-// Tab: inside a block, walk it; otherwise move sideways, remembering where the
-// run began.
 function tabStep(back = false): void {
   const b = navTarget();
   if (b) { navBlock = b; stepWithin(b, "col", back); return; }
@@ -2837,13 +1953,13 @@ function tabStep(back = false): void {
   const origin = tabOrigin;
   const to = stepFrom(state.sel.row, state.sel.col, 0, back ? -1 : 1);
   select(to.row, to.col);
-  tabOrigin = origin; // `select` cleared it; this run is still going
+  tabOrigin = origin;
 }
 
 export function select(row: number, col: number): void {
   let r = Math.max(0, row);
   let c = Math.max(0, col);
-  const m = mergeAt(r, c); // clicking a merged cell selects its anchor (top-left)
+  const m = mergeAt(r, c);
   if (m) { r = m.r0; c = m.c0; }
   state.sel = { row: r, col: c };
   state.anchor = { row: r, col: c };
@@ -2857,29 +1973,7 @@ export function select(row: number, col: number): void {
   draw();
 }
 
-// Ctrl/Cmd+click: bank the current range and start a fresh active range at
-// (row, col) without clearing the banked ones — builds a multi-range selection.
-// Ctrl/Cmd+click a column/row header: same idea as addRange, but the fresh
-// active range is a whole column/row instead of a single cell.
-
-// Extend the selection to (row, col), keeping the active cell where it is.
-//
-// The corner that travels is `state.anchor`, not `state.sel`. That reads
-// backwards until you remember that `state.sel` is the **active cell**
-// everywhere in this file (UX-NV4) — and in Excel and Sheets the active cell
-// stays where the selection began while the far corner follows the keyboard or
-// the pointer. Moving `sel` instead put the active cell at the end of the
-// travel, so selecting B2:B4 with Shift+Down and typing wrote into B4: the
-// value landed in the last cell the user passed over rather than the one the
-// selection was still highlighting.
-//
-// `selRect` takes the min and max of the two, so which end moves makes no
-// difference to the block; it decides only where the active cell ends up.
 export function extend(row: number, col: number): void {
-  // A held block (an Enter walk, Ctrl+A) is resized from its own corners, not
-  // from anchor+sel: the active cell is inside it, so deriving the block from
-  // the two would shrink it to the active cell. The corner opposite the
-  // travelling one stays fixed and becomes the active cell, and the hold ends.
   if (navBlock) {
     const b = navBlock;
     navBlock = null;
@@ -2893,15 +1987,10 @@ export function extend(row: number, col: number): void {
   state.selKind = "cells";
   extending = true;
   endExtendOnShiftUp();
-  // Follow the travelling corner, not the active cell, which is not moving.
   ensureVisible(state.anchor.row, state.anchor.col);
   draw();
 }
 
-// Extending ends when Shift is let go. The name box shows "2R x 2C"
-// only while the block is being made, then the active cell again, as in Excel;
-// `extending` used to clear only on the next `select`, so the size readout
-// outlived the gesture. Armed lazily, so a page that never extends pays nothing.
 let shiftUpArmed = false;
 function endExtendOnShiftUp() {
   if (shiftUpArmed || typeof document === "undefined") return;
@@ -2913,17 +2002,6 @@ function endExtendOnShiftUp() {
   }, { capture: true, signal: editorSignal() });
 }
 
-// Scroll the body just enough to show a cell — the active one by default, or
-// any cell (arrow-key point mode follows the cell it is pointing at, which is
-// not the selection).
-
-/// How the engine says a data bar is drawn.
-///
-/// Read once: it is a set of constants compiled into the engine, so asking per
-/// frame would cross the WebAssembly boundary sixty times a second to be told
-/// the same thing. The fallback matches the engine's own values and exists so a
-/// build predating `session_data_bar_style` still draws bars rather than
-/// throwing in the paint loop.
 let dataBarStyleCache: { padX: number; padY: number; alpha: number; defaultColor: string } | null = null;
 function dataBarStyle(): { padX: number; padY: number; alpha: number; defaultColor: string } {
   if (dataBarStyleCache) return dataBarStyleCache;
@@ -2935,84 +2013,17 @@ function dataBarStyle(): { padX: number; padY: number; alpha: number; defaultCol
   return dataBarStyleCache!;
 }
 
-// --- Touch range selection ------------------------------------------------
-//
-// **A phone had no route to a range at all.** A drag on the grid pans, which is
-// the only thing a drag can mean when it is also the scroll gesture — so the
-// single way to select `A1:C5` on a phone was to type it into the Name Box.
-// Everything a spreadsheet is for downstream of a range (sum, chart, sort,
-// format, fill, copy) was therefore reachable only by someone who already knew
-// A1 notation and was willing to type it.
-//
-// **The idiom is not invented here.** Google Sheets and Excel on a phone solve
-// this the same way, and so does every text field on both platforms: a tap
-// selects, and two draggable handles extend what is selected. Matching that
-// exactly is the whole design. A spreadsheet that invents its own touch
-// gesture charges the user for choosing it — they arrive already knowing this
-// one, and anything else has to be discovered.
-//
-// So: two circular handles, at the block's **top-left** and **bottom-right**.
-// Drag either and that corner follows the finger while the other stays put.
-//
-// Four decisions that were not obvious:
-//
-//   - **Which corner becomes the active cell.** `state.sel` is the active cell
-//     and `state.anchor` is the travelling corner (see `extend`), and typing
-//     goes to `state.sel`. Grabbing a handle therefore pins the *opposite*
-//     corner into `state.sel` and drives `state.anchor` with the finger. Drag
-//     the bottom-right handle out to C5 and the active cell is A1 — which is
-//     where Excel and Sheets both leave it, and where a user who then types
-//     expects the text to land.
-//
-//   - **The handles are offset outward, not centred on the corner.** Centred,
-//     a target big enough for a finger (Apple asks 44px, Android 48) reaches
-//     halfway across the corner cell in both directions, so every tap near the
-//     end of a selection grabs a handle instead of moving the selection. Offset
-//     by their own radius along the diagonal, most of the target lies outside
-//     the block, which is where a finger reaching for "extend this" already
-//     goes. The grab radius is still a compromise and is written down as one:
-//     `TOUCH_HANDLE_GRAB` is 18, a 36px target rather than 44, because the
-//     remaining 8px would be spent swallowing the neighbouring cell — and a
-//     missed grab costs one more tap, while a stolen tap moves the selection
-//     the user was building.
-//
-//   - **They are shown once a finger has been used, not by media query.**
-//     `(pointer: coarse)` answers "is the primary pointer coarse", which is
-//     false on a touchscreen laptop and on a tablet with a keyboard case
-//     attached — both of which are fingers when a finger is what is on the
-//     glass. `touchstart` on the grid is the evidence that settles it, and it
-//     arrives before the synthesised click that selects, so the handles are
-//     already on for the very first tap's repaint. A media-query match at load
-//     is taken as evidence too, so a phone that starts on the formula bar still
-//     gets them.
-//
-//   - **Only for cell selections.** A whole row, column or select-all has no
-//     corner on screen to grab, and Sheets shows no handles for those either.
-//
-// The handles deliberately draw *over* the 6px fill square at the bottom-right:
-// on a touch device that square was never hittable (the mouse path tests within
-// 5px of it), so there is nothing to lose and a second dot beside the handle
-// would only read as a second thing to grab.
-const TOUCH_HANDLE_R = 7; // drawn radius, grid units
-const TOUCH_HANDLE_GRAB = 18; // grab radius — see the note above
+const TOUCH_HANDLE_R = 7;
+const TOUCH_HANDLE_GRAB = 18;
 
-/// Whether the device's *primary* pointer is a finger. Narrower than
-/// `touchHandlesOn`: a touchscreen laptop answers false here and true there,
-/// which is the distinction that decides whether a mouse-only affordance can be
-/// retired from the frame.
 function coarsePrimaryPointer() {
   try { return window.matchMedia("(pointer: coarse)").matches; } catch { return false; }
 }
 
-/// Whether the touch selection handles are live for this session.
 function touchHandlesOn() {
   return touchSeen || coarsePrimaryPointer();
 }
 
-/// Which handle, if either, is under (px, py) — grid units, as everywhere else
-/// in the pointer paths. Nearest wins, so a single-cell selection (whose two
-/// handles are one cell apart and can overlap on a short row) never traps the
-/// finger on the wrong corner.
 function touchHandleAt(px: number, py: number): "tl" | "br" | null {
   if (!touchHandlesOn() || state.selKind !== "cells" || state.fill) return null;
   let best: "tl" | "br" | null = null;
@@ -3026,13 +2037,9 @@ function touchHandleAt(px: number, py: number): "tl" | "br" | null {
   return best;
 }
 
-/// Begin a handle drag. Returns false when the finger was not on a handle.
 function startHandleDrag(px: number, py: number): boolean {
   const corner = touchHandleAt(px, py);
   if (!corner) return false;
-  // Read the block *before* clearing the Enter/Tab navigation block: while one
-  // is running it, and not anchor..sel, is what `selRect` reports and what the
-  // handles were drawn from.
   const r = selRect();
   resetNavRuns();
   endInline();
@@ -3049,16 +2056,11 @@ function startHandleDrag(px: number, py: number): boolean {
   return true;
 }
 
-/// Move the dragged corner to the cell under (px, py), clamped into the body so
-/// a finger over a header still maps to a cell.
 function moveHandleDrag(px: number, py: number): void {
   const rect = canvas.getBoundingClientRect();
   const z = state.zoom || 1;
   const f = state.freeze || { bodyX0: HW, bodyY0: HH };
   dragPos = { px, py };
-  // `rect` is CSS pixels and `px` is grid units, so the far edges are divided
-  // before they are compared. (The mouse path at the `state.dragging` branch of
-  // `mousemove` does not divide, which only shows up above 100% zoom.)
   const cx = Math.min(Math.max(px, f.bodyX0 + 1), rect.width / z - 2);
   const cy = Math.min(Math.max(py, f.bodyY0 + 1), rect.height / z - 2);
   const hit = cellAt(cx, cy);
@@ -3069,39 +2071,22 @@ function moveHandleDrag(px: number, py: number): void {
   maybeAutoScroll();
 }
 
-/// End a handle drag, however it ended.
 function endHandleDrag() {
   if (!handleDrag) return;
   handleDrag = null;
   state.dragging = false;
   dragPos = null;
   stopAutoScroll();
-  // The gesture is over, so the Name Box goes back to naming the active cell.
-  // `extending` is only ever cleared by `select`, and a handle drag does not go
-  // through it — so a block built with Shift+arrow and then adjusted by a finger
-  // was left reading "8R x 5C" for the rest of the session, with nothing on
-  // screen saying which cell the next keystroke would land in.
   extending = false;
   draw();
 }
 
-// --- Edge auto-scroll while drag-selecting --------------------------------
-// When the pointer is dragged into the 28px band at a viewport edge (or past
-// it), scroll the body toward the pointer and keep extending the selection —
-// like every real spreadsheet. Runs on rAF until the pointer leaves the band
-// or the drag ends.
 export const AUTOSCROLL_EDGE = 28;
 
-/// Whether a pointer gesture that should scroll at the edge is live: a
-/// selection or header drag, a fill-handle drag, or a formula's reference drag
-/// (the last two were never wired, so a fill or a SUM range stopped
-/// at the edge of the window).
 function edgeScrollingDrag() {
   return state.dragging || !!state.fill || !!formulaRefDrag;
 }
 
-/// The reference a formula's drag has reached at (px, py): the anchor cell to
-/// the one under the pointer, written over the text the drag inserted.
 function updateRefDrag(px: number, py: number): void {
   if (!formulaRefDrag) return;
   const hit = cellAt(px, py);
@@ -3117,23 +2102,17 @@ function autoScrollTick() {
   autoRaf = 0;
   if (!edgeScrollingDrag() || !dragPos) return;
   const { sx, sy, cx, cy } = edgeVelocity();
-  if (sx === 0 && sy === 0) return; // pointer back inside — stop
+  if (sx === 0 && sy === 0) return;
   const SPEED = 0.5;
   const x0 = state.scrollX, y0 = state.scrollY;
   state.scrollX = Math.max(0, state.scrollX + sx * SPEED);
   state.scrollY = Math.max(0, state.scrollY + sy * SPEED);
-  // If the scroll is pinned at 0 against the edge (velocity points off-sheet
-  // but nothing can move), idle instead of redrawing every frame forever.
   if (state.scrollX === x0 && state.scrollY === y0) return;
   if (state.headerDrag === "col") selectColumn(colAtX(cx), true);
   else if (state.headerDrag === "row") selectRow(rowAtY(cy), true);
   else if (state.fill) { const t = dragTargetXY(); updateFill(t.cx, t.cy); }
   else if (formulaRefDrag) { const t = dragTargetXY(); updateRefDrag(t.cx, t.cy); }
   else if (handleDrag) {
-    // A touch handle moves `anchor`, not `sel` — the active cell is the corner
-    // the finger is *not* holding. Sharing this loop with the mouse and writing
-    // `sel` here would have the active cell jump to the far end the moment the
-    // drag reached the edge of the screen, and nowhere else.
     const hit = cellAt(cx, cy);
     if (hit) { state.anchor = { row: hit.row, col: hit.col }; state.selKind = "cells"; }
   } else {
@@ -3153,14 +2132,6 @@ function maybeAutoScroll() {
 }
 function stopAutoScroll() { if (autoRaf) { cancelAnimationFrame(autoRaf); autoRaf = 0; } }
 
-// Absolute px of the frozen band before `count` lines on this axis.
-
-// Turn an engine parse error ("[SHEETS-FML-0001] unexpected token: Star") into a
-// message a spreadsheet user can act on.
-
-// Hidden-region markers: a run of zero-width lines is a hidden band. Draw a
-// small accent double-bar at each gap in the header strips, and remember the
-// spans so a double-click on a marker can unhide them.
 export let hiddenColMarks: HiddenColMark[] = [];
 export let hiddenRowMarks: HiddenRowMark[] = [];
 function drawHiddenMarkers(): void {
@@ -3183,11 +2154,6 @@ function drawHiddenMarkers(): void {
   }
   if (rowRun) hiddenRowMarks.push(rowRun);
 
-  // A bare double-bar marked the spot but read as a freeze line or a selection
-  // edge, and it only responded to a double-click — so a hidden row was easy to
-  // notice and hard to get back. Draw an actual control: an accent handle with
-  // two chevrons pointing apart, the same "expand from here" idiom Sheets uses.
-  // Single click unhides (see the mousedown handler); hovering says so.
   ctx.save();
   ctx.fillStyle = colors.accent;
   for (const m of hiddenColMarks) {
@@ -3197,7 +2163,6 @@ function drawHiddenMarkers(): void {
     ctx.fillRect(m.x - 4, top, 8, h);
     ctx.fillStyle = "#fff";
     const cy = top + h / 2;
-    // ‹ ›
     ctx.beginPath();
     ctx.moveTo(m.x - 1.2, cy - 3); ctx.lineTo(m.x - 3.2, cy); ctx.lineTo(m.x - 1.2, cy + 3);
     ctx.closePath();
@@ -3213,7 +2178,6 @@ function drawHiddenMarkers(): void {
     ctx.fillRect(left, m.y - 4, w, 8);
     ctx.fillStyle = "#fff";
     const cx = left + w / 2;
-    // Chevrons pointing up and down, away from the collapsed band.
     ctx.beginPath();
     ctx.moveTo(cx - 3, m.y - 1.2); ctx.lineTo(cx, m.y - 3.2); ctx.lineTo(cx + 3, m.y - 1.2);
     ctx.closePath();
@@ -3225,14 +2189,6 @@ function drawHiddenMarkers(): void {
   ctx.restore();
 }
 
-// The hidden-band handle under a canvas point, if any. Shared by the click
-// handler and the hover cursor so the two can never disagree about the target.
-
-// Reveal the band a handle stands for.
-
-// The outline gutter: a rail per nesting level with a collapse toggle at each
-// group's summary line. Rows get the strip left of the row headers, columns the
-// one above the column headers; both are zero-width when the axis has no groups.
 function drawOutlineGutter(v: { w: number; h: number }): void {
   outlineToggles = [];
   if (!wasm || (!GW && !GH)) return;
@@ -3241,7 +2197,6 @@ function drawOutlineGutter(v: { w: number; h: number }): void {
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
 
-  // One toggle: a bordered box holding − when the group is open, + when shut.
   const toggle = (bx: number, by: number, size: number, collapsed: boolean): void => {
     ctx.fillStyle = colors.bg;
     ctx.fillRect(bx, by, size, size);
@@ -3272,7 +2227,6 @@ function drawOutlineGutter(v: { w: number; h: number }): void {
       if (!line) continue;
       const depth = Math.max(0, line.l - (line.b ? 1 : 0));
       const cx = 4 + depth * OUTLINE_STEP;
-      // A rail along the lines inside a group, so the extent is visible.
       if (line.l > 0) {
         ctx.fillStyle = colors.muted;
         ctx.globalAlpha = 0.45;
@@ -3317,48 +2271,6 @@ function drawOutlineGutter(v: { w: number; h: number }): void {
   }
 }
 
-// Outline data for the visible window, keyed by line index. Frozen panes mean
-// the window is not one contiguous run, so this covers from line 0 when a
-// freeze is in play rather than trying to stitch two spans together.
-
-// The outline toggle under a canvas point, if any.
-
-// Draw one line stretched to `width` by widening the gaps between words, the
-// way horizontal justify/distribute lay out. A line with nothing to stretch (one
-// word, or wider than the space already) is drawn plainly rather than having its
-// glyphs pulled apart.
-
-// The column/row index at a canvas x/y (for header clicks + hit-testing).
-// Whole-sheet selection (the top-left corner box). The viewport stays put.
-// Progressive Ctrl+A (Excel): the first press selects the contiguous block of
-// data around the cursor — the table you are standing in — the second widens to
-// the whole used region, and the third to the entire sheet.
-//
-// It used to jump straight to the used region from A1, which on a loaded sheet
-// reads as "select everything" and loses the one selection you actually wanted:
-// this block. A blank cursor cell has no block, so it starts at the used region.
-// Whole-row selection; the focus stays at column 0 so the view doesn't jump.
-// Whole-column selection; the focus stays at row 0.
-// Shift+Space: promote the current selection to its full rows.
-// Ctrl+Space: promote the current selection to its full columns.
-
-// The cell range a formatting/clipboard op should touch, expanded for whole
-// row/column/sheet selections to the used extent along the spanning axis.
-// Every rectangle in the selection: the committed extra ranges plus the active
-// one. Formatting and stats fold over this so a Ctrl+click multi-range behaves
-// as one selection.
-// Double-click a column boundary: size the column to its widest cell, measured
-// with each cell's real font (family/size/bold/italic) so larger text fits.
-// Double-click a row boundary: size the row to its tallest cell, honoring each
-// cell's font size, wrap (wrapped to the column width), and explicit newlines.
-
-// Run a formatting op over the whole selection (every range), then redraw.
-// `link` is an optional {slot, tint} from the theme row; -1 means "not from the
-// theme", which is how the engine tells a themed colour from a literal one.
-
-// A standard color palette (grays row + hue columns at 5 lightness levels),
-// shared by the font- and fill-color popovers, plus recent colors and a custom
-// hex entry so any RRGGBB the engine supports is reachable.
 export const COLOR_PALETTE = [
   "000000", "434343", "666666", "999999", "b7b7b7", "cccccc", "d9d9d9", "efefef", "f3f3f3", "ffffff",
   "980000", "ff0000", "ff9900", "ffff00", "00ff00", "00ffff", "4a86e8", "0000ff", "9900ff", "ff00ff",
@@ -3372,136 +2284,36 @@ export function pushRecent(hex: string): void {
   if (!h) return;
   recentColors = [h, ...recentColors.filter((c) => c !== h)].slice(0, 10);
 }
-// Build a color popover into `menu`; `onPick(hex)` applies ("" clears).
-// Manage Rules: the sheet's conditional formats in the order they are actually
-// evaluated, with the reorder / stop-if-true / delete controls that order needs
-// to be meaningful. Without this, rules could only be added and cleared
-// wholesale, and which of two overlapping rules won was invisible.
 
-// Format Cells (Ctrl+1): the number/font/alignment/fill/border controls in one
-// place. The toolbar has all of these, but scattered — this is the dialog people
-// reach for when they want to set several at once and see them together.
-
-// The named cell-style gallery. Applying one writes its formatting *and*
-// records which style the cells belong to, so the association survives a save —
-// that link is the whole point of a named style over ad-hoc formatting.
-
-// Parse the colour notations people actually paste: `#abc`, `abc`, `#aabbcc`,
-// `aabbcc`, `rgb(1,2,3)` / `rgba(...)`, and `hsl(h,s%,l%)`. Returns `RRGGBB` or
-// null. Accepting only 6-digit hex rejected half of what a designer copies.
-
-// Shade a colour toward white (positive tint) or black (negative), the same way
-// OOXML's `tint` attribute does — so the theme row's lighter/darker variants are
-// the ones the file itself would produce.
-
-// Flip `locked` / `hidden` over the selection. Both are style bits, so this
-// goes through the same undoable range-styling path as bold.
-
-// Whether the current sheet is protected, as the engine holds it.
-
-// Hand the engine the wall clock and, optionally, a fresh random seed.
-//
-// The engine deliberately reads no clock of its own, so nothing volatile works
-// until this has run. Called once at startup and again on every explicit
-// recalculation; `reseed` is what makes RAND reroll rather than repeat.
 let volatileSeed = 1;
 
-// "Now", read in exactly one place.
-//
-// The engine reads no clock of its own — `syncClock` below is what hands it
-// one — and the *static* stamps (Ctrl+; and Ctrl+Shift+;) have to come from
-// the same reading, or the editor would hold two clocks that can disagree:
-// a date typed into a cell one second either side of `session_set_clock` and
-// a `TODAY()` beside it could then name different days, with nothing in the
-// document to explain it. One seam is also what makes the pair testable —
-// a fake clock installed on the page moves both.
 export function hostNow() { return new Date(); }
 
 export function syncClock(reseed = false) {
   if (!wasm) return;
   if (reseed) volatileSeed = (volatileSeed * 1103515245 + 12345) >>> 0;
   const { serial, seed } = clockReading();
-  // Swallowed: no user asked for this. It runs at boot and on every recalc,
-  // before a session may even exist, and there is no control here whose failure
-  // a message would explain.
   try { wasm.session_set_clock(serial, seed); } catch {}
 }
 
-/// What [`syncClock`] would hand the engine now: the host's clock as an Excel
-/// serial, and the current seed. The file worker settles a newly
-/// opened workbook under these two numbers off the page's thread, and the page
-/// then adopts the same two (`session_adopt_clock`).
 export function clockReading() {
   const now = hostNow();
-  // Excel's epoch is 1899-12-30, and the serial is local time, not UTC — a
-  // UTC serial puts TODAY() on the wrong day for most of the world's evening.
   const local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
   return { serial: local.getTime() / 86400000 + 25569, seed: volatileSeed };
 }
 
-// The sheet's display switches, as the engine holds them.
-// Flip one of them. Undoable like any other sheet-level change.
-// Subscript / superscript. Pressing the one already applied turns it off.
-// One three-way choice: "overflow" (spill into empty neighbours), "wrap", or
-// "clip" (stop at the cell edge). Wrap and clip are mutually exclusive, so the
-// engine sets them together rather than exposing two toggles that can disagree.
-// --- Format painter ---------------------------------------------------------
-// Pick up the active cell's formatting, then apply it to the next selection.
-// A single click paints once and disarms; a double-click stays armed so a
-// format can be brushed onto several places, as in Excel. Escape cancels.
 export let painter: PainterState | null = null;
 export function setPainter(next: PainterState | null): void {
   painter = next;
   setSheetsUi((s) => ({ fmt: { ...s.fmt, painterActive: Boolean(next) } }));
   if (canvas) canvas.style.cursor = next ? "copy" : "cell";
 }
-// Apply the picked-up format to a range. Returns whether it painted, so the
-// caller can decide whether the click was consumed.
 
+export let filterInfo: FilterInfo | null = null;
+let filterRegions: FilterRegionInfo[] = [];
+export let filterHidden = 0;
+export let filterButtons: FilterButton[] = [];
 
-// Sort the current selection's rows by the active cell's column. A single-cell
-// selection sorts its current region, and a selection with data beside it asks
-// Excel's Sort Warning first (`resolveSortTarget`). Ascending
-// unless `desc`.
-
-// Whether a range's first row looks like column headings, by Excel's rule of
-// thumb: a heading is text sitting over data that is not. Getting this wrong in
-// either direction is destructive — sorting the heading into the middle of the
-// data, or treating the first record as a heading and leaving it behind — so
-// the answer is only ever a *default* for the dialog's checkbox.
-
-
-// Run a sort, excluding the heading row when there is one.
-
-// The custom number-format dialog. The engine understands far more codes than
-// the preset menu offers — scientific, section colours, a text section — and
-// without somewhere to type one, none of that is reachable. Previews against
-// the active cell's own value, so you can see what the code does to *your*
-// data before applying it.
-
-// Remove duplicate rows from the selection (or the used area for a lone cell),
-// keeping the first of each. Asks first, since it deletes rows, and reports how
-// many went — "removed 0" is a useful answer too.
-
-// The Sort dialog: choose up to three keys and say whether row 1 is a heading.
-// The single-click A→Z / Z→A menu items stay for the common case; this is for
-// when "sort by region, then by total descending" is what you actually meant.
-// --- Autofilter -----------------------------------------------------------
-// Per-column filtering, held by the engine rather than here: the rules live on
-// the sheet (so they save to .xlsx and undo as one step) and the rows they hide
-// are a set of their own, separate from rows hidden by hand. Clearing a filter
-// therefore releases exactly the rows it hid.
-export let filterInfo: FilterInfo | null = null;    // the *sheet's* own filter: {r0,c0,r1,c1,cols:Set<absCol>,hidden} or null
-let filterRegions: FilterRegionInfo[] = [];   // every filter on the sheet, tables included
-export let filterHidden = 0;     // rows hidden by all of them together
-export let filterButtons: FilterButton[] = [];   // hit targets rebuilt each frame by drawFilterButtons()
-
-/// How much of this cell belongs to a filter arrow rather than to its label.
-///
-/// Only the header row of a filter range has one, and only when the column is
-/// wide enough for `drawFilterRegion` to draw it at all — the two decisions are
-/// the same decision, so they are made from the same numbers. Everywhere else
-/// this is 0 and the text pass behaves exactly as it did.
 function filterArrowReserve(row: number, col: number, cellW: number): number {
   if (!(cellW >= 18)) return 0;
   for (const region of filterRegions) {
@@ -3523,95 +2335,25 @@ function refreshFilterInfo() {
     }
   } catch {}
   try {
-    // Regions come from the model rather than from table geometry, so a table
-    // column carrying a rule draws as filtered like any other.
     const payload = JSON.parse(wasm.session_filter_regions(state.sheet)) as { hidden?: number; regions: (Omit<FilterRegionInfo, "cols"> & { cols: number[] })[] };
     filterHidden = payload.hidden || 0;
     filterRegions = payload.regions.map((r) => ({ ...r, cols: new Set(r.cols) }));
   } catch {}
 }
 
-// Hide the rows a value-set excludes, for this participant only.
-//
-// The engine computes *which* rows so that the personal and shared paths cannot
-// disagree about the same tick-boxes; only where the answer is stored differs.
-
-// Drop every personal view. A first-class command because undo will not do it:
-// a personal view is not a document edit, so undo reverses the last change to
-// the *document* instead.
-
-// Turn the filter on over the current block, or off if one is already on.
-
-// Draw a dropdown button on each header cell in the filter range, recording the
-// hit targets. A column carrying a rule gets the accent treatment so it is
-// obvious at a glance which columns are narrowing the view.
-//
-// `withQuad` is draw()'s pane clipper, passed in because it closes over the
-// frame's frozen-pane geometry: a button on a header scrolled under a frozen
-// pane must be clipped to its own pane, not painted over the frozen one.
 function drawFilterButtons(withQuad: (row: number, col: number, fn: () => void) => void): void {
   filterButtons = [];
-  // Every header that carries filter buttons: the sheet's own autofilter, plus
-  // each table's. A table brings its own — Excel turns them on with the table,
-  // and without them a table header reads as an ordinary shaded row.
   for (const region of filterRegions) drawFilterRegion(withQuad, region);
 }
 
-
-// Ink that reads against a cell fill (`RRGGBB`, no `#`). Uses the sRGB relative
-// luminance the WCAG contrast ratio is built on, so a mid-tone fill flips at the
-// point where white actually starts winning rather than at a guessed midpoint.
-// No fill means the sheet background, so fall back to the theme foreground.
-
-
-// The button under a canvas point, if any.
-
-// The per-column dropdown: a searchable checklist plus a conditions submenu.
-
-// Report what the filter now hides. The repaint already happened inside
-// tryEdit, and draw() refreshes `filterInfo`, so this only reads the result.
-
-// The two-comparison condition dialog for one column.
-// --- Data validation (dropdown lists) -------------------------------------
-// Open the value picker for the active cell's list validation.
-
-// --- Tool side panel (data validation / conditional formatting / notes) ---
-// One right-docked panel, tool-switched. It stays open while you keep selecting
-// cells; the "Apply to range" readout tracks the live selection, and Apply acts
-// on whatever is selected at click time.
-export let activePanel: string | null = null;        // 'dv' | 'cf' | 'note' | 'table' | 'page' | null
-export let panelRangeEls: { textContent: string | null }[] = [];        // range readouts to keep in sync on selection change
-export let panelNote: PanelNoteState | null = null;          // { ta, addrEl, cell } while the note panel is open
-// Half-typed replies, kept against the cell they were started on. Moving the
-// selection used to empty the textarea outright: the reasoning was right — a
-// draft belongs to its own thread and must not follow you to someone else's —
-// but the remedy destroyed it, with no undo and no prompt, for a user who
-// clicked another cell to re-read a figure they were about to quote.
+export let activePanel: string | null = null;
+export let panelRangeEls: { textContent: string | null }[] = [];
+export let panelNote: PanelNoteState | null = null;
 const noteDrafts = new Map();
 
 export const A1range = (s: CellRect): string =>
   (s.r0 === s.r1 && s.c0 === s.c1) ? A1(s.r0, s.c0) : `${A1(s.r0, s.c0)}:${A1(s.r1, s.c1)}`;
 
-
-// The table panel: name, style and the six banding switches, all applied the
-// moment you change them.
-//
-// Every control here is one `session_*` call and therefore one undo step — the
-// panel holds no state of its own, so it cannot disagree with the workbook.
-
-// The table under the cursor, as the engine reports it, or null.
-
-// Write the style name and banding flags. Anything not named keeps its current
-// value, so a single checkbox does not silently reset the other five.
-
-// Rebuild the panel from the workbook after any change, so what it shows is
-// what the model holds rather than what the last click intended.
-
-// --- Chart panel -----------------------------------------------------------
-//
-// Which chart is being edited is remembered rather than looked up from the
-// cursor: a chart floats over cells rather than occupying them, so the
-// selection is not where it is.
 export let panelChart: PanelChartState | null = null;
 
 const CHART_KINDS = [
@@ -3623,15 +2365,11 @@ const LEGEND_POSITIONS = [
   ["", "None"], ["r", "Right"], ["b", "Bottom"], ["t", "Top"], ["l", "Left"],
 ];
 
-
 export function buildChartPanel(_body: HTMLElement): void {
   setSheetsUi((s) => ({ panelTick: s.panelTick + 1 }));
 }
 
-// A press on a chart or one of its handles. Returns whether it was consumed.
 function chartMouseDown(px: number, py: number): boolean {
-  // A handle on the already-selected chart wins over the frame under it: the
-  // handles sit on the border, so a corner is inside both.
   const sel = chartSel;
   if (sel && sel.sheet === state.sheet) {
     const frame = chartFrames.find((f) => f.index === sel.index);
@@ -3646,7 +2384,6 @@ function chartMouseDown(px: number, py: number): boolean {
       }
     }
   }
-  // Topmost first: charts overlap, and the one drawn last is the one you see.
   for (let i = chartFrames.length - 1; i >= 0; i--) {
     const f = chartFrames[i];
     if (px >= f.x && px <= f.x + f.w && py >= f.y && py <= f.y + f.h) {
@@ -3663,8 +2400,6 @@ function chartMouseDown(px: number, py: number): boolean {
   return false;
 }
 
-// Commit a move or resize: pixels become cells, because a chart is anchored in
-// cells and has to move with the rows under it.
 function chartMouseUp() {
   if (!chartDrag) return;
   const rect = chartDragRect();
@@ -3673,13 +2408,7 @@ function chartMouseUp() {
   const index = chartDrag.index;
   chartDrag = null;
   if (!rect || !moved) { draw(); return; }
-  // Cell **plus offset**, not the nearest cell. Snapping to gridlines is why a
-  // drag appeared to do nothing until it crossed one and then jumped a whole
-  // column, and why a chart never came to rest where it was dropped.
   const from = anchorPoint(rect.x, rect.y);
-  // The far corner is measured past the trailing edge of the cell it lands in,
-  // which is what `to_offset` means — and what makes it survive a round trip
-  // through `<xdr:to>`, whose offset is measured into the cell after.
   const to = anchorPoint(rect.x + rect.w, rect.y + rect.h);
   let r1 = Math.max(from.row, to.row - 1);
   let c1 = Math.max(from.col, to.col - 1);
@@ -3690,19 +2419,12 @@ function chartMouseUp() {
   if (!def) return;
   def.anchor = [from.row, from.col, r1, c1];
   def.fromOffset = [pxToEmu(from.dx), pxToEmu(from.dy)];
-  // Degenerate frames get no trailing offset: it would be measured from a cell
-  // edge the frame does not reach.
   const degenerate = to.row - 1 < from.row || to.col - 1 < from.col;
   def.toOffset = degenerate ? [0, 0] : [pxToEmu(to.dx), pxToEmu(to.dy)];
   panelChart = { sheet: state.sheet, index };
   applyChart(def);
 }
 
-// Insert ▸ Chart: build one over the block under the cursor.
-//
-// The range is read the way Excel reads it — a text first row is headers, a
-// text first column is labels — so the common case is one click. Everything the
-// guess got wrong is in the panel, live.
 function chartDialog(kind: string): void {
   const r = effectiveRange();
   let bounds = r;
@@ -3710,7 +2432,7 @@ function chartDialog(kind: string): void {
     try {
       const blk = JSON.parse(wasm.session_block_bounds(state.sheet, r.r0, r.c0));
       if (blk) bounds = { r0: blk.r0, c0: blk.c0, r1: blk.r1, c1: blk.c1 };
-    } catch { /* fall through to the selection */ }
+    } catch { }
   }
   try {
     const index = wasm.session_create_chart(
@@ -3723,19 +2445,6 @@ function chartDialog(kind: string): void {
   status.textContent = "chart added — drag it to move, or use Move here";
 }
 
-// --- Pivot panel -----------------------------------------------------------
-//
-// Excel's PivotTable Fields pane, in one column: a field list you drag from,
-// four areas you drag into, and the options underneath.
-//
-// The panel holds no state of its own. Every change rebuilds the whole
-// definition from the DOM, sends it as one `session_set_pivot`, and redraws
-// from what came back — so the panel cannot drift from the workbook, and each
-// change is one undo step covering both the layout and the figures it produced.
-//
-// Which pivot is being edited is remembered rather than looked up from the
-// cursor, because a pivot with nothing on its axes has written nothing yet and
-// so covers no cell to find it by.
 export let panelPivot: PanelPivotState | null = null;
 
 export const PIVOT_AREAS: [PivotAreaKey, string][] = [
@@ -3752,53 +2461,16 @@ export const PIVOT_AGGREGATES = [
   ["var", "Var"], ["varp", "Varp"],
 ];
 
-// Sort cycles rather than opening a menu: three states, one button, and the
-// glyph says which one it is in.
 export const PIVOT_SORTS = [
   ["ascending", "↑", "A→Z / smallest first"],
   ["descending", "↓", "Z→A / largest first"],
   ["dataSource", "⇅", "source order"],
 ];
 
-// The name of the pivot whose report covers a cell, or "" — the guard the
-// editor checks before letting anything be typed there.
-
-
-// Send the whole definition. `p` is the object `session_pivots` handed out,
-// mutated in place by whichever control was touched.
-
-
-// Where a field currently sits, so the field list can grey out what is in use.
-
 export function buildPivotPanel(_body: HTMLElement): void {
   setSheetsUi((s) => ({ panelTick: s.panelTick + 1 }));
 }
 
-// Whether a field's data reads as numbers, which is what decides whether a
-// double-click summarizes it or groups by it — Excel's own rule.
-
-// One placed field: its name, the controls its area gives it, and a remove
-// button.
-
-// The page filter's checklist, inline under its chip rather than in a popup:
-// the panel is already a narrow column, and a floating list over it would cover
-// the thing being filtered.
-
-// Which slot a drop lands in: above the first chip whose midpoint is below the
-// pointer. Order is the nesting order, so this is not cosmetic — dropping
-// Region above Product is a different report from the other way round.
-
-
-// A field carries what its new area needs and drops what it does not: an
-// aggregate is meaningless on the row axis, and a sort order is meaningless on
-// a measure.
-
-// Insert ▸ PivotTable: build one over the block under the cursor, on a new
-// sheet.
-//
-// A new sheet is Excel's own default and the only destination that cannot
-// collide with something already on the grid. Nothing else is asked: every
-// choice a dialog would make is in the panel, live, and one undo step away.
 async function pivotDialog() {
   const here = pivotAt(state.sel.row, state.sel.col);
   if (here) { panelPivot = { sheet: state.sheet, index: here.index }; openPanel("pivot"); return; }
@@ -3809,7 +2481,7 @@ async function pivotDialog() {
     try {
       const blk = JSON.parse(wasm.session_block_bounds(state.sheet, r.r0, r.c0));
       if (blk) bounds = { r0: blk.r0, c0: blk.c0, r1: blk.r1, c1: blk.c1 };
-    } catch { /* fall through to the selection */ }
+    } catch { }
   }
   if (bounds.r1 <= bounds.r0) {
     statusError("select a table with a header row and at least one row of data");
@@ -3831,166 +2503,30 @@ async function pivotDialog() {
   status.textContent = "drag a field into Values to see the report";
 }
 
-// --- Localization -------------------------------------------------------------
-//
-// Two injection points, because they serve two different people: a host that
-// already knows its user's language supplies one, and a user who wants to
-// choose picks from the footer.
-//
-// Messages are keyed by **command id**, which is derived from the *English*
-// label. That is deliberate and load-bearing: translating the labels must not
-// renumber the command API, so `commandId()` always sees English and only the
-// rendered text changes. Getting this backwards would mean `format.bold`
-// becoming `format.fett` for a German host, and every `commands({hidden})` list
-// silently ceasing to match.
-//
-// What is covered today: menu items, submenu headings and toolbar tooltips —
-// the labels a user reads constantly. Panels and dialogs are still English
-// until their catalogues are written; a missing key falls back to the English
-// string rather than showing a key, so partial coverage degrades to "some of it
-// is translated" rather than to gibberish.
-
 export let locale = "en-US";
 export const messages = new Map();
 
-
-
-
-
-
-/// Which menu each Alt mnemonic opens. Rebuilt whenever the labels change,
-/// because a translated menu bar has different letters free.
 export const menuMnemonics = new Map();
-
-// --- Events ------------------------------------------------------------------
-//
-// `before*` / past-tense pairs, `before*` cancellable, every event carrying a
-// `source`. That is Handsontable's design and it is right for two reasons a
-// host feels immediately: without cancellation it cannot enforce its own
-// permissions, and without a `source` it cannot tell its own programmatic
-// write from a user's keystroke — so it echoes its own change back into its
-// store and loops.
-//
-// Granularity is **one event per operation**, carrying a range. A paste of a
-// hundred thousand cells is one `cellsChanged`, not a hundred thousand of them,
-// which matches how the transaction layer already batches and is the only
-// version that stays usable at size.
 
 export const listeners = new Map();
 
-
-
-/// The last state reported, so a change is only announced when it changed.
 export const lastReported = { selection: "", dirty: null, calc: "", undo: "" };
 
-// --- Commands ---------------------------------------------------------------
-//
-// Every menu item and toolbar button carries a stable id, so a host can hide or
-// disable *individual* controls rather than whole regions — and so read-only
-// can take editing off the menus rather than only refusing the keystroke.
-//
-// Ids are derived from the English label path (`Format ▸ Alignment ▸ Left` →
-// `format.alignment.left`) rather than hand-assigned. That keeps them
-// predictable and impossible to forget on a new item; the cost is that
-// renaming a label renames its id, which the docs state plainly and which we
-// treat as a breaking change like any other API rename.
-
-
-/// Commands a viewer may still run.
-///
-/// A **whitelist**, deliberately. With a blacklist, an editing command added
-/// later and not added to the list leaks into read-only mode; with a whitelist
-/// the worst case is that something harmless is hidden until someone notices.
-/// Getting that backwards is the difference between a cosmetic bug and a
-/// workbook a viewer could change.
 const READ_ONLY_SAFE = [
-  // Reading the sheet, in every sense.
   /^edit\.copy$/, /^edit\.select-all$/,
-  // No toolbar entry: every control on it applies formatting, the format
-  // painter included — it reads a style from one cell and *writes* it to
-  // another, which a first pass wrongly let through.
-  // Zoom is the editor's own state, not the workbook's — a viewer must be able
-  // to zoom.
   /^view\.zoom/,
-  // So is whether the formula bar is shown (View ▸ Show ▸ Formula Bar): the
-  // page's own chrome, never written to the file.
   /^view\.show\.formula-bar$/,
-  // Recalculating is not an edit: it produces the values the formulas already
-  // imply, and a viewer that cannot compute is showing stale numbers.
   /^tools\.calculation/,
-  // Getting a copy out, and putting it on paper.
   /^file\.download/, /^file\.print$/,
   /^help\./,
-  // Reading the workbook's macros. The window opens without New,
-  // Rename, Delete, Run or Autostart and with the code read-only — and the
-  // engine refuses a macro edit in a read-only session whatever the window
-  // shows.
   /^view\.macros$/, /^developer\.macros$/,
-  // The Trust Center lists and removes this device's network grants: settings
-  // of this browser, never the workbook's.
   /^file\.trust-center$/,
 ];
 
-// Everything else in `view.` is deliberately absent. Freezing panes, hiding
-// gridlines, showing formulas and showing zeros all live in the *workbook* —
-// they travel in the file and go through `SetSheetMetadata`, which a read-only
-// session refuses. Offering them would be offering something that then fails.
-
 export const isReadOnlySafe = (id: string): boolean => READ_ONLY_SAFE.some((re) => re.test(id));
 
-// --- Calculation mode ------------------------------------------------------
-//
-// Excel's Formulas ▸ Calculation Options. A workbook saved with calculation
-// turned off opens that way, so this is not a preference the editor invents —
-// it is state the file carries and the user has to be able to see and change.
-
-
-// --- Stopping a long job ---------------------------------------
-//
-// The engine can be stopped mid-job; until now nothing here asked it to, so a
-// workbook that was inside every admission bound and simply enormous held the
-// tab's one thread until it finished.
-//
-// **The limit is a number set up front, not a Stop button, and that is forced
-// rather than chosen.** JavaScript and WebAssembly share the one thread a tab
-// has: while the engine runs, no click handler runs, so a Stop button's
-// listener could not fire until the job it was meant to stop had already
-// returned. What the editor can do is bound the job before starting it and
-// hand the choice back afterwards — which is what "Keep waiting" is.
-
-/// How long an open may hold the thread before it is stopped.
 export let openBudgetMs = 10_000;
-/// The same for a full recalculation (F9), which is the other long job.
 export let recalcBudgetMs = 5_000;
-
-// F9: recompute everything, and reseed first so RAND rerolls — Excel does the
-// same. Not an undoable edit and it does not dirty the document: the values it
-// produces are the ones the formulas already imply.
-//
-// `budgetMs` is how long it may run; a negative one means no limit, which is
-// what "Keep waiting" retries with.
-
-// Whether an edit is waiting on a manual calculation, for the status bar —
-// Excel writes "Calculate" there and it is the only cue that what is on screen
-// is not what the formulas say.
-
-// Alt+F5 — recompute the pivot under the cursor from its source.
-
-// Ctrl+Alt+F5 — every pivot in the workbook.
-//
-// One refusal does not fail the command: the others are still worth
-// recomputing, and the ones that could not are named rather than counted.
-
-// Page setup: everything OOXML records about printing a sheet, all of which was
-// being carried through every save with nothing able to change it.
-//
-// Applied on change, one `session_set_page_setup` call each, so every switch is
-// its own undo step and the panel never holds state the workbook does not.
-
-// Open the sheet as a printable page and hand it to the browser's print dialog.
-//
-// A separate window rather than a print stylesheet over the app: the grid is a
-// canvas, so there is nothing for a stylesheet to lay out across pages.
 
 export function openPanel(tool: string): void {
   const id: SheetsPanelId =
@@ -4067,35 +2603,17 @@ function refreshPanel(): void {
   setSheetsUi((s) => ({ panelTick: s.panelTick + 1 }));
 }
 
-// --- Notes -------------------------------------------------------
-//
-// Excel keeps two things on a cell. A **note** is the sticky-note box: typed
-// into in place beside its cell, the author's name at the top, no replies. A
-// **comment** is a thread, read and answered in the Comments pane above. The
-// model holds both as one `CellComment`, and tells them apart the way the file
-// format does: a note has no timestamp, no replies and is not resolved — which
-// is what keeps it in `xl/comments{n}.xml` alone on save. So a note is written
-// here with an empty `created`, and a cell that already holds a thread is
-// never edited as a note: rewriting it here would keep its replies out of
-// sight in a box that has no room for them.
-
-/// Whether a thread (as `readThread` returns it) is a threaded comment rather
-/// than a note.
 export function isThreadedComment(t: CommentThread | null | undefined): boolean {
   return !!t && (!!t.created || !!t.resolved || (Array.isArray(t.replies) && t.replies.length > 0));
 }
 
-/// Insert ▸ Comment / New Comment: the Comments pane on the active cell.
 export function openCommentsPane(): void {
   if (activePanel !== "note") togglePanel("note");
   else panelNote?.refresh?.();
 }
 
-// The open note box, if any: `{ el, ta, sheet, row, col, author, original }`.
 let noteEditor: NoteEditorState | null = null;
 
-/// Shift+F2, New Note, Edit Note: open the active cell's note for editing in
-/// place. A cell carrying a threaded comment opens its thread instead.
 export function editNote() {
   if (!wasm) return;
   const { row, col } = state.sel;
@@ -4105,7 +2623,6 @@ export function editNote() {
   openNoteEditor(row, col, t);
 }
 
-/// Delete Note: remove the active cell's note.
 export function deleteNote() {
   const { row, col } = state.sel;
   if (noteEditor) closeNoteEditor(false);
@@ -4196,27 +2713,6 @@ function showNoteTip(row: number, col: number, t: CommentThread): void {
   });
 }
 
-// Insert or edit the hyperlink on the active cell.
-//
-// Two destinations rather than one: an external address, and a location inside
-// this workbook. The schema treats them as independent — a link can carry both,
-// meaning "open that document at this anchor" — so the dialog does too instead
-// of making the user pick a mode.
-
-// Open a link. An external target goes to the browser; an internal one is a
-// navigation within the workbook, which is why they are not the same code path.
-
-// Turn the selection into a table, or convert one back to a range.
-//
-// The header question is asked rather than guessed: whether the first row is a
-// header decides the column names, and a wrong guess leaves every structured
-// reference pointing at the wrong column — silently, since the formulas still
-// resolve.
-// The style names offered in the picker. A small, representative set rather
-// than all sixty Excel ships: every family, and the six accents inside the
-// family people actually use.
-// Excel's totals-row functions. Each writes SUBTOTAL with the matching 10x
-// code, so the total follows the filter rather than counting hidden rows.
 export const TOTALS_FUNCTIONS = [
   ["None", ""],
   ["Sum", "sum"],
@@ -4242,31 +2738,8 @@ export const TABLE_STYLES = [
   ["Dark blue", "TableStyleDark2"],
 ];
 
-// Create a table under the cursor, or open the panel on the one already there.
-//
-// Creation asks nothing: everything it could ask — name, style, banding,
-// headers — is in the panel, live, and creating is one undo step. A modal that
-// asked four questions before showing you anything was both slower and blind.
-
-// A yes/no question in the shared modal. Resolves true only on the confirm
-// button; Escape, the ✕ and the backdrop all mean "no", because this is only
-// used to guard destructive steps.
-
-// Excel's four merge verbs. "Across" merges each row of the selection
-// separately — the one people reach for on a header band — and "& center"
-// is a merge plus a centre, which is how it is nearly always used.
-
-// Grow/shrink font: step to the next/previous size on a standard ladder, based
-// on the active cell's current size (default 11pt). Beyond the ladder, step ±2.
 export const SIZE_LADDER = [8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 36, 48, 72];
-// AutoSum: write =SUM(…) over the run of numbers directly above the cursor, or
-// to its left when there is nothing above.
-//
-// Excel guesses the range and is right nearly every time, which is what makes
-// the shortcut worth having; an AutoSum that made you select the range first
-// would just be typing SUM with extra steps.
 
-// Current border palette state (chosen line style + color, "" = automatic).
 export let borderStyle = "thin";
 export let borderColor = "";
 export function setBorderStyleValue(v: string): void { borderStyle = v; }
@@ -4284,63 +2757,20 @@ export const BD_TITLES: Record<string, string> = {
   diagdown: "Diagonal down", diagup: "Diagonal up", diagboth: "Both diagonals",
   nodiag: "Clear diagonals",
 };
-// Delete key / "Clear contents": clear values + formulas, keep formatting.
-//
-// All three of these are refusable — `guard_protected` rejects the range on a
-// protected sheet — and all three used to swallow the refusal, so the Delete
-// key on a protected sheet was a key that did nothing and said nothing. That is
-// the same failure the undo path was fixed for (see `doUndo`).
-// "Clear formats": drop styling, keep values + formulas.
-// "Clear all": also drop styles.
-// --- Find & replace -------------------------------------------------------
-// The Find and Replace dialog's last search, for the grid's match tint. `open`
-// is whether the dialog is up; the tint shows only then.
 export const findState: { matches: FindMatch[]; idx: number; open: boolean } = { matches: [], idx: -1, open: false };
 
-// Replace only the current match, then re-search and jump to the next one.
-
-// Undo/redo can add, remove, or reorder sheets, so rebuild the tab bar (which
-// also re-clamps the active sheet if it vanished) before redrawing the grid.
-//
-// The failure is **said out loud**, where it used to be swallowed by a bare
-// `catch {}`. A collaborative undo can now be refused — undoing an insert that
-// somebody else has since filled would delete their work, and no undo stack
-// anywhere holds it. A refusal nobody sees is a button that appears
-// to do nothing, which is the worse of the two failures that policy chose
-// between, and it would have arrived silently through this line.
-// Export the active sheet as delimited text (CSV/TSV/PSV).
-// Download in the format the session was **opened from**, under that format's
-// own extension and content type.
-//
-// The engine has known all three — `session_save_native`
-// follows the format, `session_format` and `session_format_content_type` name
-// it, and `session_save_loss` says what it cannot carry — and nothing on this
-// page asked any of them. So a `.csv` could only leave the editor
-// through an explicit "CSV" export that writes whichever tab is in front and
-// labels every delimited file `text/csv`, which is the wrong type for two of
-// the three.
-// The TSV we last wrote to the OS clipboard. On paste we compare the OS
-// clipboard to this: if it still matches, our richer internal snapshot is
-// authoritative (formulas + styles); otherwise the user copied from elsewhere
-// and we fall back to plain TSV.
 export let lastClipTsv: string | null = null;
 
-// Marching-ants outline around the copy/cut source, animated by a dash offset.
-let clipMarch: ClipMarchState | null = null;      // { sheet, r0, c0, r1, c1, cut } or null
+let clipMarch: ClipMarchState | null = null;
 let marchOffset = 0;
 let marchRaf = 0;
 let marchLast = 0;
 function marchTick(t: number): void {
   if (!clipMarch) { marchRaf = 0; return; }
-  // Reduced motion: keep the dashed outline, drop the crawl. It marks the copy
-  // source just as well standing still, and stopping the loop also stops a
-  // repaint every 80 ms.
   if (prefersReducedMotion()) { marchRaf = 0; return; }
   if (t - marchLast > 80) { marchOffset = (marchOffset + 1) % 8; marchLast = t; draw(); }
   marchRaf = requestAnimationFrame(marchTick);
 }
-// Honour `prefers-reduced-motion`: the marching ants are decoration, and the
-// dashed outline says the same thing standing still.
 function prefersReducedMotion(): boolean {
   return typeof window !== "undefined" && typeof window.matchMedia === "function"
     ? window.matchMedia("(prefers-reduced-motion: reduce)").matches
@@ -4354,22 +2784,12 @@ function startMarch(s: CellRect, cut: boolean): void {
 }
 export function stopMarch() {
   if (!clipMarch) return;
-  // Tell the *engine*, not just the animation. Clearing the marquee alone left
-  // a pending cut armed, so Esc — then a click elsewhere, then Ctrl+V — still
-  // moved the data and emptied the source the user believed they had spared.
-  // The visible signal said cancelled and the state said otherwise, which is
-  // the worst possible pairing for an action that deletes.
-  // Swallowed because this is teardown, not a command: it also runs from File
-  // ▸ New and from a load, where the session it would clear is being replaced
-  // anyway, and a message there would name a failure the user did not cause.
   try { wasm.session_clip_clear(); } catch {}
   clipMarch = null;
   if (marchRaf) { cancelAnimationFrame(marchRaf); marchRaf = 0; }
   draw();
 }
 
-/// Copy `s` — or, given `grid`, exactly the rows and columns of a multiple
-/// selection (`selectionGrid`) — to the app's clipboard and the system's.
 export async function clipToOS(s: CellRect, cut: boolean, grid: SelectionGrid | null = null): Promise<boolean> {
   const rows = grid ? Uint32Array.from(grid.rows) : null;
   const cols = grid ? Uint32Array.from(grid.cols) : null;
@@ -4383,9 +2803,6 @@ export async function clipToOS(s: CellRect, cut: boolean, grid: SelectionGrid | 
     ? wasm.session_copy_tsv_grid(state.sheet, rows, cols)
     : wasm.session_copy_tsv(state.sheet, s.r0, s.c0, s.r1, s.c1);
   lastClipTsv = tsv;
-  // Write a formatted HTML table alongside the plain-text TSV so external apps
-  // (Excel, Sheets, mail, docs) receive styling; fall back to text-only when
-  // ClipboardItem isn't available or is blocked.
   try {
     const html = copyHtml();
     if (navigator.clipboard.write && typeof ClipboardItem !== "undefined") {
@@ -4396,21 +2813,10 @@ export async function clipToOS(s: CellRect, cut: boolean, grid: SelectionGrid | 
       await navigator.clipboard.write([item]);
       return true;
     }
-  } catch { /* fall through to text-only */ }
+  } catch { }
   try { await navigator.clipboard.writeText(tsv); return true; }
   catch { return false; }
 }
-// Paste-special: reproduce only part of the internal clipboard.
-/// Parse clipboard `text/html` into the cells the engine applies.
-///
-/// The short version: `DOMParser` gives a document with **no browsing context**,
-/// so nothing in it executes and nothing in it fetches; the nodes are never
-/// inserted anywhere; and only `textContent` and a fixed list of attributes are
-/// read, so `href`, `src` and every `on*` handler are not consulted at all. A
-/// value that is never read cannot leak.
-///
-/// Returns `null` when the HTML holds no table, which is how a paste of ordinary
-/// rich text falls through to the plain-text path.
 export function cellsFromClipboardHtml(html: string) {
   let doc: Document;
   try {
@@ -4435,14 +2841,9 @@ export function cellsFromClipboardHtml(html: string) {
         .join("")
         .toUpperCase();
     }
-    // Named and functional colours are dropped rather than guessed: a wrong
-    // fill is louder than a missing one.
     return null;
   };
 
-  // `style` is read as text and split on `;`. Deliberately not via
-  // `getComputedStyle`, which would need the node in a live document — the one
-  // thing this must never do.
   const declarations = (el: Element): Record<string, string> => {
     const out: Record<string, string> = {};
     for (const part of (el.getAttribute("style") ?? "").split(";")) {
@@ -4453,17 +2854,10 @@ export function cellsFromClipboardHtml(html: string) {
     return out;
   };
 
-  // One CSS edge declaration — `1px solid #000000` — as the OOXML line-style
-  // token the model stores, or `null` for "no line here".
-  //
-  // `groove`, `ridge`, `inset` and `outset` become a solid line of the same
-  // weight. Excel has no such styles, and a line where a line was asked for is
-  // closer than nothing; only `none`, `hidden` and a zero width mean no edge.
   const edgeFrom = (value: string | null | undefined): { style: string; color: string | null } | null => {
     const text = String(value ?? "").trim().toLowerCase();
     if (!text) return null;
     const kind = /\b(none|hidden|solid|double|dashed|dotted|groove|ridge|inset|outset)\b/.exec(text);
-    // A declaration with a width but no keyword is a solid line, as in CSS.
     const line = kind ? kind[1] : "solid";
     if (line === "none" || line === "hidden") return null;
     let px = 1;
@@ -4486,9 +2880,6 @@ export function cellsFromClipboardHtml(html: string) {
 
   const cells: Record<string, unknown>[] = [];
   const rows = [...table.querySelectorAll("tr")];
-  // Rows and columns are counted, because a cell that spans rows pushes the
-  // cells below it sideways. Without this a merged header silently shifts every
-  // row under it one column left.
   const taken = new Map<string, boolean>();
   rows.forEach((tr, r) => {
     let c = 0;
@@ -4496,8 +2887,6 @@ export function cellsFromClipboardHtml(html: string) {
       if (!/^(td|th)$/i.test(td.tagName)) continue;
       while (taken.get(`${r},${c}`)) c += 1;
       const style = { ...declarations(td.closest("tr") ?? td), ...declarations(td) };
-      // Producers still wrap runs in <font>/<b>/<i> inside the cell; those carry
-      // formatting for the whole cell in practice.
       const inner = td.querySelector("font, span, b, i, u, s, strike");
       const innerStyle = inner ? declarations(inner) : {};
       const merged = { ...style, ...innerStyle };
@@ -4510,11 +2899,6 @@ export function cellsFromClipboardHtml(html: string) {
       const rs = Math.max(1, Number(td.getAttribute("rowspan") ?? 1) || 1);
       const cs = Math.max(1, Number(td.getAttribute("colspan") ?? 1) || 1);
 
-      // Per-edge longhand beats the shorthand, and an explicit `border-top:
-      // none` beats it too — which is why presence of the key is tested rather
-      // than the truthiness of what it parsed to. `border-collapse` is a
-      // different property and is never consulted: this maps the edges a cell
-      // declares for itself, which is what the model stores per cell.
       const borders: Record<string, { style: string; color: string | null }> = {};
       for (const side of ["top", "right", "bottom", "left"]) {
         const own = `border-${side}`;
@@ -4545,8 +2929,6 @@ export function cellsFromClipboardHtml(html: string) {
         sizeHp: size ? Math.round(Number(size[1]) * 2) : null,
         align: ["left", "center", "right", "justify"].includes(align) ? align : null,
         valign: ["top", "middle", "bottom"].includes(valign) ? valign : null,
-        // Excel and LibreOffice each carry the number format in their own
-        // non-standard property. Neither is guessed at from the text.
         numberFormat:
           merged["mso-number-format"]?.replace(/\\/g, "").replace(/^"|"$/g, "") ??
           td.getAttribute("sdnum")?.split(";").pop() ??
@@ -4563,56 +2945,12 @@ export function cellsFromClipboardHtml(html: string) {
   return cells.length ? cells : null;
 }
 
-
-// Place the in-cell editor over the cell being edited. Called on every redraw
-// as well as on open: it is a DOM element over the canvas, so without this it
-// stays parked where the cell *was* while the grid scrolls out from under it.
-// A merged cell gets the whole block, not just its anchor's one-cell box.
-
-// --- The edit session -------------------------------------------------------
-// A cell can be edited from two surfaces: the in-cell overlay and the formula
-// bar. `editSurface` is whichever <input> currently holds the edit, and every
-// piece of formula intelligence below (autocomplete, click-to-insert a
-// reference, the invalid-formula outline, commit/revert) is keyed off it rather
-// than off the in-cell editor. Without this the formula bar is a dumb text box:
-// the same typing that autocompletes in a cell does nothing up there.
 export let editSurface: HTMLTextAreaElement | null = null;
 
-// --- IME: the grid's keyboard is a text-input client -----------
-//
-// A Japanese, Chinese or Korean user selects a cell and types, and in Excel the
-// input method's preedit appears in the cell. Here the grid's keyboard was the
-// `<canvas>`, and **a canvas is not a text-input client**: the browser does not
-// hand its keystrokes to the input method at all. The first romaji letter came
-// through as a raw "n", the printable-key branch opened the editor with an "n"
-// in it, and the composition began one keystroke late — `nにほん`, or for
-// Korean a stray Latin jamo key in front of every entry.
-//
-// No handler on the canvas can repair that: by the time a keydown reaches it
-// the IME has already been bypassed. The element holding focus when the first
-// key goes down has to be one the IME can compose into, and the only one whose
-// composition can also *continue* — through a Korean syllable boundary, a
-// Japanese conversion, without focus moving mid-composition, which an OS input
-// method may abandon — is the editor the text is going to end up in. So while
-// no edit is open, the in-cell editor is armed as the grid's keyboard: a
-// zero-sized `<textarea>` parked on the active cell. Every keystroke it gets is
-// handed to the grid's own key handlers (so every shortcut is unchanged); a
-// composition that starts in it opens the edit in place, and the preedit is
-// already where Excel shows it.
-//
-// The canvas still takes focus first — a click, `canvas.focus()` from any of
-// the hundred places that give the grid back its keyboard — and passes it on.
-// Touch is the exception: focusing a textarea raises a software keyboard, so a
-// tap leaves focus on the canvas exactly as before.
 let imeArmed = false;
 let lastPointerTouch = false;
-/// The keydown currently being answered by the grid on the host's behalf, so
-/// the editing-surface handlers on the same element leave it alone.
 let gridKeyEvent: KeyboardEvent | null = null;
 
-/// Is this keystroke the input method's? `isComposing` mid-composition;
-/// `keyCode` 229 for the keystroke that starts one (and, on Windows, for every
-/// key an active IME swallows, whatever `key` claims).
 export const imeOwnsKey = (e: KeyboardEvent): boolean => e.isComposing || e.keyCode === 229;
 
 function armImeHost() {
@@ -4641,29 +2979,10 @@ function disarmImeHost() {
   if (editSurface !== inline) inline.style.display = "none";
 }
 
-// The cell's text when the edit began, for Escape to restore.
 export let editOriginal = "";
-// How the edit started: typing a fresh value ("Enter") or opening the existing
-// one with F2 / double-click / the formula bar ("Edit"). Excel's status bar
-// distinguishes these, and it is about the *gesture*, not about whether the
-// cell happened to be empty.
 export let editMode = "Enter";
-// The cell an in-progress edit belongs to, which reference picking can navigate
-// away from.
 export let editHome: EditHomeState | null = null;
 
-/// Whether the active cell would refuse an edit right now.
-///
-/// Two questions, in the order that makes the second one cheap: a cell's
-/// `locked` flag means nothing at all until the sheet is protected, which is
-/// why an ordinary sheet — where every cell is locked by default — is still
-/// perfectly editable.
-///
-/// **The fallback is `locked`, and that is the engine's own default**, not a
-/// guess: `session_cell_protection` answers `locked: true` for a cell with no
-/// style of its own, which is OOXML's default and Excel's. Failing open here
-/// would let the editor accept an edit the engine is about to refuse, which is
-/// the exact trap this guard exists to close.
 export function activeCellLocked() {
   if (!sheetProtectedNow()) return false;
   try {
@@ -4674,45 +2993,20 @@ export function activeCellLocked() {
   }
 }
 
-/// The bottom of what the user can actually see, in layout pixels.
-///
-/// **Not `window.innerHeight`.** A software keyboard does not resize the page:
-/// it shrinks the *visual* viewport and leaves the layout viewport alone.
-/// `.editor-body` is `height: 100vh`, so the grid keeps its full height and the
-/// keyboard is simply drawn over the bottom of it. A pinch or page zoom does
-/// the same thing by a different route, and wants the same answer, which is why
-/// this is phrased as "what is visible" rather than as keyboard handling.
 const visibleBottomPx = () => {
   const vv = window.visualViewport;
   if (!vv) return window.innerHeight;
   return Math.min(window.innerHeight, vv.offsetTop + vv.height);
 };
 
-/// Daylight left under the in-cell editor when it has to be scrolled clear.
 const EDIT_CLEARANCE = 8;
 
-/// Scroll the sheet until the cell being edited is somewhere the user can see.
-///
-/// Measured on a 390×844 phone before this existed: editing a cell near the
-/// foot of the grid put the in-cell editor at y=738, and an iOS keyboard starts
-/// at 508. You typed into a box 230px underneath the keyboard, with the formula
-/// bar as the only readable copy of what you were writing. Nothing in the web
-/// app referenced `visualViewport` at all.
-///
-/// Called when an edit opens and when the visual viewport resizes under an open
-/// one — never per frame, so it is off the scroll and paint paths entirely.
-/// Not exported: `editor.js` re-exports this module wholesale, and this is an
-/// internal reaction to a browser event rather than anything a host calls.
 function keepEditVisible() {
   if (!wasm || !state.editing || editSurface !== inline) return;
   const box = inline.getBoundingClientRect();
   if (box.height <= 0) return;
   const over = box.bottom + EDIT_CLEARANCE - visibleBottomPx();
   if (over <= 0) return;
-  // Never lift the cell above the body origin. `positionInline` clamps the box
-  // to its own pane, so a cell scrolled up under the column headers or a frozen
-  // band would leave the editor parked on the header while the value it belongs
-  // to is somewhere else entirely.
   const z = state.zoom || 1;
   const f = state.freeze || { bodyY0: 0 };
   const room = box.top - (wrap.getBoundingClientRect().top + f.bodyY0 * z);
@@ -4720,37 +3014,18 @@ function keepEditVisible() {
   if (move <= 0) return;
   state.scrollY += move / z;
   clampScroll();
-  // `draw()` rather than a scheduled frame: this runs once per edit or per
-  // viewport resize, and `positionInline` — which puts the box back on its cell
-  // — happens inside it.
   draw();
 }
 
 export function beginEdit(surface: HTMLTextAreaElement, initial?: string, caretAtEnd = false): void {
-  // A read-only session refuses the write anyway; refusing here means the user
-  // is told before typing rather than after, which is the difference between a
-  // mode and a trap.
   if (readOnly()) {
     statusError("this workbook is open for reading only");
     return;
   }
-  // The same argument, for the same reason, one rule down. A protected sheet
-  // refused the write at *commit*, so the editor opened, the user typed, and
-  // Enter threw the value away — `editor.selection.js` still carries the note
-  // that "a protected sheet appeared to accept the value". Excel does not open
-  // the editor on a locked cell at all, and now neither does this.
-  //
-  // The message is the engine's own sentence, word for word: one rule that
-  // refuses in two places must not explain itself in two ways.
   if (activeCellLocked()) {
-    // Excel's message box, in Excel's words.
     messageBox(PROTECTED_SHEET_TEXT);
     return;
   }
-  // A pivot's report is written by the engine and rewritten on every refresh.
-  // Excel refuses the edit rather than letting a typed value stand until an
-  // unrelated action wipes it, and so does this — a value that survives only
-  // until something else erases it is worse than one never accepted.
   const owner = pivotBlocks(state.sel.row, state.sel.col);
   if (owner) {
     messageBox(PIVOT_CELL_TEXT);
@@ -4758,67 +3033,33 @@ export function beginEdit(surface: HTMLTextAreaElement, initial?: string, caretA
   }
   editSurface = surface;
   state.editing = true;
-  // Where this edit will be written. Reference picking may walk to another
-  // sheet, so the target cannot simply be "wherever the selection is now".
   editHome = { sheet: state.sheet, row: state.sel.row, col: state.sel.col };
   editMode = initial !== undefined ? "Enter" : "Edit";
   refSpans = [];
   valueCompletion = null;
   editOriginal = wasm.session_cell_input(state.sheet, state.sel.row, state.sel.col);
-  // The idle IME host becomes the editor it already is.
   disarmImeHost();
   if (surface === inline) {
     inline.style.display = "block";
     positionInline();
   }
-  // Only when it changes: assigning a textarea's value ends any composition in
-  // progress, and an edit opened *by* a composition starts with the value the
-  // composition is writing into.
   const opening = initial !== undefined ? initial : editOriginal;
   if (surface.value !== opening) surface.value = opening;
-  // **`preventScroll`, and it is not a nicety.**
-  //
-  // The grid scrolls *virtually*: the canvas is one screen tall and draws
-  // whatever `state.scrollX/scrollY` say. The inline editor, though, is a real
-  // `<textarea>` inside `.grid-wrap` — and `overflow: hidden` stops a *user*
-  // scrolling that container, not the browser. Focusing a descendant it
-  // considers out of view makes it scroll the container to reveal it, and that
-  // native `scrollTop` is pure corruption: the canvas keeps drawing from
-  // `state.scrollY` while the element it lives in has moved underneath it.
-  //
-  // The symptom was reported as "typing =2*A2 scrolled the canvas somewhere
-  // weird". It is worse than a scroll — the column headers leave the screen,
-  // only a band of rows draws, and the editor box detaches and floats near the
-  // bottom of the window, because everything is offset twice.
   surface.focus({ preventScroll: true });
-  // Typing a character starts a fresh value; opening the editor selects what is
-  // already there so the next keystroke replaces it — except under F2, which
-  // exists precisely to *amend* the value, so it puts the caret at the end.
   if (initial === undefined) {
     if (caretAtEnd) surface.setSelectionRange(surface.value.length, surface.value.length);
     else surface.select();
   }
-  // The ordinary case once a keyboard is already up: Enter walks to the next
-  // row and the editor reopens further down. Nothing resizes, so the
-  // `visualViewport` listener never fires — this is the path that catches it.
   keepEditVisible();
-  // Opening an existing formula highlights the cells it reads straight away,
-  // rather than waiting for the first keystroke.
   updateRefSpans();
   updateCellMode();
 }
 
-
-// End the edit without committing. `refocus` false leaves focus alone — used
-// when the caller is about to move it somewhere specific.
 export function endEdit(refocus = true) {
   const was = editSurface;
   editSurface = null;
-  // The next edit reads the cell's font afresh: it may have changed between.
   inline._fontKey = null;
   state.editing = false;
-  // The range-finder outlines are painted into the canvas, so dropping them
-  // needs a repaint — otherwise they linger over the grid after the edit ends.
   const hadSpans = refSpans.length > 0;
   refSpans = [];
   paintRefTokens();
@@ -4827,9 +3068,6 @@ export function endEdit(refocus = true) {
     if (m) { m.textContent = ""; m.style.display = "none"; }
     surface.classList.remove("tinted");
   }
-  // `select()`, a sheet switch and a dozen other paths call this with no edit
-  // open. Hiding the armed IME host then would drop focus to `<body>` and the
-  // grid's next keystroke with it.
   if (was || !imeArmed) inline.style.display = "none";
   hideAutocomplete();
   hideSignatureTip();
@@ -4841,19 +3079,8 @@ export function endEdit(refocus = true) {
   updateCellMode();
   if (hadSpans) draw();
 }
-// Kept as the name the rest of the editor already calls.
-// --- Range finder -----------------------------------------------------------
-// While a formula is being edited, each reference in it gets a colored outline
-// on the grid, so "which cells does this formula actually read?" is answerable
-// by looking rather than by parsing the text in your head. The spans come from
-// the engine's scanner, so a function name is never mistaken for a reference.
-// --- Trace precedents / dependents ----------------------------------------
-//
-// "Why is this cell wrong?" is usually answered by seeing what it reads, or what
-// reads it. The blocks come from the same walk the recalculator uses, so an
-// arrow can never point somewhere recalculation would not follow.
-export let traceBlocks: TraceBlock[] = [];   // [{s,r0,c0,r1,c1}] on the active sheet
-export let traceMode: "prec" | "dep" | null = null;   // "prec" | "dep"
+export let traceBlocks: TraceBlock[] = [];
+export let traceMode: "prec" | "dep" | null = null;
 
 function toggleTrace(mode: "prec" | "dep"): void {
   if (traceMode === mode) { clearTrace(); return; }
@@ -4863,8 +3090,6 @@ function toggleTrace(mode: "prec" | "dep"): void {
       wasm.session_trace(state.sheet, state.sel.row, state.sel.col, mode === "dep"),
     );
   } catch { traceBlocks = []; }
-  // Only this sheet's blocks can be drawn; a cross-sheet arrow has nowhere to
-  // point, so it is reported rather than silently dropped.
   const here = traceBlocks.filter((b) => b.s === state.sheet);
   const elsewhere = traceBlocks.length - here.length;
   traceBlocks = here;
@@ -4885,27 +3110,9 @@ function clearTrace() {
   draw();
 }
 
-// Draw an arrow from each traced block to the active cell (or the reverse for
-// dependents), plus a box around the block itself.
-
-// --- Reference tinting in the text ----------------------------------------
-//
-// The grid outlines say *where* each reference points; this says *which* piece
-// of the formula each outline belongs to, by tinting the reference tokens in
-// the same colours. A plain `<input>`/`<textarea>` cannot colour a substring, so
-// a mirror element sits exactly behind the editing surface rendering the same
-// text with coloured spans, and the surface itself draws its text transparent
-// while keeping its caret. The mirror is inert — no pointer events, hidden from
-// assistive tech — so selection, IME and every key behave as they did.
 export const refMirrors = new WeakMap();
 
-
-// Copy the metrics that decide where each glyph lands. Getting any of these
-// wrong shows up immediately as text that drifts out of register with the caret.
-
-
-export let refSpans: RefSpan[] = []; // [{s,e,r0,c0,r1,c1,sh}] for the formula being edited
-// Excel/Sheets use a small rotating palette, one color per distinct reference.
+export let refSpans: RefSpan[] = [];
 export const REF_COLORS = ["#1a73e8", "#e37400", "#0f9d58", "#a142f4", "#d93025", "#12b5cb"];
 
 export function updateRefSpans() {
@@ -4913,31 +3120,22 @@ export function updateRefSpans() {
   const next: RefSpan[] = text.startsWith("=") && wasm
     ? (() => { try { return JSON.parse(wasm.formula_ref_spans(text)) as RefSpan[]; } catch { return []; } })()
     : [];
-  // Only repaint when the set actually changed — this runs on every keystroke.
   const same = next.length === refSpans.length &&
     next.every((r, i) => {
       const p = refSpans[i];
       return p && r.r0 === p.r0 && r.c0 === p.c0 && r.r1 === p.r1 && r.c1 === p.c1 && r.sh === p.sh;
     });
   refSpans = next;
-  // The text can change without the *set* of references changing (typing inside
-  // a token, or anywhere else in the formula), so the tint is repainted every
-  // time while only the grid outlines are gated on a real change.
   paintRefTokens();
   if (!same) draw();
 }
 
-// Arrow-key point mode: with the caret somewhere a reference may go, the arrow
-// keys build one by moving a pointer over the grid instead of moving the text
-// caret — Excel's "point mode". Shift extends it into a range. The state mirrors
-// `formulaRefDrag`, so insertRef keeps replacing the same span of text.
-export let pointMode: PointModeState | null = null; // {anchor:{row,col}, cur:{row,col}, start, end}
+export let pointMode: PointModeState | null = null;
 
 function pointStep(dr: number, dc: number, extend: boolean): boolean {
   if (!editSurface) return false;
   if (!pointMode) {
     if (!refAcceptable()) return false;
-    // Excel starts from the cell being edited and steps off it.
     const cur = {
       row: Math.max(0, state.sel.row + dr),
       col: Math.max(0, state.sel.col + dc),
@@ -4950,38 +3148,21 @@ function pointStep(dr: number, dc: number, extend: boolean): boolean {
       col: Math.max(0, pointMode.cur.col + dc),
     };
     pointMode.cur = cur;
-    if (!extend) pointMode.anchor = cur; // a plain arrow moves the whole point
+    if (!extend) pointMode.anchor = cur;
   }
   const a = pointMode.anchor, c = pointMode.cur;
   const r0 = Math.min(a.row, c.row), r1 = Math.max(a.row, c.row);
   const c0 = Math.min(a.col, c.col), c1 = Math.max(a.col, c.col);
   insertRef(r0 === r1 && c0 === c1 ? A1(r0, c0) : `${A1(r0, c0)}:${A1(r1, c1)}`);
-  // Keep the cell being pointed at on screen, without disturbing the selection.
   ensureVisible(c.row, c.col);
   draw();
   return true;
 }
 
-// F4 cycles the anchoring of the reference under the caret, in Excel's order:
-// A1 → $A$1 → A$1 → $A1 → A1. A range cycles both endpoints together, and a
-// sheet qualifier is left alone. Returns whether anything was rewritten.
 export const A1_PART = /^(\$?)([A-Za-z]+)(\$?)([0-9]+)$/;
 
-// Excel shows the in-progress text on both surfaces at once. Mirror the one
-// being typed in onto the other — never the reverse, or the two carets fight.
-
-// Abandon the edit and put the cell's own text back on both surfaces.
-
-// --- Formula editing UX: autocomplete, reference insertion, validation -----
 export const A1 = (row: number, col: number): string => colName(col) + (row + 1);
 
-// --- Name box (cell-ref input): show address / drag size, jump on Enter -----
-// Reflect the selection into the name box unless the user is typing in it. While
-// drag-selecting a block, show Excel's "3R x 2C" size readout.
-// --- Assistive announcements + cell mode -----------------------------------
-// The structural tree is `rebuildA11yGrid` below; this is the running
-// commentary beside it. A live region is what announces a *change* — moving the
-// selection, growing it — which a static tree cannot do on its own.
 let updateNumberFormatReadout = () => {};
 export let liveEl!: HTMLElement;
 export const modeEl = {
@@ -5008,112 +3189,33 @@ function announceCell() {
     text = it && it.t ? it.t : "empty";
   } catch { text = ""; }
   const msg = `${ref}${size}. ${text}`;
-  // Re-announcing the same string is silence in most screen readers, and noise
-  // in the rest; only speak on an actual change.
   if (msg === lastAnnounced) return;
   lastAnnounced = msg;
   liveEl.textContent = msg;
 }
 
-// --- The accessibility tree ------------------------------------------------
-//
-// A DOM mirror of the cells currently on screen. The canvas cannot expose
-// anything structurally, so without this a screen reader has a live region and
-// nothing else: no way to read across a row, no column headers, no sense of
-// where in the sheet you are.
-//
-// Only the visible window is mirrored — a million cells of DOM would defeat the
-// point of drawing to a canvas at all. That is invisible to the reader because
-// every cell carries its **absolute** `aria-rowindex`/`aria-colindex` against
-// the sheet's declared counts, which is what those attributes exist for: "row
-// 4,201 of 1,048,576" stays true when only rows 4,190–4,230 are in the DOM.
-//
-// It mirrors `geo.rowIdx`/`geo.colIdx` — the indices the renderer just drew —
-// so a hidden or filtered-out row is absent from the mirror for the same reason
-// it is absent from the screen, without a second notion of what is visible.
 let a11yEl!: HTMLElement;
 let a11ySignature = "";
 
-// Caps so an unusually large window cannot make the rebuild expensive. Past the
-// cap the reader still gets the cells nearest the top-left of the view, which is
-// where navigation is.
 const A11Y_MAX_ROWS = 60;
 const A11Y_MAX_COLS = 40;
 
 const a11yCellId = (row: number, col: number): string => `a11y-${row}-${col}`;
 
-// Rebuilding the accessibility mirror is not scroll work.
-//
-// The mirror is hundreds of DOM nodes, and its guard against a redundant
-// rebuild hashes `JSON.stringify(geoItems)` — every visible cell, every frame.
-// While scrolling that signature genuinely changes each frame, so the guard
-// never fires: the tree is rebuilt continuously, the layout is dirtied
-// continuously, and the scrollbar's `clientHeight` read has to flush all of it.
-// A CPU profile of a scroll put 36.8% in `updateScrollbars` and 6.6% here —
-// 43% of the frame in two functions that do not draw a cell.
-//
-// Deferred **only while the view is moving**. An edit is not a scroll: the
-// mirror is the only DOM this canvas has, so it is what a screen reader reads
-// *and* what a test reads, and delaying it by even a frame delays the
-// announcement of a paste. That distinction was not free — deferring
-// unconditionally broke `a copied value pastes as itself`, which reads
-// `#a11y-7-0` and had nothing to read for 120ms. The test was right and the
-// first version of this was wrong.
-//
-// ...and deferring *until the motion stops* was wrong too. The
-// settle timer was re-armed on every frame, so a scroll that never settles
-// never rebuilds: measured on an unmodified tree, 1.5s of continuous wheel
-// scrolling left the mirror **220 rows behind the screen**, and the bound is
-// the length of the gesture rather than any number in this file. A canvas grid
-// has no other accessible representation, so for a screen-reader user that is
-// not a stale detail — it is the grid showing somewhere they are not.
-//
-// So: deferred, but with a ceiling. While the view moves the mirror is rebuilt
-// at most once per `A11Y_MAX_STALE_MS`, and the settle timer still fires
-// afterwards so the tree that comes to rest is exact.
-//
-// **What that trades.** Between the ceiling and the next rebuild the mirror is
-// still stale — up to a quarter second of it — which is the deliberate half of
-// the design: a mirror that is never stale is a mirror rebuilt every frame,
-// which is the 43%-of-frame cost an earlier change removed. The number is
-// chosen against what a reader can actually consume: announcing one row of
-// cells takes well over a second in any screen reader, so a quarter second
-// cannot let a reader *finish* a row that was already gone when it started. And
-// it caps the rate at 4 rebuilds/second where the earlier path did 60 —
-// 6.7% of the cost, for a bound that does not depend on how long somebody holds
-// a scroll.
-//
-// **What it costs, measured** (`tests/browser/frame-profile.mjs`, 1.5s of
-// continuous scrolling, before and after on the same machine and server):
-// the median frame is 16.7ms either way. The tail is where it shows: on a
-// 41-column window — 1200 mirrored cells, the worst case this file allows —
-// max frame goes from 17.7ms to ~25ms and frames over 20ms from 0-1 to ~5 per
-// 86, which is the four rebuilds a second arriving. One rebuild is ~5ms of JS
-// plus the layout of ~1300 nodes. On a 13-column window it is at the edge of
-// measurable. So: roughly four slightly-long frames per second, while the wheel
-// or a finger is actually moving, and nothing at all while reading, editing or
-// navigating by keyboard.
 const A11Y_MAX_STALE_MS = 250;
 let a11ySettle: ReturnType<typeof setTimeout> | number = 0;
 let a11yRebuilds = 0;
 let a11yFreshAt = 0;
 let movingUntil = 0;
-/// Called by the scroll paths: the view is moving, so the mirror can wait.
 export function viewIsMoving() { movingUntil = performance.now() + 90; }
 
 function scheduleA11yGrid() {
   clearTimeout(a11ySettle);
   const now = performance.now();
   if (now >= movingUntil) {
-    // Standing still — an edit, a selection, a format. Announce it now.
     rebuildA11yGrid();
     return;
   }
-  // Moving. Wait for the view to settle — but no longer than the ceiling allows
-  // the mirror to describe a screen that is not there. Always through a timer,
-  // never inline: this runs from `draw`, inside the animation frame, and a
-  // rebuild there dirties layout the browser then has to resolve before it can
-  // paint. Off the frame it is the same work in a task of its own.
   const settle = Math.min(120, Math.max(0, A11Y_MAX_STALE_MS - (now - a11yFreshAt)));
   a11ySettle = setTimeout(() => {
     a11ySettle = 0;
@@ -5124,9 +3226,6 @@ function scheduleA11yGrid() {
 function rebuildA11yGrid() {
   if (!a11yEl || !wasm || !geo.rowIdx || !geo.colIdx) return;
   a11yRebuilds += 1;
-  // Before the early-out below, not after: a signature that has not changed
-  // means the mirror is *already* true for this frame, and re-checking it 16ms
-  // later costs a `JSON.stringify` of the whole window for no gain.
   a11yFreshAt = performance.now();
   const rows = geo.rowIdx.slice(0, A11Y_MAX_ROWS);
   const cols = geo.colIdx.slice(0, A11Y_MAX_COLS);
@@ -5135,10 +3234,6 @@ function rebuildA11yGrid() {
   const sel = selRect();
   const active = a11yCellId(state.sel.row, state.sel.col);
 
-  // Rebuilding identical DOM every frame churns the accessibility tree and
-  // makes some readers re-announce the whole grid, so only rebuild when what
-  // the mirror shows has actually changed. The cell payload is part of the
-  // signature, so an edit refreshes it without needing an edit counter.
   const signature = [
     state.sheet, rows[0], rows[rows.length - 1], cols[0], cols[cols.length - 1],
     sel.r0, sel.c0, sel.r1, sel.c1, geoItems.length,
@@ -5155,43 +3250,8 @@ function rebuildA11yGrid() {
   canvas.setAttribute("aria-activedescendant", active);
 }
 
-// The counts a reader phrases "row 12 of N" against.
-//
-// Deliberately the **navigable** extent, not the used range: the same
-// `+30 rows / +8 columns` past the data that the scrollbars offer. Counting
-// only used rows would announce "row 40 of 6" the moment anyone scrolled below
-// the data, since the mirror covers the screen and the screen goes further than
-// the data does. The +1 on each is the header row and column, which are part of
-// the grid as far as ARIA is concerned.
-
-// Excel's status-bar mode word. Ready → Enter (typing a fresh value) → Edit
-// (F2 into an existing one) → Point (picking a reference mid-formula).
-
-// True while the selection is being extended from the keyboard; cleared the
-// moment the selection is set outright.
 export let extending = false;
 
-// "AB" -> zero-based column index, or null.
-// "B12" -> {row,col}, or null.
-// Jump to a typed cell (B12) or range (A1:C5). Unknown names report to status.
-// Parse what the Name Box accepts into a selection box: `B7`, `A1:C9`, a whole
-// column band `A:C`, or a whole row band `2:5`. Returns null if it is not one of
-// those — a defined name, most likely, which the caller tries next.
-
-// Column letters to a zero-based index, or null.
-
-// Delimited text arrives in whatever encoding produced it. The engine reads
-// UTF-8, so anything else has to be converted here — a UTF-16 export opened as
-// UTF-8 is not slightly wrong, it is unreadable.
-
-// Turn an engine error into something that says what to do about it.
-
-// Anything the importer had to drop or degrade, said once, plainly. The report
-// exists in the engine; nothing surfaced it, so a lossy import looked clean.
-
-// Fill the selection from its own first row or column, in an explicit mode.
-// Which axis is decided by the selection's shape: a tall block fills down, a
-// wide one fills right — the same reading the fill handle gives it.
 function fillSelection(mode: string): void {
   const s = effectiveRange();
   const rows = s.r1 - s.r0 + 1, cols = s.c1 - s.c0 + 1;
@@ -5206,32 +3266,11 @@ function fillSelection(mode: string): void {
   status.textContent = `filled — ${mode}`;
 }
 
-// The fill-options button Excel drops at the corner of a fill. A fill has to
-// guess between copying and continuing a series, and this is how you tell it it
-// guessed wrong — without which the only recourse is undo and a different drag.
 export let lastFill: LastFillState | null = null;
 
-
-// Paste Special (Ctrl+Alt+V): what to paste, and what to do with it when it
-// lands. The context submenu covers the common three; this is the rest —
-// transpose and the arithmetic combinations.
-
-// Text to columns: split the selected column on a delimiter into the columns to
-// its right. Runs entirely on values already in the sheet, so it needs no
-// clipboard and no import path.
-
-// Insert Function: the catalogue, searchable, with each entry's signature and
-// summary. The `fx` beside the formula bar was decorative — the only way to find
-// a function was to already know its name and start typing it.
-/// Commands that have no menu node of their own, registered so the ribbon, the
-/// File page and command search can reach them. Each runs the
-/// same function the right-click menu or a dialog already runs — nothing here
-/// is a second implementation.
 function registerShellCommands() {
   const R = registerCommand;
   const span = () => { const r = effectiveRange(); return { r, rows: r.r1 - r.r0 + 1, cols: r.c1 - r.c0 + 1 }; };
-  // Insert/Delete Cells: the engine adjusts references, as Excel does, so
-  // there is nothing to ask.
   const shift = (insert: boolean, vertical: boolean, label: string) => () => {
     const r = effectiveRange();
     tryEdit(() => wasm.session_shift_cells(state.sheet, r.r0, r.c0, r.r1, r.c1, insert, vertical));
@@ -5272,21 +3311,11 @@ function registerShellCommands() {
   // Under View and, as in Excel, under Developer: one window.
   R("view.macros", { label: "Macros…", shortcut: "Alt+F8", run: () => openMacrosWindow() });
   R("developer.macros", { label: "Macros…", shortcut: "Alt+F8", run: () => openMacrosWindow() });
-  // Excel's Visual Basic (Alt+F11), read-only. Excel shows it for
-  // every workbook; one without a VBA project opens Excel's default project.
   R("developer.visual-basic", { label: "Visual Basic", shortcut: "Alt+F11", run: () => openVbaViewer() });
-  // Excel's File ▸ Options ▸ Trust Center ▸ Trust Center Settings….
   R("file.trust-center", { label: "Trust Center Settings…", run: () => openTrustCenter() });
-  // The ribbon's content-parity commands: Conditional
-  // Formatting's quick rules, the Function Library, Page Layout, Review and
-  // View. Their own module, because they are many and each is a few lines.
   registerRibbonCommands(R);
 }
 
-// ---- Insert Function / Function Arguments (Shift+F3) ---------
-
-/// Excel's own Most Recently Used list on a fresh install; functions used here
-/// go to its top, for the session.
 const fnRecent = ["SUM", "AVERAGE", "IF", "HYPERLINK", "COUNT", "MAX", "SIN", "SUMIF", "PMT", "STDEV"];
 let fnInfo: Record<string, FnInfoEntry> | null = null;
 let fnCategories: string[] | null = null;
@@ -5294,15 +3323,9 @@ let builtinFnInfo: Record<string, FnInfoEntry> | null = null;
 let builtinFnCategories: string[] | null = null;
 let customFns: ReturnType<typeof customFunctionInfo> = [];
 
-/// The catalogue, loaded on first use: 150 KB of descriptions nobody needs
-/// until the dialog opens.
 async function loadFnInfo(): Promise<void> {
   if (!builtinFnInfo) ({ FN_INFO: builtinFnInfo, FN_CATEGORIES: builtinFnCategories } = await import("./fn-info"));
   if (!fnCatalog) { try { fnCatalog = JSON.parse(wasm.function_catalog()); } catch { fnCatalog = []; } }
-  // The workbook's own functions under Excel's **User Defined**
-  // category, rebuilt each time: they come and go with the workbook. Their
-  // text is the JSDoc's, i.e. workbook content — it reaches the dialog as text
-  // nodes only, like every other description.
   customFns = customFunctionInfo();
   const info: Record<string, FnInfoEntry> = Object.assign(Object.create(null), builtinFnInfo);
   fnInfo = info;
@@ -5316,24 +3339,17 @@ async function loadFnInfo(): Promise<void> {
   }
   fnCategories = (builtinFnCategories ?? []).slice();
   if (!fnCategories.includes("User Defined")) {
-    // Excel's place for it: after Information, before Engineering.
     const at = fnCategories.indexOf("Engineering");
     fnCategories.splice(at < 0 ? fnCategories.length : at, 0, "User Defined");
   }
 }
 
-/// Only what the engine implements, with its Excel metadata — and the
-/// workbook's custom functions.
 function implementedFns(): string[] {
   const info = fnInfo;
   const builtin = (fnCatalog || []).map((f) => f.n).filter((n) => !!info?.[n]);
   return [...builtin, ...customFns.map((f) => f.name).filter((n) => !builtin.includes(n))].sort();
 }
 
-/// The Formulas ▸ Function Library menus: the implemented functions
-/// of one of Excel's categories, by the same catalogue and the same rule the
-/// Insert Function dialog lists them by, each with Excel's tooltip — its syntax
-/// line and description. `"Most Recently Used"` is Recently Used ›.
 export async function functionLibrary(category: string): Promise<{ name: string; title: string }[]> {
   await loadFnInfo();
   const info = fnInfo!;
@@ -5344,9 +3360,6 @@ export async function functionLibrary(category: string): Promise<{ name: string;
   return names.map((name) => ({ name, title: `${fnSyntax(name)}\n${info[name][1]}` }));
 }
 
-/// Choosing a function from a Function Library menu: Excel's Function
-/// Arguments step for it, and the function goes to the top of Recently Used,
-/// as it does from Insert Function.
 export async function chooseFunction(name: string): Promise<void> {
   await loadFnInfo();
   if (!fnInfo?.[name]) return;
@@ -5357,7 +3370,6 @@ export async function chooseFunction(name: string): Promise<void> {
   setSheetsUi({ modal: { kind: "insertFunction" } });
 }
 
-/// Excel's syntax line: `VLOOKUP(lookup_value,table_array,col_index_num,range_lookup)`.
 export function fnSyntax(name: string): string {
   const [, , args, rep] = fnInfo![name];
   const names = args.map(([a]) => a.replace(/^\[|\]$/g, "").toLowerCase());
@@ -5394,17 +3406,8 @@ export async function insertFunctionDialog(): Promise<void> {
   setSheetsUi({ modal: { kind: "insertFunction" } });
 }
 
-// A caret on the Name Box listing the workbook's defined names. They are
-// otherwise only reachable by typing one exactly, which means knowing it exists.
+let fnCatalog: { n: string; sig: string; d?: string }[] | null = null;
 
-// Ctrl+F3 Name Manager: list defined names to navigate to or delete.
-// Whether the caret (end of `before`) sits inside a "..." string literal, so we
-// must not inject a cell reference or a function name there. Treats "" as an
-// escaped quote within a string.
-let fnCatalog: { n: string; sig: string; d?: string }[] | null = null;            // lazily-loaded function catalog
-
-/// The catalogue with the workbook's custom functions merged in,
-/// as `{n, sig}` — asked for each time, since they change with the workbook.
 function withCustomFns(catalog: { n: string; sig: string; d?: string }[]): { n: string; sig: string; d?: string }[] {
   const custom = customFunctionInfo();
   if (!custom.length) return catalog;
@@ -5414,23 +3417,10 @@ function withCustomFns(catalog: { n: string; sig: string; d?: string }[]): { n: 
     .map((f) => ({ n: f.name, sig: `${f.name}(${(f.params || []).map((p) => (p.optional ? `[${p.name}]` : p.name)).join(", ")})` }));
   return [...catalog, ...extra].sort((a, b) => (a.n < b.n ? -1 : a.n > b.n ? 1 : 0));
 }
-export let acState: AcState | null = null;             // active autocomplete: {matches, idx, start}
-export let formulaRefDrag: FormulaRefDrag | null = null;      // click/drag ref insertion: {anchor, start, end}
+export let acState: AcState | null = null;
+export let formulaRefDrag: FormulaRefDrag | null = null;
 export let acEl!: HTMLElement;
 
-// The function-name token being typed just before the caret, if the caret sits
-// somewhere a function name is valid (after =, an operator, "(", or ",").
-
-/// The defined names and tables a formula on `home` can use, as AutoComplete
-/// entries `{n, sig, kind}`. Excel lists them beside the functions,
-/// each with its own icon.
-///
-/// Scope is the sheet being *edited*, not the one on screen: picking a
-/// reference on another sheet does not move the formula, and a name scoped to
-/// that other sheet would not resolve where it is written. A name scoped to
-/// the home sheet shadows a workbook name of the same spelling, so only one is
-/// listed. Hidden names are add-in and macro plumbing, left out as the Name Box
-/// leaves them out. Tables are workbook-wide, so every sheet's are offered.
 function nameEntries(home: number): AcMatch[] {
   const out: AcMatch[] = [];
   const seen = new Set<string>();
@@ -5468,22 +3458,17 @@ function showAutocomplete(): void {
   const up = tok.text.toUpperCase();
   const fns: AcMatch[] = withCustomFns(fnCatalog ?? []).filter((f) => f.n.startsWith(up)).map((f) => ({ ...f, kind: "function" }));
   const named = nameEntries(editHome ? editHome.sheet : state.sheet).filter((f) => f.n.toUpperCase().startsWith(up));
-  // One alphabetical list, as Excel's is, rather than functions and then
-  // names: a name sorted after every function of its prefix would sit below
-  // the fold. A tie (a name `Rate` beside RATE) lists the function first.
   const order: Record<string, number> = { function: 0, name: 1, table: 2 };
   const matches = [...fns, ...named]
     .sort((a, b) => {
       const x = a.n.toUpperCase(), y = b.n.toUpperCase();
       return x < y ? -1 : x > y ? 1 : (order[a.kind ?? "function"] ?? 0) - (order[b.kind ?? "function"] ?? 0);
     })
-    // The list scrolls; this only bounds the DOM built per keystroke.
     .slice(0, 50);
   if (!matches.length) { hideAutocomplete(); return; }
   acState = { matches, idx: 0, start: tok.start };
   renderAutocomplete();
 }
-
 
 export function hideAutocomplete(): void {
   acState = null;
@@ -5511,27 +3496,10 @@ export function updateSignatureTip(): void {
   });
 }
 
-
-// Whether the caret sits where a cell reference may be inserted by clicking.
-
-// Insert a reference at the caret while editing. While a gesture that keeps
-// adjusting the same reference is in progress — a mouse drag, or arrow-key
-// point mode — the previously inserted text is replaced rather than appended.
-
 export let tabsEl!: HTMLElement;
 
-// Reset the viewport + selection to the top-left (e.g. on a sheet switch).
+export const sheetViews = new Map();
 
-// Per-sheet view memory: switching sheets preserves each sheet's selection and
-// scroll position (Excel/Sheets behavior) instead of slamming back to A1. Keyed
-// by sheet NAME so it survives add/delete/reorder/undo without index-shift bugs
-// (a rename just drops that one sheet's remembered view — acceptable).
-export const sheetViews = new Map(); // sheet name → { scrollX, scrollY, sel, anchor, selKind }
-// `keepEdit` leaves an in-progress edit open — used when a formula is picking a
-// reference on another sheet, where switching sheets is part of *authoring* the
-// formula rather than abandoning it.
-
-// (Re)build the bottom sheet-tab bar from the engine's sheet list.
 export function addSheetAction(): void {
   try {
     const i = wasm.session_add_sheet();
@@ -5611,86 +3579,17 @@ export function renderTabs(): void {
   setSheetsUi({ sheets, activeSheet: state.sheet });
 }
 
-// Reorder sheet tabs, keeping the active sheet tracked through the shift.
-
-// Inline-rename a sheet tab.
-
-// Right-click context menu for a sheet tab.
-
-// Append a context menu at (x,y), flipping up/left if it would overflow.
-
-// Show or hide the selected cell's data-validation input hint.
-//
-// A tooltip pinned under the cell rather than a status-bar line: it belongs to
-// the cell, and it has to survive the status bar being used for something else.
-
-// A thrown value as a sentence.
-//
-// A `JsError` from the engine stringifies as "Error: …", so interpolating it
-// after the word "error" read "error: Error: this sheet is protected".
-
-// Put a message in the status bar as an error via React state.
-//
-// The wording can come from the file — a data-validation rule carries the
-// author's own text — so interpolating it into markup would let a workbook
-// inject nodes into the page.
-
-
-// Ctrl +/- structural edits, axis chosen by the selection kind: whole-column
-// selection acts on columns, whole-row on rows, otherwise rows (Excel's default
-// for a cell selection). `count` spans the selection.
-
-// Right-click menu on a cell: clipboard + structural row/column edits.
-// Trimmed right-click menu: fast verbs only. Multi-option groups (Paste
-// special, Insert, Delete, Hide, Clear, Sort) fold into submenus so the menu
-// stays short; the heavier editors (validation / conditional format / notes)
-// live in the side panel, reached from the toolbar.
-
-
-// Ask for a row height / column width in pixels, seeded with the current one.
-// A plain prompt rather than a styled modal: it is a single number, and the
-// alternative was no way to set an exact size at all.
-
-// The context menu for a row or column header. Same chrome as the cell menu,
-// but every verb names — and acts on — the band that was right-clicked.
-
-// Ctrl+D / Ctrl+R: fill the selection from its own first row / first column.
-// The source is that edge, the destination is the rest of the block — which is
-// exactly the drag-fill the handle performs, without the dragging.
-
-// Double-clicking the fill handle fills down to the extent of the neighbouring
-// column's data — Excel's "finish this column" gesture, which beats dragging
-// when the table is a thousand rows long. Uses the column to the left, falling
-// back to the one on the right, as Excel does.
-
-// Live-update the drag-fill target box (extends the source in the dominant axis).
-
-// Live-update the previewed size of the line being dragged.
-
-// The formula bar's expand toggle, in one place.
-//
-// The `fx` chevron, Ctrl+Shift+U and the bar's bottom-edge splitter are one
-// piece of state, kept by `editor.formula-bar.js`. `resize()` is
-// not optional — the bar growing changes the canvas's height, and skipping it
-// leaves the grid painting under the bar.
 let fxSizer: FormulaBarSizer | null = null;
 export function toggleFormulaBarExpanded() {
   if (!fxSizer) return false;
   return fxSizer.toggle();
 }
 
-// Where a popup that belongs to the caret opens: under the
-// caret's line, at `at` (a character offset), when typing in the formula bar —
-// which, expanded, is several lines tall, so "under the box" can be lines away
-// from what is being typed. The in-cell editor keeps its own anchor, under the
-// cell.
 export function caretAnchor(surface: HTMLTextAreaElement | null, at: number): { left: number; top: number } {
   if (surface === fInput) {
     const c = caretPoint(fInput, at);
     if (c) {
       const r = fInput.getBoundingClientRect();
-      // A caret scrolled out of the box anchors to the box's edge, not to text
-      // nobody can see.
       return { left: c.x, top: Math.min(Math.max(c.bottom, r.top), r.bottom) };
     }
   }
@@ -5698,51 +3597,19 @@ export function caretAnchor(surface: HTMLTextAreaElement | null, at: number): { 
   return { left: r.left, top: r.bottom };
 }
 
-// Excel's Ctrl+Shift+O — select every cell on this sheet that carries a note.
-//
-// A multi-range bank, the same structure Ctrl+click builds: the first cell
-// becomes the active one and the rest are banked, so the operations that read
-// the bank (bold, Delete, copy) act on all of them, and the Name Box names the
-// one the caret is on.
-//
-// The range asked of the engine is the whole sheet rather than `usedBounds()`.
-// A note is anchored to a cell whether or not that cell has a value, and a
-// note beside empty cells is the most likely kind — bounding the query by the
-// used range would silently miss exactly those.
 export function selectCommentedCells() {
   let cells = [];
   try { cells = JSON.parse(wasm.session_comments(state.sheet, 0, 0, 1048575, 16383)); }
   catch (err) { statusError(errText(err)); return; }
   if (!cells.length) { status.textContent = "no cells with notes on this sheet"; return; }
-  // Built backwards on purpose. `addRange` banks whatever is active and makes
-  // its argument the new active cell, so walking forwards leaves the caret on
-  // the *last* note — and Excel leaves it on the first, which is also the only
-  // useful place to leave it: the point of the chord is to start reading the
-  // notes, and reading starts at the top.
   select(cells[cells.length - 1].r, cells[cells.length - 1].c);
   for (let i = cells.length - 2; i >= 0; i -= 1) addRange(cells[i].r, cells[i].c);
   status.textContent = cells.length === 1
     ? "1 cell with a note" : `${cells.length} cells with notes`;
 }
 
-// How far Alt+Down looks up and down the column for entries. Excel stops at a
-// blank; this stops at a blank *or* here, so a column of a million filled cells
-// cannot turn one keystroke into a million engine calls.
 const PICK_LIST_SCAN = 1000;
 
-// Excel's Alt+Down on a cell with no validation rule: the text already entered
-// in this column, offered as a list to pick from.
-//
-// Text only, and the contiguous run only — both are Excel's rules and both
-// earn their place. Numbers, dates, times, booleans and errors are excluded
-// because a column of amounts would produce a list nobody can use; formulas
-// are excluded because picking one would paste its source text, not its
-// value. The run stops at a blank so two unrelated tables stacked in one
-// column do not offer each other's entries.
-//
-// The same entries feed AutoComplete as the user types (`completeCellValue`):
-// Excel's pick list and its AutoComplete read one list, so a value
-// one of them offers and the other does not would be two rules for one column.
 export function columnEntries(sheet: number, row: number, col: number): string[] {
   const seen = new Set<string>();
   const values: string[] = [];
@@ -5752,17 +3619,9 @@ export function columnEntries(sheet: number, row: number, col: number): string[]
       if (r < 0) break;
       let v = "";
       try { v = wasm.session_cell_input(sheet, r, col); } catch { break; }
-      if (!v) break;                                   // a blank ends the run
-      if (v.startsWith("=")) continue;                 // a formula, not an entry
-      // Text only, judged by the stored value and not by the input string: a
-      // date, a time and TRUE all edit as text-looking input ("1/5/2026",
-      // "9:30", "TRUE"), and completing to one turned a typed 1 into a date.
-      // Microsoft: "Entries that contain only numbers, dates, or times are not
-      // completed."
+      if (!v) break;
+      if (v.startsWith("=")) continue;
       if (wasm.session_cell_value_kind(sheet, r, col) !== "text") continue;
-      // Text that would not stay text if it were typed — "42" or "TRUE" stored
-      // as text by another program, with no apostrophe — is left out too:
-      // committing it would store the number or the boolean.
       if (v.trim() === "" || Number.isFinite(Number(v)) || /^(true|false)$/i.test(v.trim())) continue;
       if (seen.has(v)) continue;
       seen.add(v);
@@ -5774,21 +3633,8 @@ export function columnEntries(sheet: number, row: number, col: number): string[]
   return values;
 }
 
-// The entry the open edit is being completed to, if AutoComplete offered one.
-// Kept so the commit can take the entry's spelling: matching ignores case, and
-// Excel stores "wid" + Enter as the "Widget" already in the column.
 let valueCompletion: string | null = null;
 
-/// AutoComplete for cell values, run after each typed character.
-///
-/// Excel's rules, each for a reason. Text only, and never a formula: `=` is
-/// the function list's, and a completed formula would be source text nobody
-/// typed. Only with the caret at the end: completing into the middle of an
-/// amended value would overwrite what follows it. Only when the typed
-/// characters pick out *one* entry: with two candidates either guess is wrong
-/// half the time, and a wrong guess the user has to notice and undo is worse
-/// than none. The tail is inserted *selected*, so the next keystroke replaces
-/// it and Backspace/Delete removes it — nothing is ever accepted silently.
 export function completeCellValue(surface: HTMLTextAreaElement | null): void {
   valueCompletion = null;
   if (!surface || surface !== editSurface || !editHome || !wasm) return;
@@ -5796,8 +3642,6 @@ export function completeCellValue(surface: HTMLTextAreaElement | null): void {
   if (!text || text.startsWith("=") || text.includes("\n")) return;
   if (surface.selectionStart !== text.length || surface.selectionEnd !== text.length) return;
   const low = text.toLowerCase();
-  // Keyed by the folded text: "widget" and "Widget" in one column are one
-  // entry to complete to, not two that make the prefix ambiguous.
   const hits = new Map();
   for (const v of columnEntries(editHome.sheet, editHome.row, editHome.col)) {
     const k = v.toLowerCase();
@@ -5806,15 +3650,13 @@ export function completeCellValue(surface: HTMLTextAreaElement | null): void {
   if (hits.size !== 1) return;
   const [entry] = hits.values();
   valueCompletion = entry;
-  if (entry.length === text.length) return;           // typed in full: only the case is left
+  if (entry.length === text.length) return;
   surface.value = text + entry.slice(text.length);
   surface.setSelectionRange(text.length, surface.value.length);
   mirrorEdit();
   if (surface === inline) positionInline();
 }
 
-/// What a commit of `value` writes: the completed entry in its own case when
-/// the text is that entry, else `value` untouched.
 export function completedValue(value: string): string {
   const entry = valueCompletion;
   valueCompletion = null;
@@ -5847,22 +3689,8 @@ export function openColumnPickList(): void {
   });
 }
 
-/// One sheet to a PDF file.
-///
-/// The sheet is `state.sheet` rather than every sheet: the engine's page
-/// pipeline paginates one sheet, and a "whole workbook" button that silently
-/// exported one of them would be the more confusing answer. Naming the visible
-/// sheet is at least the thing the user is looking at.
-///
-/// The loss report is fetched and shown rather than discarded — the PDF backend
-/// draws no pictures, so a sheet with images is the ordinary case for it saying
-/// something, and a printout quietly missing a logo is exactly the silent loss
-/// this repository refuses.
 async function exportPdf() {
   try {
-    // Japanese, Chinese and Korean faces are fetched slices, not compiled in:
-    // hand the engine the ones this sheet's text needs before
-    // it writes the file. Anything still missing is named in `loss` below.
     status.textContent = "exporting PDF…";
     await ensureExportFonts(state.sheet);
     const bytes = wasm.session_export_pdf(state.sheet);
@@ -5876,17 +3704,8 @@ async function exportPdf() {
 }
 
 function wireEvents() {
-  // The real paste event, which is the only place `clipboardData` exists.
-  //
-  // Reading the clipboard through `navigator.clipboard.read()` needs a
-  // permission prompt and returns nothing in Firefox; the event carries every
-  // flavour the source application offered, for free, because the user just
-  // asked for it. That is what makes formatting recoverable at all.
   document.addEventListener("paste", (e) => {
-    // Not while a cell editor or a dialog input has focus — there the browser's
-    // own text paste is exactly right.
     const target = e.target;
-    // The idle IME host is a textarea, and the grid's.
     const gridHost = (e.composedPath?.()[0] ?? target) === inline && imeArmed && !editSurface;
     if (!gridHost && target instanceof Element && /^(input|textarea)$/i.test(target.tagName ?? "")) return;
     if (!gridHost && target instanceof HTMLElement && target.isContentEditable) return;
@@ -5894,9 +3713,6 @@ function wireEvents() {
     void doPaste(e);
   }, { signal: editorSignal() });
 
-  // Autofilter header buttons open on click, not mousedown — see the note in
-  // the mousedown handler. stopPropagation keeps any already-armed
-  // dismiss-on-next-click from closing the menu we are about to open.
   canvas.addEventListener("click", (e) => {
     const rect = canvas.getBoundingClientRect();
     const px = (e.clientX - rect.left) / state.zoom;
@@ -5911,10 +3727,6 @@ function wireEvents() {
     );
   });
 
-  // A header that is already selected, and so would start a *move* rather than
-  // a new selection. This is the same test the mousedown below makes, named
-  // once so the pointer can say so before the button goes down: a gesture that
-  // only exists once you have guessed it exists is a gesture nobody finds.
   const grabbableHeaderAt = (px: number, py: number): boolean => {
     const sr = selRect();
     if (py < HH && px >= HW) {
@@ -5932,17 +3744,6 @@ function wireEvents() {
     const rect = canvas.getBoundingClientRect();
     const px = (e.clientX - rect.left) / state.zoom;
     const py = (e.clientY - rect.top) / state.zoom;
-    // While editing a formula at a reference position, clicking a cell inserts
-    // its reference instead of moving the selection. preventDefault keeps the
-    // inline input focused (no blur/commit); a drag turns it into a range.
-    // Excel's click model for a linked cell: a plain click
-    // follows the link — on release, and every time, whether or not the cell
-    // is already selected — while click-and-hold selects the cell without
-    // following it; the pointer turns to the cell cross when the hold has
-    // taken. The press selects the cell either way, so the hold is how a
-    // linked cell is selected for editing. Not while picking a formula
-    // reference, and not with a modifier held: Shift and Ctrl keep extending
-    // and adding to the selection, as they do on any other cell.
     if (!refAcceptable() && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.button === 0) {
       const hit = cellAt(px, py);
       if (hit && linkCells.has(hit.row + "," + hit.col)) {
@@ -5968,110 +3769,69 @@ function wireEvents() {
         return;
       }
     }
-    // A chart: its frame floats over the cells, so it is tested before them or
-    // a click would land on whatever is underneath and the chart could never
-    // be picked up.
     if (e.button === 0 && chartMouseDown(px, py)) {
       if (editSurface && !commit(editSurface.value, false)) return;
       e.preventDefault();
       canvas.focus();
       return;
     }
-    // An outline collapse toggle in the gutter.
     const ot = outlineToggleAt(px, py);
     if (ot) {
       tryEdit(() => wasm.session_toggle_outline(state.sheet, ot.index, ot.columns));
       return;
     }
-    // A hidden-band handle in either header: one click brings the band back.
-    // Double-click still works (below) for anyone who learned it that way.
     const hm = hiddenMarkAt(px, py);
     if (hm) { unhideMark(hm); return; }
-    // An autofilter header button. Swallowed here so the press neither moves
-    // the selection nor starts a drag; the menu itself opens on the `click`
-    // that follows (see the canvas click handler) because `positionMenu` arms
-    // its dismiss-on-next-click with a zero timeout — open from mousedown and
-    // that timer fires before the click, so the click closes the menu on the
-    // spot and it only appears while the button is held.
     if (filterButtonAt(px, py)) {
       if (editSurface && !commit(editSurface.value, false)) return;
       e.preventDefault();
       return;
     }
-    // The active cell's data-validation dropdown button.
     if (validationChevron) {
       const c = validationChevron;
       if (px >= c.x && px <= c.x + c.w && py >= c.y && py <= c.y + c.h) {
         openValidationMenu(); canvas.focus(); return;
       }
     }
-    // Any other click while editing first commits the in-progress edit (like
-    // Excel) rather than discarding it. If the value is an invalid formula the
-    // commit is refused and the click is swallowed so the user stays in the cell.
     if (editSurface && !commit(editSurface.value, false)) return;
-    // The fill handle (bottom-right of the selection) starts a drag-fill.
     if (fillHandleRect && Math.abs(px - fillHandleRect.x) <= 5 && Math.abs(py - fillHandleRect.y) <= 5) {
       endInline();
       state.fill = { src: selRect(), dst: null };
       canvas.focus();
       return;
     }
-    // Dragging the freeze divider (in the body) changes/removes the freeze.
     const fh = freezeHit(px, py);
     if (fh) { endInline(); state.freezeDrag = { axis: fh.axis, px, py }; return; }
-    // A header boundary starts a column/row resize instead of a selection.
     const hb = boundaryAt(px, py);
     if (hb) {
       endInline();
       const cur = hb.axis === "col"
         ? JSON.parse(wasm.session_col_px(state.sheet, hb.index, 1))[0] || COL_W
         : JSON.parse(wasm.session_row_px(state.sheet, hb.index, 1))[0] || ROW_H;
-      // Scope: whole sheet, the selected band (if the line is in it), or just one.
       const r = selRect();
       let scope: "one" | "all" | "band" = "one", b0 = hb.index, b1 = hb.index;
       if (state.selKind === "all") scope = "all";
       else if (hb.axis === "col" && state.selKind === "cols" && hb.index >= r.c0 && hb.index <= r.c1) { scope = "band"; b0 = r.c0; b1 = r.c1; }
       else if (hb.axis === "row" && state.selKind === "rows" && hb.index >= r.r0 && hb.index <= r.r1) { scope = "band"; b0 = r.r0; b1 = r.r1; }
-      // `originPx` is what the line measured before the drag. The preview
-      // writes straight to the sheet, so this is what has to go back before
-      // the recorded edit runs — otherwise its inverse would be the last
-      // previewed size and undo would step back to a size nobody chose.
       state.resize = { axis: hb.axis, index: hb.index, previewPx: cur, originPx: cur, scope, b0, b1 };
       return;
     }
-    // Header clicks: select-all (corner), or a whole column/row — supporting
-    // Shift-extend, Ctrl/Cmd multi-select (banking a range per addRange), and
-    // drag-to-extend across adjacent headers (state.headerDrag drives both the
-    // mousemove handler and edge auto-scroll below).
     const fnew = freezeHandleAt(px, py);
     if (fnew) { endInline(); state.freezeDrag = { axis: fnew.axis, px, py }; return; }
     if (px < HW && py < HH) { selectAll(); canvas.focus(); return; }
-    // Header presses with any button but the primary one are left to the
-    // `contextmenu` handler, as cell presses are below: the right
-    // button's `mousedown` comes first, and selecting the column here
-    // collapsed a multi-band selection before the menu could keep it.
     if (py < HH && px >= HW && e.button !== 0) return;
     if (px < HW && py >= HH && e.button !== 0) return;
     if (py < HH && px >= HW) {
       endInline();
       const c = colAtX(px);
       const sr = selRect();
-      // Already selected, no modifier: this is a move, not a new selection.
       if (state.selKind === "cols" && !e.shiftKey && !e.metaKey && !e.ctrlKey
           && c >= sr.c0 && c <= sr.c1) {
-        // `px0`/`py0` is where the band was grabbed. The ghost follows the
-        // pointer by *that* offset rather than centring on it, so the band
-        // keeps the grip the user took — grab a wide band near its right edge
-        // and it does not jump left the instant you move.
         state.moveDrag = {
           axis: "col", at: sr.c0, count: sr.c1 - sr.c0 + 1, before: sr.c0,
           px0: px, py0: py,
         };
         state.dragging = true;
-        // The whole drag used to read as `cell`, because the mousemove branch
-        // that runs it returns before the idle-hover block that sets the
-        // cursor — so nothing on screen, the pointer included, said a drag was
-        // in progress. Set once here and put back on mouseup.
         canvas.style.cursor = "grabbing";
         canvas.focus();
         return;
@@ -6106,23 +3866,8 @@ function wireEvents() {
       return;
     }
     const hit = cellAt(px, py);
-    // **The right button does not move the selection here.**
-    //
-    // `mousedown` fires *before* `contextmenu`, so a right-click used to reach
-    // the `select()` below and collapse the selection to the clicked cell
-    // before the menu opened. Reported from a running editor: `Ctrl+A` took the
-    // block, a right-click inside it left one cell selected, and every verb in
-    // the menu then acted on that cell rather than on what the user was looking
-    // at — Delete included.
-    //
-    // The `contextmenu` handler already owns this policy and gets it right:
-    // right-clicking *inside* a selection keeps it, outside moves it, which is
-    // what Excel and Sheets both do. It just never got the chance. Buttons
-    // other than the primary one are left to it.
     if (hit && e.button === 0) {
       endInline();
-      // `addRange` answers false when the click *deselected* a cell:
-      // a drag from there would grow a range back over the cell just removed.
       if ((e.metaKey || e.ctrlKey) && !e.shiftKey) { if (addRange(hit.row, hit.col)) state.dragging = true; }
       else if (e.shiftKey) extend(hit.row, hit.col);
       else { select(hit.row, hit.col); state.dragging = true; }
@@ -6139,17 +3884,8 @@ function wireEvents() {
     if (state.freezeDrag) { state.freezeDrag.px = px; state.freezeDrag.py = py; draw(); return; }
     if (state.moveDrag) {
       const d = state.moveDrag;
-      // Where the ghost is. Kept on the drag rather than in a module variable
-      // so it cannot outlive the gesture that owns it.
       d.px = px;
       d.py = py;
-      // The cursor is *not* set here. This branch returns before the idle-hover
-      // block below, and nothing else writes the cursor while a move drag is
-      // live, so the `grabbing` the mousedown set is still what is showing —
-      // a second assignment here would be a line no mutation could falsify.
-      // The drop lands *before* a line, so the half of it the pointer is in
-      // decides which side — otherwise the last column on the sheet could never
-      // be dropped after.
       if (d.axis === "col") {
         const c = Math.max(0, colAtX(px));
         const cx = colXAt(c);
@@ -6165,11 +3901,6 @@ function wireEvents() {
       return;
     }
     if (state.resize) { updateResize(px, py); return; }
-    // A fill drag and a formula's reference drag scroll at the edge too, as a
-    // selection drag does: filling down past the last visible row,
-    // or pointing a SUM at a range taller than the window, is the ordinary case.
-    // A pointer over a header still maps to a cell rather than to nothing; one
-    // over a frozen cell maps to that cell (`dragTargetXY`).
     if (state.fill || formulaRefDrag) {
       dragPos = { px, py };
       const { cx, cy } = dragTargetXY();
@@ -6179,8 +3910,6 @@ function wireEvents() {
       return;
     }
     if (state.dragging && state.headerDrag) {
-      // Dragging across column/row headers extends the whole-column/row
-      // selection to the header under the pointer (anchor stays put).
       dragPos = { px, py };
       if (state.headerDrag === "col") {
         const c = colAtX(Math.max(HW + 1, px));
@@ -6195,12 +3924,9 @@ function wireEvents() {
     if (state.dragging) {
       dragPos = { px, py };
       const f = state.freeze || { bodyX0: HW, bodyY0: HH };
-      // Clamp into the body so a pointer over a header still maps to a cell.
       const cx = Math.min(Math.max(px, f.bodyX0 + 1), rect.width - 2);
       const cy = Math.min(Math.max(py, f.bodyY0 + 1), rect.height - 2);
       const hit = cellAt(cx, cy);
-      // Set the focus directly (no ensureVisible — it would fight auto-scroll
-      // and make the selection flicker/vanish). Anchor stays put.
       if (hit && (hit.row !== state.sel.row || hit.col !== state.sel.col)) {
         state.sel = { row: hit.row, col: hit.col };
         state.selKind = "cells";
@@ -6209,14 +3935,11 @@ function wireEvents() {
       maybeAutoScroll();
       return;
     }
-    // Idle hover: fill cursor over the handle, resize cursor over a boundary.
     if (fillHandleRect && Math.abs(px - fillHandleRect.x) <= 5 && Math.abs(py - fillHandleRect.y) <= 5) {
       canvas.style.cursor = "crosshair";
       return;
     }
     if (outlineToggleAt(px, py)) { canvas.style.cursor = "pointer"; return; }
-    // A hidden-band handle: say what it does, since a collapsed band is the one
-    // thing on the grid you cannot select your way out of.
     const hmh = hiddenMarkAt(px, py);
     if (hmh) {
       canvas.style.cursor = "pointer";
@@ -6228,14 +3951,11 @@ function wireEvents() {
     const fh = freezeHit(px, py);
     const hb = fh ? null : boundaryAt(px, py);
     const fnew = freezeHandleAt(px, py);
-    // Resizing wins over grabbing: the boundary is a few pixels inside the
-    // band, and a user aiming at the line means the line.
     const resizeHit = fnew || fh || hb;
     canvas.style.cursor = resizeHit
       ? (resizeHit.axis === "col" ? "col-resize" : "row-resize")
       : grabbableHeaderAt(px, py) ? "grab"
       : "cell";
-    // Comment tooltip on hover.
     const hit = !hb && py >= HH && px >= HW ? cellAt(px, py) : null;
     if (noteEditor) {
       setSheetsUi({ commentTip: null });
@@ -6292,8 +4012,6 @@ function wireEvents() {
   });
   window.addEventListener("mouseup", (e) => {
     if (linkPress) {
-      // A press on a link: follow it if it was a click — released before the
-      // hold took, over the cell it started on.
       const press = linkPress;
       linkPress = null;
       clearTimeout(press.timer);
@@ -6310,15 +4028,11 @@ function wireEvents() {
       const d = state.moveDrag;
       state.moveDrag = null;
       state.dragging = false;
-      // A drop inside the band or on either edge is a drop onto itself. The
-      // engine treats it as an empty batch, but not calling at all keeps the
-      // undo history free of a step that changed nothing.
       const inside = d.before >= d.at && d.before <= d.at + d.count;
       if (!inside) {
         try {
           if (d.axis === "col") wasm.session_move_columns(state.sheet, d.at, d.count, d.before);
           else wasm.session_move_rows(state.sheet, d.at, d.count, d.before);
-          // The band travels, so the selection follows it to where it landed.
           const landed = d.before < d.at ? d.before : d.before - d.count;
           if (d.axis === "col") selectColumn(landed, false), extend(selRect().r1, landed + d.count - 1);
           else selectRow(landed, false), extend(landed + d.count - 1, selRect().c1);
@@ -6328,10 +4042,6 @@ function wireEvents() {
         } catch (why) { statusError(errText(why)); }
         invalidateGrowth();
       }
-      // The pointer is not moving — it has just been let go — so nothing else
-      // recomputes the cursor until the user moves it again, and it would stay
-      // `grabbing` over a sheet that is no longer being dragged. Read *after*
-      // the move, so it answers for the band where it landed.
       {
         const r = canvas.getBoundingClientRect();
         const ux = (e.clientX - r.left) / state.zoom;
@@ -6352,8 +4062,6 @@ function wireEvents() {
     if (formulaRefDrag) {
       const caret = formulaRefDrag.end;
       formulaRefDrag = null;
-      // This branch returns before the shared clean-up below, so the edge
-      // scroll it may have started is stopped here.
       dragPos = null;
       stopAutoScroll();
       const surface = editSurface ?? inline;
@@ -6364,13 +4072,9 @@ function wireEvents() {
     if (state.resize) {
       const r = state.resize;
       state.resize = null;
-      // A narrower column wraps to more lines, so its rows grow differently.
       invalidateGrowth();
       const px = r.previewPx;
       try {
-        // Put the previewed line back to where the drag found it, so the
-        // operation recorded below inverts to the original size rather than to
-        // the last frame of the drag.
         if (r.scope === "one" && r.originPx !== undefined) {
           wasm.session_preview_line_size(state.sheet, r.index, r.originPx, r.axis === "col");
         }
@@ -6383,8 +4087,6 @@ function wireEvents() {
           else if (r.scope === "band") wasm.session_set_row_height_range(state.sheet, r.b0 ?? r.index, r.b1 ?? r.index, px);
           else wasm.session_set_row_height(state.sheet, r.index, px);
         }
-        // No "resized": the edge the user just let go of is the
-        // report, and Excel's bar says nothing here.
       } catch (e) { statusError(errText(e)); }
       draw();
     }
@@ -6393,18 +4095,14 @@ function wireEvents() {
       state.fill = null;
       const d = f.dst;
       if (d && (d.r0 !== f.src.r0 || d.c0 !== f.src.c0 || d.r1 !== f.src.r1 || d.c1 !== f.src.c1)) {
-        // Ctrl inverts the default, as in Excel: a series-looking source copies
-        // instead, and a plain one becomes a series.
         const mode = (e.ctrlKey || e.metaKey) ? "copy" : "auto";
         try {
           wasm.session_fill_mode(state.sheet, f.src.r0, f.src.c0, f.src.r1, f.src.c1,
                                  d.r0, d.c0, d.r1, d.c1, mode);
-          // No "filled" — the cells are the report.
         } catch (err) { statusError(errText(err)); }
         state.anchor = { row: d.r0, col: d.c0 };
         state.sel = { row: d.r1, col: d.c1 };
         state.selKind = "cells";
-        // Remember the fill so the options popup can redo it differently.
         lastFill = { src: f.src, dst: d };
         showFillOptions(d);
       }
@@ -6415,28 +4113,15 @@ function wireEvents() {
     state.headerDrag = null;
     dragPos = null;
     stopAutoScroll();
-    // The format painter paints whatever was just selected — after the drag
-    // finishes, so brushing across a block applies to the whole block.
     if (painter && wasDragging) applyPainter(effectiveRange());
   }, { signal: editorSignal() });
 
-  // Scroll redraws are coalesced to one per frame.
-  //
-  // A trackpad delivers wheel events at 100-120Hz and a thumb drag emits one
-  // per mousemove, and each was calling `draw()` synchronously — so the main
-  // thread was asked for two or three full repaints inside a single frame, of
-  // which the browser can only ever show the last. The surplus is not just
-  // wasted, it is what makes the scroll feel heavy: the handler runs long
-  // enough to push the frame past its budget, so the thing being drawn arrives
-  // late. Moving the offsets stays synchronous, because it is cheap and the
-  // scrollbar geometry reads it; only the painting waits for the frame.
   let drawFrame = 0;
   const scheduleDraw = () => {
     if (drawFrame) return;
     drawFrame = requestAnimationFrame(() => { drawFrame = 0; draw(); });
   };
 
-  // Custom scrollbar thumb dragging.
   let sbDrag: { axis: "v" | "h"; start: number; scroll0: number } | null = null;
   const startThumb = (axis: "v" | "h", el: HTMLElement) => (e: MouseEvent) => {
     e.preventDefault();
@@ -6446,11 +4131,8 @@ function wireEvents() {
   };
   vthumb.addEventListener("mousedown", startThumb("v", vthumb));
   hthumb.addEventListener("mousedown", startThumb("h", hthumb));
-  // Clicking the track pages toward the click — a viewport at a time, the way
-  // every other scrollbar behaves. Without it the track was inert and the only
-  // way to move a long way was to drag the thumb precisely.
   const pageFromTrack = (axis: "v" | "h", track: HTMLElement, thumb: HTMLElement) => (e: MouseEvent) => {
-    if (e.target !== track) return; // the thumb handles its own drag
+    if (e.target !== track) return;
     const v = { w: wrap.clientWidth / state.zoom, h: wrap.clientHeight / state.zoom };
     const page = axis === "v" ? Math.max(1, v.h - HH) : Math.max(1, v.w - HW);
     const r = thumb.getBoundingClientRect();
@@ -6476,13 +4158,6 @@ function wireEvents() {
   window.addEventListener("mouseup", () => {
     if (sbDrag) { vthumb.classList.remove("drag"); hthumb.classList.remove("drag"); sbDrag = null; }
   }, { signal: editorSignal() });
-  // The keyboard's own menu keys. The ContextMenu key and
-  // Shift+F10 open the menu *at the active cell* and leave the selection
-  // alone, as Excel does. Handled at keydown because Shift+F10 raises no
-  // `contextmenu` at all in most browsers, and where the key does raise one its
-  // coordinates are the mouse pointer's — which the handler below used to
-  // treat as a right-click there, opening the menu at the pointer and moving
-  // the selection under it.
   let keyMenuAt = -Infinity;
   const keyboardMenu = () => {
     keyMenuAt = performance.now();
@@ -6510,9 +4185,6 @@ function wireEvents() {
   canvas.addEventListener("keydown", onGridMenuKey);
   canvas.addEventListener("contextmenu", (e) => {
     e.preventDefault();
-    // A keyboard-raised `contextmenu`: either the echo of a key handled above,
-    // or one whose keydown never reached us. Pointer Events give a keyboard
-    // origin `pointerId` -1 with no `pointerType`; Firefox says so outright.
     const fromKeys = performance.now() - keyMenuAt < 1000 ||
       (typeof PointerEvent !== "undefined" && e instanceof PointerEvent && e.pointerId === -1 && e.pointerType === "") ||
       (e as MouseEvent & { mozInputSource?: number }).mozInputSource === 6;
@@ -6522,14 +4194,8 @@ function wireEvents() {
     }
     const rect = canvas.getBoundingClientRect();
     const px = (e.clientX - rect.left) / state.zoom, py = (e.clientY - rect.top) / state.zoom;
-    // A right-click in a header targets that row or column. cellAt() returns
-    // null over the header strips, so this used to fall through and open the
-    // cell menu against whatever was selected *before* — every verb in it then
-    // acted on the wrong target, including Delete.
     if (HH && py < HH && px >= HW) {
       const col = colAtX(px);
-      // Any selected band, banked ones included: asking only the
-      // active one collapsed a Ctrl+click column selection on a right-click.
       const covered = (selectedBands("col") ?? []).some(([lo, hi]) => col >= lo && col <= hi);
       if (!covered) selectColumn(col, false);
       headerMenu("col", e.clientX, e.clientY);
@@ -6545,10 +4211,6 @@ function wireEvents() {
     if (HW && HH && px < HW && py < HH) { selectAll(); cellMenu(e.clientX, e.clientY); return; }
     const hit = cellAt(px, py);
     if (hit && state.selKind === "cells") {
-      // Inside *any* of the selected ranges. Asking only the active
-      // one (`selRect`) read a right-click on a range banked by an earlier
-      // Ctrl+click as "outside", collapsed the multi-range to one cell, and the
-      // menu's verbs then acted on that cell.
       const inside = allRanges().some(
         (r) => hit.row >= r.r0 && hit.row <= r.r1 && hit.col >= r.c0 && hit.col <= r.c1);
       if (!inside) select(hit.row, hit.col);
@@ -6559,18 +4221,12 @@ function wireEvents() {
     const rect = canvas.getBoundingClientRect();
     const px = (e.clientX - rect.left) / state.zoom;
     const py = (e.clientY - rect.top) / state.zoom;
-    // The fill handle: double-click fills down to the neighbouring column's
-    // last row. Checked before the header/boundary cases because the handle can
-    // sit anywhere in the body.
     if (fillHandleRect && Math.abs(px - fillHandleRect.x) <= 5 && Math.abs(py - fillHandleRect.y) <= 5) {
       autofillToNeighbour();
       return;
     }
-    // Double-clicking a hidden-band handle unhides it too (single click already
-    // did, on mousedown — this only catches the second click of a fast pair).
     const hmd = hiddenMarkAt(px, py);
     if (hmd) { unhideMark(hmd); return; }
-    // Double-clicking a column or row boundary auto-fits it to its content.
     const hb = boundaryAt(px, py);
     if (hb) {
       if (hb.axis === "col") autofitColumn(hb.index);
@@ -6587,29 +4243,11 @@ function wireEvents() {
     "wheel",
     (e) => {
       e.preventDefault();
-      // Ctrl/⌘+wheel zooms, as everywhere else. The step is proportional so it
-      // feels even at both ends of the range.
       if (e.ctrlKey || e.metaKey) {
         setZoom(state.zoom * (e.deltaY < 0 ? 1.1 : 1 / 1.1));
         return;
       }
-      // Fluid pixel scrolling: move the absolute content offset directly, so the
-      // grid glides smoothly instead of snapping a whole row/column at a time.
       const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? wrap.clientHeight : 1;
-      // Lock to the dominant axis.
-      //
-      // A trackpad does not deliver a pure axis: a two-finger vertical scroll
-      // carries a pixel or two of `deltaX` from the hand's own drift, tens of
-      // times a second. Adding every one of them moved the sheet sideways while
-      // the user watched it move down — and it accumulates rather than
-      // cancelling, because a hand drifts one way, so the grid ends up somewhere
-      // nobody put it. Reported from the desktop app as "scrolling up and down
-      // scrolled slightly right", which is exactly what it is.
-      //
-      // A ratio rather than a fixed threshold, so it scales with how hard the
-      // gesture is thrown, and generous enough that a genuinely diagonal scroll
-      // keeps both components — locking those would make the grid fight the
-      // hand.
       const AXIS_LOCK = 3;
       let dx = e.deltaX;
       let dy = e.deltaY;
@@ -6617,8 +4255,6 @@ function wireEvents() {
       const ay = Math.abs(dy);
       if (ay > ax * AXIS_LOCK) dx = 0;
       else if (ax > ay * AXIS_LOCK) dy = 0;
-      // Shift turns a vertical wheel horizontal — the convention everywhere, and
-      // the only way to pan sideways on a mouse with one wheel.
       if (e.shiftKey && dx === 0) {
         state.scrollX += dy * unit * scrollDamp;
       } else {
@@ -6632,29 +4268,10 @@ function wireEvents() {
     { passive: false },
   );
 
-  // --- Touch: pan and pinch ------------------------------------------------
-  // The grid is a canvas this editor scrolls itself, and every ancestor is
-  // `overflow: clip`, `hidden` or `visible` — there is nothing for a browser to
-  // scroll natively. With no touch listeners either, a phone could show the
-  // first screenful of a workbook and never anything else. Tap and double-tap
-  // worked the whole time, because the browser synthesises click and dblclick,
-  // so the app looked fine until you tried to reach row 30.
-  //
-  // Deliberately touch events rather than pointer events: every selection path
-  // here is built on mouse events, and unifying them under `pointerdown` would
-  // rewrite the working half to fix the missing one.
-  const TAP_SLOP = 8; // px a finger may wander before it is a drag, not a tap
-  const LONG_PRESS_MS = 500; // a held finger is a right-click
-  const GLIDE_DECAY = 0.94; // per 16ms frame
-  const GLIDE_MIN = 0.04; // px/ms below which the glide has stopped
-  // How long a finger's last measured velocity stays worth throwing with. A
-  // finger that pauses produces no `touchmove`, so the only evidence of a pause
-  // is the gap before the release — which makes this gap the one signal
-  // available and a hard cut-off the wrong way to read it. Decayed rather than
-  // cut: a cut-off threw a genuine flick away whenever the release arrived late
-  // (a loaded machine, a slow phone) and kept full speed for a finger that had
-  // paused just inside it. Both errors are invisible; the first reads as "the
-  // flick did not take", which is exactly what a user calls laggy.
+  const TAP_SLOP = 8;
+  const LONG_PRESS_MS = 500;
+  const GLIDE_DECAY = 0.94;
+  const GLIDE_MIN = 0.04;
   const GLIDE_STALE_MS = 300;
   let pan: { x: number; y: number; sx: number; sy: number; moved: boolean; lastX: number; lastY: number; lastT: number; vx: number; vy: number } | null = null;
   let pinch: { spread: number; zoom: number } | null = null;
@@ -6668,29 +4285,16 @@ function wireEvents() {
   const stopGlide = (): void => {
     if (glide) { cancelAnimationFrame(glide.raf); glide = null; }
   };
-  // Inertia. Without it the sheet stops dead the instant the finger leaves,
-  // which is the single thing that makes a touch surface feel like a web page
-  // rather than an application. The velocity is the finger's, so the content
-  // moves against it — the same sign as the drag itself.
   const startGlide = (vx: number, vy: number): void => {
     stopGlide();
     if (Math.hypot(vx, vy) < GLIDE_MIN) return;
     let last = performance.now();
     const step = (now: number): void => {
-      // Clamped, because a backgrounded tab resumes with one enormous frame and
-      // would otherwise fling the sheet to its last row.
       const dt = Math.min(32, now - last);
       last = now;
       state.scrollX -= vx * dt;
       state.scrollY -= vy * dt;
       clampScroll();
-      // A glide is a scroll that the finger has already let go of, and the two
-      // scroll paths that say so — `wheel` and `touchmove` — both stop firing
-      // the moment the throw begins. So this was the one kind of motion the
-      // accessibility mirror's deferral never saw: measured at **40 rebuilds
-      // in a single fling**, the whole per-frame cost an earlier change
-      // removed, still there on the platform with the least frame budget to
-      // spare.
       viewIsMoving();
       scheduleDraw();
       const decay = GLIDE_DECAY ** (dt / 16);
@@ -6711,23 +4315,10 @@ function wireEvents() {
     "touchstart",
     (e) => {
       if (state.editing) return;
-      // The evidence that a finger is what is pointing at this grid. Set before
-      // the gesture is classified, and before the synthesised click that a tap
-      // turns into, so the repaint that tap causes already carries handles. (It
-      // is below the `state.editing` guard rather than above it: a touch that
-      // the handler declines to act on is not evidence about anything, and the
-      // next one latches it in any case.)
       touchSeen = true;
       if (e.touches.length === 1) {
         const t = e.touches[0];
-        // Touching a gliding sheet stops it, as it does everywhere else.
         stopGlide();
-        // A selection handle takes the gesture off the pan before the pan is
-        // set up: on a phone a drag is the scroll, so the handles are the only
-        // thing that can mean "extend this range" and they have to win.
-        // `preventDefault` suppresses the synthesised click too, which is what
-        // stops a grab that turns out to be a tap from moving the selection to
-        // the cell under the handle.
         const rect = canvas.getBoundingClientRect();
         const hpx = (t.clientX - rect.left) / (state.zoom || 1);
         const hpy = (t.clientY - rect.top) / (state.zoom || 1);
@@ -6747,24 +4338,18 @@ function wireEvents() {
           lastX: t.clientX, lastY: t.clientY, lastT: performance.now(), vx: 0, vy: 0,
         };
         pinch = null;
-        // A held finger raises the same `contextmenu` the right button does,
-        // rather than growing a second, thinner menu that drifts from it. That
-        // handler already understands headers, the corner and cells.
         cancelPress();
         pressTimer = setTimeout(() => {
           pressTimer = null;
           if (!pan || pan.moved) return;
           const at = { x: pan.x, y: pan.y };
-          pan = null; // the press became a menu, so the finger is no longer panning
+          pan = null;
           pressFired = true;
           canvas.dispatchEvent(new MouseEvent("contextmenu", {
             bubbles: true, cancelable: true, clientX: at.x, clientY: at.y,
           }));
         }, LONG_PRESS_MS);
       } else if (e.touches.length === 2) {
-        // A second finger cancels the pan rather than fighting it: the midpoint
-        // of a pinch drifts, and panning to it makes the sheet lurch. A handle
-        // drag ends for the same reason, keeping whatever range it had reached.
         pan = null;
         endHandleDrag();
         cancelPress();
@@ -6797,16 +4382,9 @@ function wireEvents() {
       const t = e.touches[0];
       const dx = t.clientX - pan.x;
       const dy = t.clientY - pan.y;
-      // Below the slop it is still a tap, and preventing default here would stop
-      // the click the browser is about to synthesise — which is what selects a
-      // cell.
       if (!pan.moved && Math.hypot(dx, dy) < TAP_SLOP) return;
-      // Past the slop it is a drag, so it is not a press however long it is
-      // held. A menu appearing mid-swipe would stop the sheet under the finger.
       cancelPress();
       pan.moved = true;
-      // Velocity for the glide, smoothed: a single frame's delta is noisy, and
-      // the last sample before release is the one that decides the throw.
       const now = performance.now();
       const dt = now - pan.lastT;
       if (dt > 0) {
@@ -6816,9 +4394,6 @@ function wireEvents() {
       pan.lastX = t.clientX;
       pan.lastY = t.clientY;
       pan.lastT = now;
-      // The sheet follows the finger: drag up and the content comes up, which
-      // means scrolling down. Raw pixels, like the wheel handler above, and
-      // without its damping — a finger is already 1:1 with the screen.
       state.scrollX = pan.sx - dx;
       state.scrollY = pan.sy - dy;
       clampScroll();
@@ -6832,27 +4407,15 @@ function wireEvents() {
   canvas.addEventListener(
     "touchend",
     (e) => {
-      // A handle drag ends here and nowhere else, and it must not also select:
-      // the click the browser synthesises where the finger lifts would land on
-      // whatever cell the handle was dragged to and collapse the range that was
-      // just built — the one outcome that makes the gesture useless.
       if (handleDrag) {
         endHandleDrag();
         cancelPress();
         e.preventDefault();
         return;
       }
-      // A pan must not also select. The browser synthesises a click where the
-      // finger lifts, so without this every swipe would move the selection to
-      // wherever the drag happened to end — scrolling a sheet would silently
-      // change which cell you were on.
       if (pan && pan.moved) e.preventDefault();
-      // The menu is open; the click the browser is about to synthesise would
-      // land on the document and close it again immediately.
       if (pressFired) { e.preventDefault(); pressFired = false; }
       cancelPress();
-      // A finger lifted while still moving throws the sheet, in proportion to
-      // how recently it was last seen moving.
       if (pan && pan.moved) {
         const idle = performance.now() - pan.lastT;
         const freshness = Math.max(0, 1 - idle / GLIDE_STALE_MS);
@@ -6872,18 +4435,6 @@ function wireEvents() {
 
   const onGridKey = async (e: KeyboardEvent): Promise<void> => {
     if (state.editing) return;
-    // Alt+Down is Excel's in-column pick list: the validation dropdown when the
-    // cell has one, and otherwise the text already entered in this column.
-    //
-    // It used to be the first of those only, and with no list to open the chord
-    // fell through to the plain ArrowDown below and **moved the selection down
-    // one row** — the second rebinding the design names. A chord that moves
-    // the cursor when the user asked for a list is the cheap kind of wrong
-    // (no undo needed) and still the expensive kind to live with, because it
-    // fires on the way to typing and the typing then lands a row late.
-    //
-    // `preventDefault` unconditionally, including when there is nothing to
-    // offer: falling through was the bug, and "no entries" is an answer.
     if (e.altKey && !e.ctrlKey && !e.metaKey && e.key === "ArrowDown") {
       if (validationChevron) openValidationMenu();
       else openColumnPickList();
@@ -6892,42 +4443,24 @@ function wireEvents() {
     }
     const mod = e.ctrlKey || e.metaKey;
 
-    // Alt+= — AutoSum. Outside the Ctrl/Cmd branch on purpose: Alt is not one
-    // of those, and putting it there meant the key never fired and the "="
-    // fell through to starting an edit.
     if (e.altKey && !mod && (e.key === "=" || e.key === "+")) {
       autoSum();
       e.preventDefault();
       return;
     }
 
-    // Alt+F8 — Excel's Macros window. Through the registry, so
-    // the mode's rules decide exactly as they do for the ribbon button.
     if (e.altKey && !mod && e.key === "F8") {
       if (!runRegisteredCommand("view.macros")) statusError("macros are not available here");
       e.preventDefault();
       return;
     }
 
-    // Alt+F11 — Excel's Visual Basic Editor; here the read-only VBA view, for
-    // every workbook, as in Excel.
     if (e.altKey && !mod && e.key === "F11") {
       runRegisteredCommand("developer.visual-basic");
       e.preventDefault();
       return;
     }
 
-    // Alt+PageUp/PageDown page sideways (Excel parity).
-    //
-    // **Outside the Ctrl/Cmd branch**, where it spent its life one nesting
-    // level too deep: inside `if (mod)` it answered only to Ctrl+Alt+PgUp/PgDn,
-    // so Excel's own binding did nothing at all and the feature was unreachable
-    // by the keys it documents. It sits with the other Alt
-    // shortcuts, which are out here for exactly the same reason — Alt is not
-    // one of `mod`, and Alt+= had already been moved for it.
-    //
-    // Placed before the branch rather than after, so Ctrl+Alt keeps paging
-    // sideways as it always did instead of falling through to the sheet switch.
     if (e.altKey && (e.key === "PageDown" || e.key === "PageUp")) {
       const v = wrap.clientWidth / state.zoom;
       state.scrollX += (e.key === "PageDown" ? 1 : -1) * Math.max(1, v - HW);
@@ -6937,40 +4470,25 @@ function wireEvents() {
       return;
     }
 
-    // Keyboard shortcuts.
     if (mod) {
-      // Ctrl+Arrow: jump to the data-edge (Excel block-jump).
       const ARROWS: Record<string, [number, number]> = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
       const arrow = ARROWS[e.key];
       if (arrow) {
-        // Jump from the travelling corner when extending, so a second
-        // Ctrl+Shift+Arrow carries on from where the first one reached rather
-        // than measuring again from the stationary active cell.
         const from = e.shiftKey ? state.anchor : state.sel;
         const to = JSON.parse(wasm.session_edge(state.sheet, from.row, from.col, arrow[0], arrow[1]));
         if (e.shiftKey) extend(to.row, to.col); else select(to.row, to.col);
         e.preventDefault(); return;
       }
-      // Ctrl+PageDown / PageUp switch sheets (Excel parity).
       if (e.key === "PageDown") { const n = JSON.parse(wasm.session_sheet_names()).length; if (state.sheet < n - 1) switchSheet(state.sheet + 1); e.preventDefault(); return; }
       if (e.key === "PageUp") { if (state.sheet > 0) switchSheet(state.sheet - 1); e.preventDefault(); return; }
       const k = e.key.toLowerCase();
-      // Ctrl+T creates a table over the selection, as in Excel.
       if (k === "t") { tableDialog(); e.preventDefault(); return; }
-      // Excel's Ctrl+` — show formulas instead of results.
       if (k === "`") { setViewOption("formulas"); e.preventDefault(); return; }
-      // Print the sheet, not the app: the grid is a canvas, so the browser's
-      // own print of this page would produce one clipped screenshot.
       if (k === "p") {
         e.preventDefault();
         printSheet();
         return;
       }
-      // Shift extends rather than collapses. Both of these called `select`
-      // unconditionally, so Ctrl+Shift+End — "select everything from here
-      // down", one of the most-used keys there is — threw the selection away
-      // and left a single cell. The sibling handlers a few lines up (Ctrl+arrow)
-      // and below (plain Home/End) both branch on it already.
       if (k === "home") {
         if (e.shiftKey) extend(0, 0); else select(0, 0);
         e.preventDefault(); return;
@@ -6980,14 +4498,8 @@ function wireEvents() {
         if (e.shiftKey) extend(b.rows - 1, b.cols - 1); else select(b.rows - 1, b.cols - 1);
         e.preventDefault(); return;
       }
-      // Ctrl+D / Ctrl+R: fill the selection down from its top row / right from
-      // its left column — the fastest way to copy a formula over a block.
       if (k === "d" && !e.shiftKey) { fillWithin("down"); e.preventDefault(); return; }
       if (k === "r" && !e.shiftKey) { fillWithin("right"); e.preventDefault(); return; }
-      // Excel's number-format shortcuts. These are muscle memory for anyone who
-      // uses a spreadsheet daily, and the codes are Excel's own — `0.00` for
-      // Number rather than something tidier, because a file saved here has to
-      // read the same as one saved there.
       if (e.shiftKey) {
         const NUMFMT: Record<string, string> = {
           "~": "General", "`": "General",
@@ -7001,19 +4513,6 @@ function wireEvents() {
         const code = NUMFMT[e.key] || NUMFMT[k];
         if (code) { setNumberFormat(code); e.preventDefault(); return; }
       }
-      // Ctrl+9 hides rows and Ctrl+0 hides columns in Excel. Zoom reset moved
-      // to Ctrl+Alt+0: a shortcut that does something *else* in Excel is worse
-      // than one that is missing, because the finger memory is already wrong.
-      //
-      // **That decision stands, and the menu was the thing that was wrong.**
-      // View ▸ Zoom ▸ 100% advertised `Ctrl+0` while the handler below bound
-      // that chord to hide-column, so the menu was teaching a user a keystroke
-      // that destroys the view instead of resetting it — a label promising one
-      // thing and delivering another is worse than either binding, because it
-      // is the app itself telling the user to press it. Overruling the rule
-      // above instead would trade a wrong label for a wrong *chord*, and the
-      // chord is the half that is already in an Excel user's fingers. The label
-      // now reads `Ctrl+Alt+0`, which is what actually resets the zoom.
       if (k === "0" && e.altKey) { setZoom(1); e.preventDefault(); return; }
       if (k === "9" && !e.shiftKey) {
         const r = effectiveRange();
@@ -7025,33 +4524,13 @@ function wireEvents() {
         tryEdit(() => wasm.session_hide_cols(state.sheet, r.c0, r.c1));
         e.preventDefault(); return;
       }
-      // Ctrl+K — Insert Hyperlink. The menu has advertised this all along
-      // without anything listening for it.
       if (k === "k") { hyperlinkDialog(); e.preventDefault(); return; }
-      // Ctrl+; stamps today's date, Ctrl+Shift+; the time. Both are *static*
-      // values, not TODAY()/NOW() — that is the whole point of them, and it is
-      // why they need no clock in the calc engine.
-      //
-      // **Both characters the key can send.** `Ctrl+Shift+;` does not arrive as
-      // `";"` — Shift changes the character, so the event carries `e.key === ":"`
-      // with `e.code === "Semicolon"` [measured]. The `e.shiftKey` branch three
-      // lines down was therefore unreachable from the moment it was written:
-      // the time stamp existed in full and no keystroke could ever reach it,
-      // which is why the design measured the chord as doing nothing. This is
-      // the whole class of bug that reading cannot see — the code is correct and
-      // the door to it is locked.
       if (e.key === ";" || e.key === ":") {
-        // Stamped as en-US Excel types them — `10/14/2026` and `3:07 PM` — so
-        // typed entry gives them Excel's own formats (m/d/yyyy, h:mm AM/PM);
-        // ISO text came out as `2026-10-14`. en-US because typed entry reads
-        // en-US; a locale's own short date follows with locale support.
         const now = hostNow();
         const h12 = now.getHours() % 12 || 12;
         const text = e.shiftKey
           ? `${h12}:${String(now.getMinutes()).padStart(2, "0")} ${now.getHours() < 12 ? "AM" : "PM"}`
           : `${now.getMonth() + 1}/${now.getDate()}/${now.getFullYear()}`;
-        // Excel widens a default-width column for the stamp rather than
-        // showing #####, in the same undo step.
         tryEdit(() => {
           const mark = undoMark();
           wasm.session_set_cell(state.sheet, state.sel.row, state.sel.col, text);
@@ -7059,112 +4538,41 @@ function wireEvents() {
         });
         e.preventDefault(); return;
       }
-      // Ctrl+1 — Format Cells, the shortcut every spreadsheet user already has
-      // in their fingers.
       if (k === "1" && !e.shiftKey) { formatCellsDialog(); e.preventDefault(); return; }
-      // Ctrl+Alt+V — Paste Special, as everywhere else.
       if (k === "v" && e.altKey) { pasteSpecialDialog(); e.preventDefault(); return; }
       if (k === "b") { toggleBold(); e.preventDefault(); return; }
       if (k === "i") { toggleItalic(); e.preventDefault(); return; }
-      // Ctrl+Shift+U is Excel's "expand the formula bar", and it used to fall
-      // into the line below and **underline the selection** instead. That is
-      // the rebinding this file already argues against twice (Ctrl+9/0,
-      // Ctrl+Shift+L), and it was the worst-behaved instance of it: the chord
-      // an Excel user presses to *see more of a formula* silently changed the
-      // document's formatting, so the cost was an undo plus a moment spent
-      // wondering what had just been typed. The design recorded it as doing
-      // nothing, because an underline on an empty cell is invisible — the
-      // measurement was right about the user's experience and wrong about the
-      // model, which is the more expensive half.
       if (k === "u" && e.shiftKey) { toggleFormulaBarExpanded(); e.preventDefault(); return; }
       if (k === "u") { toggleUnderline(); e.preventDefault(); return; }
-      // Excel's Ctrl+Shift+O — select every cell on the sheet carrying a note,
-      // so "where did I leave comments?" is one keystroke instead of a scroll.
       if (e.shiftKey && k === "o") { selectCommentedCells(); e.preventDefault(); return; }
       if (e.shiftKey && (k === "7" || k === "&")) { toggleBorder(); e.preventDefault(); return; }
-      // Excel's Ctrl+Shift+L is Toggle Filter, and it is among the most-used
-      // chords in daily spreadsheet work. It used to left-align here, borrowed
-      // from Word — so the one key an Excel user hits without thinking made a
-      // silent formatting change and no filter. The rule this repository
-      // already states for Ctrl+9/0 applies with more force: a shortcut that
-      // does something *else* in the app being migrated from is worse than one
-      // that is missing, because the finger memory is already wrong.
       if (e.shiftKey && k === "l") { toggleFilter(); e.preventDefault(); return; }
-      // Centre and right keep theirs: neither chord means anything in Excel, so
-      // neither can contradict it. Left-align has no chord rather than a made-up
-      // one — it is a toolbar button, and inventing a key to restore symmetry
-      // would be inventing exactly the problem above.
       if (e.shiftKey && (k === "e" || k === "r")) {
         setAlign(k === "e" ? "center" : "right"); e.preventDefault(); return;
       }
-      if (e.key === " ") { if (e.shiftKey) ctrlA(); else selectColsSpan(); e.preventDefault(); return; } // Ctrl+Space cols; Ctrl+Shift+Space all
+      if (e.key === " ") { if (e.shiftKey) ctrlA(); else selectColsSpan(); e.preventDefault(); return; }
       if (k === "a") { ctrlA(); e.preventDefault(); return; }
-      // Ctrl+Shift+F is Excel's Format Cells (on its Font tab). It used to fall
-      // into the `k === "f"` line below and open the **find bar** — a second
-      // route to a dialog Ctrl+F already opens, paid for with the one chord a
-      // migrating user presses to change a font. Nothing is lost by moving it:
-      // Ctrl+F still finds, and Ctrl+Shift+F was never a second finder anybody
-      // reached for on purpose. The dialog opens on its own first tab rather
-      // than on Font — `formatCellsDialog()` takes no tab argument, and
-      // inventing one is a change to `editor.dialogs.js`, not to a chord.
       if (k === "f" && e.shiftKey) { formatCellsDialog(); e.preventDefault(); return; }
       if (k === "f") { openFind(); e.preventDefault(); return; }
-      // Ctrl+H is Excel's Replace. Every piece of it already existed —
-      // #replace-input, #replace-all, session_replace_all — reachable only
-      // by opening Find and tabbing across, which is not the shortcut.
       if (k === "h") { openReplace(); e.preventDefault(); return; }
-      if (k === "g") { goToDialog(); e.preventDefault(); return; } // Go To dialog
-      if (e.key === "F3") { openNameManager(); e.preventDefault(); return; } // Name Manager
+      if (k === "g") { goToDialog(); e.preventDefault(); return; }
+      if (e.key === "F3") { openNameManager(); e.preventDefault(); return; }
       if (k === "z" && !e.shiftKey) { doUndo(); e.preventDefault(); return; }
       if (k === "y" || (k === "z" && e.shiftKey)) { doRedo(); e.preventDefault(); return; }
-      // The document's own format, not `.xlsx` regardless. `doSave` is the raw
-      // Excel path: it ignored what was opened, never asked `session_save_loss()`
-      // — whose binding says the sentence must be said *before* the download,
-      // because afterwards the file is already on disk — set no status, and had
-      // no `catch`, so inside this async listener a throw became an unhandled
-      // rejection and a failed save produced neither a file nor a message.
-      //
-      // The File menu already named the hazard: its first Download entry is
-      // "Same format as opened", because the others are conversions, and a
-      // conversion chosen by accident is how a `.csv` comes back as a package
-      // under its own name. Ctrl+S is the save nobody opens a menu for, and it
-      // was the one doing the converting.
       if (k === "s") {
         e.preventDefault();
         await saveAs("native");
         return;
       }
-      // **`Ctrl+O` and `Ctrl+N` were not bound at all**.
-      //
-      // The browser's own Open-file and New-window dialogs took them. In a
-      // desktop window that is plainly wrong; in a tab it is still not what
-      // somebody inside a spreadsheet means by either chord. They route to the
-      // same two File menu entries rather than to their own implementations, so
-      // a capability that hides the menu item hides the chord with it — the
-      // `Ctrl+S` reasoning above, applied to its neighbours.
       if (k === "o" || k === "n") {
         e.preventDefault();
-        // Through `runCommand`, not through a second implementation. The id is
-        // the same one the File menu entry carries, so a capability that hides
-        // the entry refuses the chord too — `runCommand` returns false rather
-        // than acting — and New keeps its confirmation, which is the whole
-        // reason it must not be reimplemented here: it is the most destructive
-        // verb in the application.
         runCommand(k === "o" ? "file.open" : "file.new");
         return;
       }
       if (k === "c") { await doCopy(); e.preventDefault(); return; }
       if (k === "x") { await doCut(); e.preventDefault(); return; }
       if (k === "v" && e.shiftKey) { doPasteMode("values"); e.preventDefault(); return; }
-      // Ctrl+V is *not* handled here. Letting the browser raise its own
-      // `paste` event is what puts `clipboardData` in our hands, and that is
-      // the only way to read the `text/html` flavour without asking for
-      // clipboard-read permission. The listener below does the work.
       if (k === "v") { return; }
-      // Ctrl+Shift+"+" inserts rows/columns, Ctrl+"-" deletes them (Excel).
-      // "+" arrives as key "+" or as "=" with Shift depending on the layout.
-      // Whole rows or columns go straight through; a cell selection asks how,
-      // as Excel does.
       if ((e.key === "+" || (k === "=" && e.shiftKey))) {
         if (state.selKind === "cells") insertDeleteDialog(true); else insertLines();
         e.preventDefault(); return;
@@ -7173,31 +4581,9 @@ function wireEvents() {
         if (state.selKind === "cells") insertDeleteDialog(false); else deleteLines();
         e.preventDefault(); return;
       }
-      // Ctrl+Backspace — scroll the view back to the active cell (Excel).
-      //
-      // This is the one binding in the file that had to be added rather than
-      // merely corrected. Unbound, the chord fell out of this branch and into
-      // the `switch` below, where `case "Backspace"` **clears the selection's
-      // contents**: a user who scrolled away, pressed the chord Excel gives
-      // them for "take me back", and got their data deleted at a cell they
-      // could not even see. A missing shortcut does nothing; an unbound chord
-      // that lands on a destructive one is worse than missing, and it is worse
-      // precisely because the user believes they pressed something safe.
-      //
-      // `ensureVisible()` with no arguments is the active cell, and it is the
-      // same call every other jump in the editor makes — the name box, find,
-      // and a peer's cursor all reach the same scroll offsets through it, so
-      // this cannot land somewhere they would not. `draw()` is its companion:
-      // `ensureVisible` only moves `state.scrollX/Y`, it paints nothing.
-      // Nothing about the selection changes, which is Excel's behaviour too —
-      // the view moves to the cell, not the cell to the view.
       if (e.key === "Backspace") { ensureVisible(); draw(); e.preventDefault(); return; }
     }
 
-    // A Shift-step continues from the corner that is travelling — which is
-    // `state.anchor` (see `extend`) — while a plain step moves the active cell.
-    // After a plain `select` the two are the same cell, so this is only ever
-    // different mid-extension, which is exactly when it matters.
     const move = (dr: number, dc: number): void => {
       if (e.shiftKey) {
         const to = stepFrom(state.anchor.row, state.anchor.col, dr, dc);
@@ -7207,14 +4593,6 @@ function wireEvents() {
         select(to.row, to.col);
       }
     };
-    // **End mode** (Excel): `End` on its own arms it and moves nothing; the next
-    // arrow jumps to the edge of the data block, and `End` then `Home` goes to
-    // the last used cell. It is how a keyboard user crosses a large sheet
-    // without holding a modifier, and it was the one navigation idiom missing.
-    //
-    // Handled before the switch below, because armed `End` changes what the
-    // *next* key means — and because arming it must not also move the cursor,
-    // which is what `End` used to do.
     if (state.endMode && !e.ctrlKey && !e.metaKey && !e.altKey) {
       const JUMPS: Record<string, [number, number]> = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
       const jump = JUMPS[e.key];
@@ -7227,7 +4605,6 @@ function wireEvents() {
         return;
       }
       if (e.key === "Home") {
-        // Excel's End,Home — the bottom-right of the used range.
         setEndMode(false);
         const b = usedBounds();
         const at = { r: Math.max(0, b.rows - 1), c: Math.max(0, b.cols - 1) };
@@ -7235,8 +4612,6 @@ function wireEvents() {
         e.preventDefault();
         return;
       }
-      // Anything else cancels it, as in Excel — an armed mode that survives an
-      // unrelated keystroke fires on a later arrow the user has forgotten about.
       if (e.key !== "End" && e.key !== "Shift") setEndMode(false);
     }
     switch (e.key) {
@@ -7247,17 +4622,10 @@ function wireEvents() {
       case "ArrowRight": move(0, 1); e.preventDefault(); break;
       case "Tab": tabStep(e.shiftKey); e.preventDefault(); break;
       case "Home": if (e.shiftKey) extend(state.anchor.row, 0); else select(state.sel.row, 0); e.preventDefault(); break;
-      // **`End` alone arms End mode and moves nothing**, which is what Excel
-      // does. It used to jump to the last used column — which is Excel's
-      // *`End` then `Right`*, so the shortcut existed while the mode it belongs
-      // to did not, and the two-key idiom a spreadsheet user has in their
-      // fingers did nothing.
       case "End": setEndMode(!state.endMode); e.preventDefault(); break;
       case "PageDown": { const p = Math.max(1, geo.rows - 1); move(p, 0); e.preventDefault(); break; }
       case "PageUp": { const p = Math.max(1, geo.rows - 1); move(-p, 0); e.preventDefault(); break; }
       case "Backspace": case "Delete":
-        // A selected chart is what Delete acts on, as in Excel — the cells
-        // under it are not selected and must not be cleared instead.
         if (chartSel && chartSel.sheet === state.sheet) {
           const cs = chartSel;
           tryEdit(() => wasm.session_delete_chart(cs.sheet, cs.index));
@@ -7271,29 +4639,22 @@ function wireEvents() {
         e.preventDefault();
         break;
       case "F2": {
-        if (e.shiftKey) editNote(); // Shift+F2 → a note, in place
+        if (e.shiftKey) editNote();
         else startInline(undefined, true);
         e.preventDefault(); break;
       }
-      // Plain F5 is Go To — Excel's dialog, not the name box.
-      // Alt+F5 refreshes the pivot under the cursor and Ctrl+Alt+F5 refreshes
-      // every one, both Excel's bindings.
       case "F5":
         if (e.altKey && (e.ctrlKey || e.metaKey)) refreshAllPivots();
         else if (e.altKey) refreshPivotHere();
         else goToDialog();
         e.preventDefault();
         break;
-      // Shift+F4 repeats the last Find (Excel's Find Next), Ctrl+Shift+F4
-      // searches backwards — with the dialog closed, as in Excel.
       case "F4":
         if (e.shiftKey && !e.altKey) { findStep(e.ctrlKey || e.metaKey ? -1 : 1); e.preventDefault(); }
         break;
-      // Shift+F3 is Insert Function; Ctrl+F3 is above.
       case "F3":
         if (e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey) { insertFunctionDialog(); e.preventDefault(); }
         break;
-      // F9 recalculates, F11 (Shift) adds a sheet — both Excel's.
       case "F9":
         recalculateNow();
         e.preventDefault();
@@ -7305,7 +4666,7 @@ function wireEvents() {
           e.preventDefault();
         }
         break;
-      case " ": if (e.shiftKey) selectRowsSpan(); else startInline(" "); e.preventDefault(); break; // Shift+Space → whole rows
+      case " ": if (e.shiftKey) selectRowsSpan(); else startInline(" "); e.preventDefault(); break;
       case "Escape":
         if (painter) { setPainter(null); status.textContent = "format painter off"; e.preventDefault(); }
         else if (clipMarch) { stopMarch(); e.preventDefault(); }
@@ -7317,68 +4678,34 @@ function wireEvents() {
   };
   canvas.addEventListener("keydown", onGridKey);
 
-  // --- The IME host (see `armImeHost`) ---------------------------
-  //
-  // A keystroke the input method owns is nobody else's. Without this the
-  // Enter that confirms a conversion also committed the cell and moved down,
-  // the Escape that discards a preedit also cancelled the edit, and on macOS —
-  // where the keystroke that *starts* a composition arrives as `key: "n"` with
-  // keyCode 229 — the grid opened an edit with a Latin "n" in it before the
-  // composition began. One guard, at the top of the dispatch, for every
-  // handler in the editor: the grid's, the editing surfaces', the dialogs'
-  // (an IME in the Find box has the same Enter), and the document-level
-  // shortcuts. Scoped to this editor's own tree, so an embedding page's
-  // handlers are not this editor's to silence.
   window.addEventListener("keydown", (e) => {
     if (!imeOwnsKey(e)) return;
     if (!e.composedPath().includes(mistySheetsRoot)) return;
     e.stopImmediatePropagation();
   }, { capture: true, signal: editorSignal() });
-  // Every route that gives the grid its keyboard ends in `canvas.focus()` or a
-  // click on it; both arrive here and hand focus to the host.
   canvas.addEventListener("pointerdown", (e) => {
     lastPointerTouch = e.pointerType === "touch" || e.pointerType === "pen";
   }, true);
   canvas.addEventListener("focus", () => { if (!state.editing) armImeHost(); });
-  // Focus leaving for anywhere else disarms it; a window losing focus does
-  // not move `activeElement`, so alt-tabbing away and back keeps it armed.
   inline.addEventListener("blur", () => {
     if (!imeArmed) return;
     setTimeout(() => { if (imeArmed && !editSurface && activeEl() !== inline) disarmImeHost(); }, 0);
   });
-  // While armed, the host's keystrokes are the grid's — the same two handlers,
-  // in the same order, as on the canvas. Registered before the editing
-  // surfaces' own listener, which is told to leave this event alone: the grid
-  // may open an edit while answering it (F2, a printable key), and the edit's
-  // F2 handler must not then toggle the mode of an edit one keystroke old.
   inline.addEventListener("keydown", (e) => {
     if (editSurface || !imeArmed) return;
     gridKeyEvent = e;
     if (!onGridMenuKey(e)) onGridKey(e);
   });
-  // A composition that starts on the idle host opens the edit around it.
-  // Nothing is assigned and focus does not move: the preedit is already in
-  // the editor, and the editor is already on the cell.
   inline.addEventListener("compositionstart", () => {
     if (!editSurface && imeArmed) beginEdit(inline, inline.value);
   });
-  // An edit the cell refused (read-only, protected, pivot) leaves whatever the
-  // IME committed in the hidden host; it is not a value and must not become
-  // the start of the next one.
   inline.addEventListener("compositionend", () => {
     setTimeout(() => { if (!editSurface && imeArmed) inline.value = ""; }, 0);
   });
 
-  // Both editing surfaces share one set of handlers: the in-cell editor and the
-  // formula bar behave identically (autocomplete, Escape reverts, Enter commits
-  // and advances, Tab commits and moves right), because they are two views of
-  // the same edit session.
   for (const surface of [inline, fInput]) {
     surface.addEventListener("input", (e) => {
       const ie = e as InputEvent;
-      // Typing in the formula bar with no edit open starts one. So does text
-      // that reaches the idle IME host without a keystroke the grid saw — the
-      // emoji panel, dictation — as it starts an edit in Excel.
       if (!editSurface) {
         beginEdit(surface, surface.value);
         if (!editSurface && surface === inline) {
@@ -7387,38 +4714,25 @@ function wireEvents() {
         }
       }
       surface.classList.remove("invalid");
-      // Typing anything ends point mode and leaves the reference it built in
-      // place — a programmatic value change (insertRef) fires no input event,
-      // so this only trips on real keystrokes.
       pointMode = null;
-      // Only on a typed character: a deletion is the user taking the
-      // suggestion back, and completing again would undo their Backspace. A
-      // composition's text belongs to the input method until it commits.
       if (ie.inputType === "insertText" && !ie.isComposing) completeCellValue(surface);
       mirrorEdit();
       showAutocomplete();
       updateSignatureTip();
       updateRefSpans();
     });
-    // Moving the caret changes which argument you are in, without changing the
-    // text — keyup and click are when the new position is readable.
     surface.addEventListener("keyup", (e) => {
       if (e.key.startsWith("Arrow") || e.key === "Home" || e.key === "End") updateSignatureTip();
     });
     surface.addEventListener("click", () => updateSignatureTip());
     surface.addEventListener("keydown", (e) => {
-      // The grid answered this one on the idle IME host's behalf.
       if (e === gridKeyEvent) return;
-      // Autocomplete navigation takes priority when its menu is open.
       if (acState) {
         if (e.key === "ArrowDown") { acState.idx = (acState.idx + 1) % acState.matches.length; renderAutocomplete(); e.preventDefault(); return; }
         if (e.key === "ArrowUp") { acState.idx = (acState.idx - 1 + acState.matches.length) % acState.matches.length; renderAutocomplete(); e.preventDefault(); return; }
         if (e.key === "Enter" || e.key === "Tab") { acceptAutocomplete(); e.preventDefault(); return; }
         if (e.key === "Escape") { hideAutocomplete(); e.preventDefault(); return; }
       }
-      // F2 toggles Enter/Point and Edit mode, as in Excel:
-      // in Edit mode the arrows move the caret through the text instead of
-      // inserting references into the middle of the formula.
       if (e.key === "F2" && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) {
         editMode = editMode === "Edit" ? "Enter" : "Edit";
         pointMode = null;
@@ -7426,50 +4740,29 @@ function wireEvents() {
         e.preventDefault();
         return;
       }
-      // Arrow keys build a reference when the caret sits where one may go
-      // (point mode); everywhere else they move the text caret as usual.
       const step = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
       if (step && editMode !== "Edit" && (pointMode || refAcceptable())) {
         if (pointStep(step[0], step[1], e.shiftKey)) { e.preventDefault(); return; }
       }
-      // Ctrl+Shift+U mid-edit, from either surface, as in Excel: the grid's
-      // key handler never sees a key typed into an editor, so it is answered
-      // here too. The edit and the focus stay where they are.
       if ((e.ctrlKey || e.metaKey) && e.shiftKey && !e.altKey && (e.key === "U" || e.key === "u")) {
         toggleFormulaBarExpanded();
         e.preventDefault();
         return;
       }
       if (e.key === "F4") { if (cycleAnchors()) e.preventDefault(); }
-      // Alt+Enter breaks the line inside the cell instead of committing.
-      //
-      // This used to be `&& surface === inline`, because "the formula bar is a
-      // single line" — true of an `<input>` and false the moment an earlier
-      // change stopped it being one. Excel takes Alt+Enter in the formula bar,
-      // and the bar and the in-cell editor hold the same text, so refusing it
-      // in one of the two places that edit a cell was an inconsistency the
-      // markup imposed rather than a decision anybody made.
       else if (e.key === "Enter" && e.altKey) {
         e.preventDefault();
         const at = surface.selectionStart;
         surface.value = surface.value.slice(0, at) + "\n" + surface.value.slice(surface.selectionEnd);
         surface.setSelectionRange(at + 1, at + 1);
         mirrorEdit();
-        // Only the in-cell editor is positioned over a cell; the bar is not.
         if (surface === inline) positionInline();
-        // A programmatic value change does not scroll a textarea to its caret,
-        // so the new line could open below the expanded bar's last visible one.
         else keepCaretInView(surface);
         updateRefSpans();
       }
-      // Ctrl+Enter fills the whole selection with the entry, as in Excel.
       else if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { commitToSelection(surface.value); e.preventDefault(); }
       else if (e.key === "Enter") { commit(surface.value, true); e.preventDefault(); }
       else if (e.key === "Escape") { cancelEdit(); e.preventDefault(); }
-      // Excel's "enter mode": while *typing a fresh value*, an arrow commits and
-      // moves. It must not while amending an existing value (the arrows move the
-      // caret) or mid-formula (they pick references), which is what `editMode`
-      // and the leading `=` distinguish.
       else if (
         editMode === "Enter" &&
         !surface.value.trim().startsWith("=") &&
@@ -7483,31 +4776,20 @@ function wireEvents() {
         e.preventDefault();
       }
       else if (e.key === "Tab") {
-        // Shift+Tab while editing moves left, which it previously could not.
         const step = () => tabStep(e.shiftKey);
         if (commit(surface.value, false, "user", { after: step })) step();
         e.preventDefault();
       }
     });
   }
-  // Clicking into the formula bar opens an edit on the active cell, so a click
-  // there is the same gesture as F2 in the grid. Clicking it *during* an in-cell
-  // edit hands that same edit over — the text is already mirrored, so only the
-  // surface changes and the cell keeps showing what is typed.
   fInput.addEventListener("focus", () => {
     if (!editSurface) beginEdit(fInput);
     else if (editSurface === inline) editSurface = fInput;
   });
-  // Leaving the formula bar commits, as Excel does. Two paths must not: handing
-  // the edit back to the in-cell editor, and clicking a cell to pick a
-  // reference (that path calls preventDefault, so no blur fires at all — the
-  // formulaRefDrag guard is belt and braces).
   fInput.addEventListener("blur", (e) => {
     if (e.relatedTarget === inline || formulaRefDrag) return;
     if (editSurface === fInput) commit(fInput.value, false);
   });
-  // Name box: Enter jumps to the typed cell/range; Escape reverts. Focus selects
-  // all so it's ready to retype.
   cellRef.addEventListener("focus", () => cellRef.select());
   cellRef.addEventListener("keydown", (e) => {
     if (e.key === "Enter") { gotoName(cellRef.value); canvas.focus(); updateNameBox(); e.preventDefault(); }
@@ -8041,16 +5323,8 @@ function bindElements(): void {
   ctx = canvas.getContext("2d")!;
 }
 
-
 async function main() {
   bindElements();
-  // The document lives in wasm memory and nowhere else — no autosave, no draft.
-  // Closing the tab, reloading, or pressing Back discarded it without a word.
-  //
-  // The browser decides the wording and ignores any we supply; all a page can
-  // do is say that there is something to lose. Nothing is shown when the
-  // document is clean, so this never becomes the dialog everybody clicks
-  // through without reading.
   window.addEventListener("beforeunload", (e) => {
     if (!isDirty()) return;
     e.preventDefault();
@@ -8060,18 +5334,8 @@ async function main() {
   initCommandPolicy();
   initDialogs();
   wasm = wasmModule;
-  // Resolved against **this module**, not the page. A bare relative string is
-  // resolved against the document, so the binary was fetched from wherever the
-  // host's HTML happened to live — which worked only while the page sat beside
-  // the engine, and 404'd the moment an example in another directory embedded
-  // it. `import.meta.url` is the whole reason a bundler can emit this as an
-  // asset and still have it found.
   await warmSheetsEngine();
 
-  // Which region's glyphs a Han character in a Latin-font cell is drawn with —
-  // Excel takes it from the system locale; a browser's nearest is its
-  // language. Anything that is not Chinese or Korean keeps the engine's
-  // default, Japanese.
   try {
     wasm.set_cjk_default_region(navigator.language || "");
   } catch {}
@@ -8080,32 +5344,11 @@ async function main() {
   ROW_H = wasm.default_row_px();
   readColors();
   wasm.session_new();
-  // Before anything is evaluated: nothing volatile works until the host has
-  // handed the engine a clock.
   syncClock(true);
   wireEvents();
-  // Toolbar controls get command ids from their element ids (`tb-bold` →
-  // `toolbar.bold`), so a host hides a button by name rather than by reaching
-  // into the shadow root with a selector that will move.
   for (const node of qsa("[id^='tb-']")) {
     if (!node.dataset.mistySheetsCommand) node.dataset.mistySheetsCommand = `toolbar.${node.id.slice(3)}`;
   }
-  // There is no `header.open` any more. The branding strip's folder button was
-  // a second route to `File ▸ Open` sitting in the one region that should carry
-  // identity and document state only, and in desktop chrome — where the strip
-  // is not drawn — it left `listCommands()` naming a command with nothing to
-  // click. Both the button and the id went; the capability is `File ▸ Open`'s
-  // and the operating system's own menu bar.
-  //
-  // Tooltips are the toolbar's only text, so they are what a translated
-  // toolbar translates. The English one is kept as the fallback.
-  //
-  // Read from `data-tip` as well as `title`: the custom tooltip layer runs
-  // first and *moves* `title` onto `data-tip` to suppress the native bubble,
-  // so by the time this ran only the handful of nodes outside its reach still
-  // had a `title` at all. Sixty-four of the seventy-five tooltips were
-  // therefore never registered for translation, and `tip.*` — a documented
-  // part of the SDK's localization surface — silently did nothing for them.
   for (const node of qsa("[title], [data-tip]")) {
     if (!node.dataset.mistySheetsTip) node.dataset.mistySheetsTip = node.dataset.tip || node.title;
   }
@@ -8149,18 +5392,11 @@ async function main() {
   }
   renderTabs();
   resize();
-  // The status bar's zoom controls. After `resize()`, so the first readout is
-  // drawn from the zoom the grid is actually laid out at.
   wireZoom();
-  // Customize Status Bar, the lock indicators, message expiry and the tab-row
-  // splitter.
   wireStatusBar();
-  // The command rules, once the menus exist and the toolbar has reflowed.
   if (readOnly()) setReadOnly(true);
   else applyCommandRules();
 
-  // Start the ribbon shell and watch `.grid-wrap` so the canvas
-  // stays sized to its container as the ribbon, banners, or host pane resize.
   const syncGrid = () => {
     if (!hasSheetsRoot()) return;
     const gridWrap = qs<HTMLElement>(".grid-wrap");
@@ -8194,42 +5430,13 @@ async function main() {
     clearTimeout(settle1);
     clearTimeout(settle2);
   }, { once: true });
-  // The version is a fact about the build, not the document: it is kept on the
-  // element (the readiness signal hosts and gates wait on) and in Help ▸ About,
-  // never drawn in the status bar.
   status.textContent = "";
   status.dataset.engine = wasm.version();
 
-  // Give the grid the keyboard.
-  //
-  // Every grid shortcut is bound on the canvas, so all of them needed it to be
-  // focused, and nothing ever focused it: the editor opened with focus on
-  // `<body>` and Ctrl/Cmd+A, Ctrl/Cmd+X, the arrows and the rest did nothing
-  // until the user happened to click a cell. On macOS Cmd+A ran the browser's
-  // own select-all over the page instead, which is how it was found. The 53
-  // `canvas.focus()` calls that put focus *back* after a dialog were all there;
-  // the one that puts it there to begin with was missing.
-  //
-  // Only when nothing else has it, and only when this *is* the page.
-  //
-  // The `activeElement` check alone could never do that second part. Inside an
-  // iframe it asks about the iframe's **own** document, where nothing is
-  // focused, so it passed every time — and focusing the canvas made the parent
-  // browser scroll the frame into view. On the landing page, which embeds the
-  // editor below the fold, that scrolled the hero off the top: every visitor
-  // arrived to a page whose headline, badge and opening line had been pushed
-  // out of sight by the demo underneath them. The intent below was written
-  // down and not implemented.
-  //
-  // `window.top === window` is the question that was actually meant. An embed
-  // waits to be clicked, the way any widget in someone else's page should.
-  // `preventScroll` is belt as well as braces: it keeps a later focus from
-  // moving a host page even if this runs somewhere unforeseen.
   const isTopLevel = (() => {
     try {
       return window.top === window;
     } catch {
-      // A cross-origin parent throws on access, which is itself the answer.
       return false;
     }
   })();
@@ -8237,10 +5444,6 @@ async function main() {
     canvas.focus({ preventScroll: true });
   }
 
-  // **Before the first paint, so a file that opens with `TODAY()` in it shows
-  // today**. Without this the first thing a user sees is a date
-  // formula reading 1899-12-30, corrected only by an edit they had no reason to
-  // make.
   syncVolatileClock();
 }
 
@@ -8273,6 +5476,4 @@ export {
   setCommentAuthor,
   toggleFilter,
 };
-
-
 

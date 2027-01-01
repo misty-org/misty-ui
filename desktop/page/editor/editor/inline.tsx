@@ -1,17 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Inline additions: the `textColor` mark (a token palette that holds up in light and dark)
-// and the `dateMention` node (an inline date chip). Both are part of the file format: names
-// and attrs are fixed.
 import { Mark, Node, mergeAttributes } from "@tiptap/core";
 import { NodeViewWrapper, ReactNodeViewRenderer, type ReactNodeViewProps } from "@tiptap/react";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { Ic } from "../icons";
 import { createStore, useStore } from "../lib/store";
 
-// ---------- text colour ----------
-
-/** Text colours: the tone tokens (`--<tone>-fg`), AA on the page in both themes. */
 export const TEXT_COLORS = ["gray", "red", "amber", "green", "blue", "purple", "pink"] as const;
 export type TextColor = (typeof TEXT_COLORS)[number];
 export const COLOR_NAME: Record<TextColor, string> = { gray: "Gray", red: "Red", amber: "Amber", green: "Green", blue: "Blue", purple: "Purple", pink: "Pink" };
@@ -51,11 +45,7 @@ export const TextColorMark = Mark.create({
   },
 });
 
-
-// ---------- date mention ----------
-
 export const ISO = /^\d{4}-\d{2}-\d{2}$/;
-// The date picker loads when a chip is opened.
 const DatePopover = lazy(() => import("./pickers").then((m) => ({ default: m.DatePopover })));
 export const isoDate = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 export const addDays = (d: Date, n: number) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
@@ -64,7 +54,6 @@ const parseIso = (s: string) => {
   return new Date(y, m - 1, d);
 };
 
-/** "Today", "Tomorrow", "Yesterday", "Nov 24", or "Nov 24, 2027" in another year. */
 export function dateLabel(iso: string, now = new Date()): string {
   if (!ISO.test(iso)) return iso || "Date";
   const d = parseIso(iso);
@@ -78,7 +67,6 @@ export function dateLabel(iso: string, now = new Date()): string {
 }
 export const dateLong = (iso: string) => (ISO.test(iso) ? parseIso(iso).toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" }) : iso);
 
-/** A chip whose date picker should open (just inserted from "Pick a date…"). */
 export const datePickStore = createStore<number | null>(null);
 
 function DateView({ node, updateAttributes, editor, getPos, deleteNode }: ReactNodeViewProps) {
@@ -133,7 +121,6 @@ function DateView({ node, updateAttributes, editor, getPos, deleteNode }: ReactN
     </NodeViewWrapper>
   );
 }
-
 
 export const DateMention = Node.create({
   name: "dateMention",

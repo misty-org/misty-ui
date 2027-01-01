@@ -1,52 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
-// The direct-manipulation crop: the rectangle you keep, the region you cut, and
-// the arithmetic that turns a dragged grip into a pair of crop fractions.
-//
-// Crop used to be a numeric dialog — the canonical example in this repository of
-// building what the engine binding offered instead of what the user expects —
-// and the chrome below is what replaced it. It lives beside `objectSnap.mjs`
-// rather than inside `main.js` for the reason `module_seams.test.mjs` states for
-// `tableCommands.mjs`: the clamping rule ("no crop may keep less than 8% of an
-// axis, and no edge may cross its opposite") reached the application only
-// through closures over editor state, so the only way to ask it a question was a
-// browser and a picture. It is now a node question (`object_crop_chrome.test.mjs`).
-//
-// Cost: `cropFromDrag` is O(1). `paintCropChrome` builds a fixed 13 elements
-// (outline + 4 dim strips + kept rect + readout + 8 grips) regardless of
-// document size, which is the budget a per-pointer-move repaint
-// has to meet.
-//
-// ## What a crop session is
-//
-// Entering crop mode does not change the document. The image keeps its outline,
-// the region that will be removed is dimmed, and eight grips on the kept
-// rectangle are dragged to adjust it. Enter (or the bar's Apply, or clicking
-// away) commits ONE `SetImageCrop`; Esc cancels with no change at all.
-//
-// `setImageCrop`'s insets are fractions of the SOURCE image, and the engine
-// returns the crop the document was authored with — so entering crop mode is a
-// refinement of the existing intent, not a blind replacement of it.
 
 import { editorSignal } from "./domRoot";
 
-/** The smallest keep-fraction of the image per axis, so a crop can't collapse it. */
 export const MIN_CROP_KEEP = 0.08;
 
-/** Which edges each grip moves. Index is the engine handle kind, clockwise from
- *  NW: NW, N, NE, E, SE, S, SW, W. */
 const MOVES: ReadonlyArray<{ left: boolean; right: boolean; top: boolean; bottom: boolean }> = [
-  { left: true, right: false, top: true, bottom: false }, // NW
-  { left: false, right: false, top: true, bottom: false }, // N
-  { left: false, right: true, top: true, bottom: false }, // NE
-  { left: false, right: true, top: false, bottom: false }, // E
-  { left: false, right: true, top: false, bottom: true }, // SE
-  { left: false, right: false, top: false, bottom: true }, // S
-  { left: true, right: false, top: false, bottom: true }, // SW
-  { left: true, right: false, top: false, bottom: false }, // W
+  { left: true, right: false, top: true, bottom: false },
+  { left: false, right: false, top: true, bottom: false },
+  { left: false, right: true, top: true, bottom: false },
+  { left: false, right: true, top: false, bottom: false },
+  { left: false, right: true, top: false, bottom: true },
+  { left: false, right: false, top: false, bottom: true },
+  { left: true, right: false, top: false, bottom: true },
+  { left: true, right: false, top: false, bottom: false },
 ];
 
-/** @typedef {{l: number, t: number, r: number, b: number}} Crop source-rectangle
- *  insets, each a fraction of the source image. */
 export interface Crop {
   l: number;
   t: number;
@@ -74,23 +42,6 @@ export interface KeptRect {
 
 export type PlacedBox = [number, number, number, number];
 
-/**
- * The crop a grip drag produces.
- *
- * Each moving edge is clamped twice: it may not pass the image bound (a
- * negative inset), and it may not come within `MIN_CROP_KEEP` of its opposite
- * edge. Both clamps are per-edge and independent, which is what lets a corner
- * drag run one edge into its limit while the other keeps moving — the
- * alternative, rejecting the whole sample, makes a corner grip stick.
- *
- * O(1).
- *
- * @param {Crop} startCrop the crop when the grip was pressed
- * @param {number} handleKind 0..7, clockwise from NW
- * @param {number} dxFraction pointer dx as a fraction of the placed box width
- * @param {number} dyFraction pointer dy as a fraction of the placed box height
- * @returns {Crop}
- */
 export function cropFromDrag(startCrop: Crop, handleKind: number, dxFraction: number, dyFraction: number): Crop {
   const moves = MOVES[handleKind];
   const crop = { ...startCrop };
@@ -110,19 +61,6 @@ export function cropFromDrag(startCrop: Crop, handleKind: number, dxFraction: nu
   return crop;
 }
 
-/**
- * Wires one grip drag to the window, so the gesture survives the pointer leaving
- * the grip — and calls `onEnd` exactly once, however it ends.
- *
- * The listeners go on `window` rather than the grip because a 9px target that
- * only tracks while the pointer is inside it is a grip you lose halfway through
- * a drag.
- *
- * O(1).
- *
- * @param {PointerEvent} event the pointerdown on the grip
- * @param {{onMove: (event: PointerEvent) => void, onEnd: (cancelled: boolean) => void}} io
- */
 export function beginGripDrag(event: PointerEvent, io: GripDragIo): void {
   event.preventDefault();
   event.stopPropagation();
@@ -139,11 +77,6 @@ export function beginGripDrag(event: PointerEvent, io: GripDragIo): void {
     finish(false);
     e.preventDefault();
   };
-  // A gesture the BROWSER ends — a touch it takes over for scrolling, a pen
-  // lifted out of range, the window losing focus mid-drag — never sends a
-  // `pointerup`. Listening for `pointerup` alone left the kept rectangle
-  // following the pointer until Escape; `onEnd(true)` lets
-  // the caller put the crop back where the gesture started.
   const cancel = () => finish(true);
   window.addEventListener("pointermove", move, { signal });
   window.addEventListener("pointerup", up, { signal });
@@ -151,15 +84,6 @@ export function beginGripDrag(event: PointerEvent, io: GripDragIo): void {
   window.addEventListener("blur", cancel, { signal });
 }
 
-/**
- * The kept rectangle, in the same page-local twips the placed box is in.
- *
- * O(1).
- *
- * @param {[number, number, number, number]} box the placed box, `[x, y, w, h]`
- * @param {Crop} crop
- * @returns {{x: number, y: number, w: number, h: number}}
- */
 export function keptRect(box: PlacedBox, crop: Crop): KeptRect {
   const [bx, by, bw, bh] = box;
   return {
@@ -170,7 +94,6 @@ export function keptRect(box: PlacedBox, crop: Crop): KeptRect {
   };
 }
 
-/** Centre points of the eight grips on a kept rectangle, clockwise from NW. */
 function gripPoints(kept: KeptRect): Array<[number, number]> {
   const { x, y, w, h } = kept;
   return [
@@ -179,21 +102,6 @@ function gripPoints(kept: KeptRect): Array<[number, number]> {
   ];
 }
 
-/**
- * Paints the crop chrome into `overlay`: four dim strips over the region being
- * cut, a border on the region being kept, its live size, and eight grips.
- *
- * The outline itself is the caller's, because it is the same outline a
- * non-cropping selection draws and it comes from the engine's own geometry.
- *
- * O(1) — a fixed 13 elements.
- *
- * @param {Element} overlay the page overlay to paint into
- * @param {[number, number, number, number]} box the placed box in twips
- * @param {Crop} crop
- * @param {{sx: number, sy: number}} scale twips-to-CSS-pixel factors
- * @param {{sizeLabel: string, onGripDown: (event: PointerEvent, kind: number) => void}} io
- */
 export function paintCropChrome(overlay: Element, box: PlacedBox, crop: Crop, scale: { sx: number; sy: number }, io: CropChromeIo): void {
   const [bx, by, bw, bh] = box;
   const kept = keptRect(box, crop);
@@ -208,15 +116,12 @@ export function paintCropChrome(overlay: Element, box: PlacedBox, crop: Crop, sc
     overlay.appendChild(el);
     return el;
   };
-  put("object-crop-dim", bx, by, bw, kept.y - by); // top
-  put("object-crop-dim", bx, kept.y + kept.h, bw, by + bh - (kept.y + kept.h)); // bottom
-  put("object-crop-dim", bx, kept.y, kept.x - bx, kept.h); // left
-  put("object-crop-dim", kept.x + kept.w, kept.y, bx + bw - (kept.x + kept.w), kept.h); // right
+  put("object-crop-dim", bx, by, bw, kept.y - by);
+  put("object-crop-dim", bx, kept.y + kept.h, bw, by + bh - (kept.y + kept.h));
+  put("object-crop-dim", bx, kept.y, kept.x - bx, kept.h);
+  put("object-crop-dim", kept.x + kept.w, kept.y, bx + bw - (kept.x + kept.w), kept.h);
   const rect = put("object-crop-rect", kept.x, kept.y, kept.w, kept.h);
   if (rect && io.sizeLabel) {
-    // Say what size you are KEEPING, the way a resize drag says what size you
-    // are dragging to. Without it a crop was the one geometry gesture with no
-    // number attached. Not a live region: it changes on every pointer move.
     const readout = document.createElement("span");
     readout.className = "object-resize-readout";
     readout.setAttribute("aria-hidden", "true");

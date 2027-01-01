@@ -124,7 +124,7 @@ async function fontList(): Promise<FontCatalogue> {
         const face = new FontFace(family, bytes, { weight: "400", style: "normal", display: "swap" });
         document.fonts.add(face);
         face.load().catch(() => {});
-      } catch { /* fallback */ }
+      } catch { }
     }
   }
   fonts = { list: r.list, stacks: r.stacks };
@@ -253,7 +253,7 @@ async function fontDialog(startOn: "Font" | "Character Spacing" = "Font"): Promi
     spacing: cur[12] ? Number(cur[12]) : 0,
   };
   let families: string[] = [];
-  try { families = (await fontList()).list.map((x) => x.n); } catch { /* typed names still apply */ }
+  try { families = (await fontList()).list.map((x) => x.n); } catch { }
   openModal({
     kind: "font",
     startTab: startOn,

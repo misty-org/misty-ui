@@ -309,8 +309,6 @@ function match(all: Offer[], query: string): Offer[] {
     .sort((a, b) => starts(b) - starts(a));
 }
 
-/* ---------- The list ---------- */
-
 export interface Asked {
   label: string;
   items: Offer[];

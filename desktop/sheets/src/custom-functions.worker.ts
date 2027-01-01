@@ -1,28 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The custom-function sandbox.
-//
-// One worker per workbook's set of sources, long-lived, because a function is
-// called once per cell and a worker per call would pay a start-up per cell.
-// It never sees the workbook: a custom function is a function of its
-// arguments (and of `this.address`), so it gets those and nothing else — no
-// engine, no snapshot, and of the Office API only `Api.AddCustomFunction`.
-//
-// The protocol, page → worker:
-//
-// * `{type:"load", sources:[{guid, name, source}]}` — once, first. Every
-//   source is compiled, the sandbox is closed (the same lockdown a macro
-//   runs under: no network, storage, DOM, `eval` or `import`), then each
-//   source runs and its `Api.AddCustomFunction` calls register functions.
-//   Answered with `{type:"loaded", functions, errors}`.
-// * `{type:"call", ticket, name, args, address, argAddresses}` — answered
-//   with `{type:"started", ticket}` as the function is entered and
-//   `{type:"result", ticket, value}` when it returns or its promise settles.
-//
-// A function that never returns is not this worker's problem to solve and it
-// cannot: the page times each call from `started` and terminates the worker,
-// which nothing inside it can prevent.
-
 import { MacroError } from "./macro.api";
 import { networkStubs } from "./macro.net-stub";
 import { lockdown } from "./macro.sandbox";
@@ -75,15 +52,10 @@ type CompiledSource = (Api: unknown, fetch: unknown) => unknown;
 type UserCustomFn = (this: { address?: string; args: ({ address: string } | undefined)[] }, ...args: unknown[]) => unknown;
 type CallReturn = ConvertedAnswer | { error: string; message?: string };
 
-/// Taken before user code exists; the globals are closed by `lockdown`.
 const post: (message: unknown) => void = (self.postMessage as (message: unknown) => void).bind(self);
 const listen = self.addEventListener.bind(self);
-/// What a function calls `fetch`: a request to the
-/// page, never a network primitive. One per source, so the page can name the
-/// source that asked.
 const stubFor = networkStubs(post, listen);
 
-/// NAME → { fn, meta }
 const registered = new Map<string, { fn: UserCustomFn; meta: RegisteredFunctionMeta }>();
 let loaded = false;
 
@@ -113,8 +85,6 @@ function errorMessage(err: unknown): string {
     : String(err);
 }
 
-/// What a source sees as `Api`: `AddCustomFunction`, and a named refusal for
-/// everything else — a custom function computes a value, it does not edit.
 function apiFor(
   entry: CustomFunctionSourceEntry,
   docs: JsDocBlock[],
@@ -126,7 +96,6 @@ function apiFor(
     const doc = docs.shift();
     const meta = describe(fn, doc, version);
     if ("error" in meta) {
-      // Throwing here stops the rest of the source.
       throw new MacroError("CustomFunctionError", meta.error);
     }
     const fullMeta: RegisteredFunctionMeta = { ...meta, guid: entry.guid };
@@ -202,7 +171,6 @@ async function call({ ticket, name, args, address, argAddresses }: CustomFunctio
     }
     return convertAnswer(out, meta.returns);
   } catch (err) {
-    // An unhandled exception is #VALUE!, as in Excel.
     return { error: "#VALUE!", message: errorMessage(err) };
   }
 }

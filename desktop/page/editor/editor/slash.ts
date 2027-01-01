@@ -16,7 +16,6 @@ export interface SlashItem {
   run(editor: Editor, range: Range | null): void;
 }
 
-/** Like insertBlock, for blocks whose data model loads on demand: the slash text goes now, the block when ready. */
 function insertLater(editor: Editor, range: Range | null, make: () => Promise<JSONContent | JSONContent[]>) {
   if (range) editor.chain().focus().deleteRange(range).run();
   make()
@@ -24,7 +23,6 @@ function insertLater(editor: Editor, range: Range | null, make: () => Promise<JS
     .catch(() => bridge.env.toast("That block couldn't load. Check your connection and try again."));
 }
 
-/** Replaces the current (empty) block or inserts after it. */
 export function insertBlock(editor: Editor, range: Range | null, node: JSONContent | JSONContent[]) {
   const c = editor.chain().focus();
   if (range) c.deleteRange(range);
@@ -49,7 +47,6 @@ export const SLASH: SlashItem[] = [
     id: "toggle",
     run: (e, r) => {
       insertBlock(e, r, { type: "toggle", attrs: { open: true }, content: [{ type: "toggleSummary" }, { type: "toggleContent", content: [{ type: "paragraph" }] }] });
-      // insertContent leaves the cursor in the body; start typing in the summary instead.
       const $f = e.state.selection.$from;
       for (let d = $f.depth; d > 0; d--)
         if ($f.node(d).type.name === "toggle") {
@@ -67,11 +64,9 @@ export const SLASH: SlashItem[] = [
       bridge.importCsv((csv) => insertLater(e, null, async () => [{ type: "database", attrs: { dbId: (await loadDatabase()).importCsvToDatabase(docOf(e), csv) } }, { type: "paragraph" }]));
     },
   },
-  // A linked chart; its panel picks a database.
   { id: "chart", run: (e, r) => insertBlock(e, r, [{ type: "chart", attrs: { kind: "bar" } }, { type: "paragraph" }]) },
   { id: "table", run: (e, r) => {
       insertBlock(e, r, [tableJSON(3, 3), { type: "paragraph" }]);
-      // Start typing in the first header cell, not on the line below the table.
       let at = -1;
       e.state.doc.nodesBetween(0, e.state.selection.from, (n, pos) => {
         if (n.type.name === "table" && pos + n.nodeSize <= e.state.selection.from) at = pos;
@@ -125,7 +120,6 @@ export const SLASH: SlashItem[] = [
   { id: "cols3", run: (e, r) => insertBlock(e, r, columnsJSON(3)) },
 ];
 
-/** `n` empty columns, caret in the first. */
 export function columnsJSON(n: number): JSONContent {
   return { type: "columns", content: Array.from({ length: n }, () => ({ type: "column", content: [{ type: "paragraph" }] })) };
 }
@@ -137,8 +131,6 @@ SLASH.push({
     openImport();
   },
 });
-
-// ---------- turn into ----------
 
 export const TURN: [id: string, icon: string, label: string][] = [
   ["p", "type", "Text"],
@@ -152,7 +144,6 @@ export const TURN: [id: string, icon: string, label: string][] = [
   ["callout", "info", "Callout"],
 ];
 
-/** Which TURN id describes a top-level block node. */
 export function kindOfNode(node: { type: { name: string }; attrs: Record<string, unknown> }): string {
   switch (node.type.name) {
     case "taskList":
@@ -172,7 +163,6 @@ export function kindOfNode(node: { type: { name: string }; attrs: Record<string,
   }
 }
 
-/** Which TURN id describes the block at the selection. */
 export function currentKind(editor: Editor): string {
   if (editor.isActive("taskList")) return "todo";
   if (editor.isActive("bulletList")) return "bul";
@@ -184,7 +174,6 @@ export function currentKind(editor: Editor): string {
 }
 
 export function turnInto(editor: Editor, kind: string) {
-  // Normalise to a plain paragraph first, then apply the target.
   let c = editor.chain().focus();
   const cur = currentKind(editor);
   if (cur === kind) return;

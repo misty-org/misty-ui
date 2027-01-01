@@ -1,14 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-/** Which tracked-change card the caret is inside.
- *
- *  Extracted from `main.js`'s `syncActiveReviewCommentToCaret`, where the rule
- *  — "the smallest containing range wins when several stack" —
- *  sat in a loop over module state and could not be asserted at all. Several
- *  ranges stacking on one caret is exactly the case that is hard to set up
- *  through the chrome and trivial to state here.
- */
-
 export interface ReviewAnchorEntry {
   node: string;
   start: number;
@@ -16,15 +7,6 @@ export interface ReviewAnchorEntry {
   itemId: string;
 }
 
-/** The smallest range in `index` that contains `offset` within `node`, or null.
- *
- *  O(index). The index is the review anchors of the rendered window, not of the
- *  document.
- *
- *  @param {Array<{node: string, start: number, end: number, itemId: string}>} index
- *  @param {string} node
- *  @param {number} offset
- */
 export function smallestContaining<T extends ReviewAnchorEntry>(index: Iterable<T>, node: string, offset: number): T | null {
   let best: T | null = null;
   for (const entry of index) {

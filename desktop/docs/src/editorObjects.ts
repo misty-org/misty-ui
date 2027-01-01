@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Objects: selection, crop, resize, rotate, arrange, the inspector, group
-// traversal and the object context bar. Moved out of `main.js` unchanged; it
-// reaches the rest of the editor only through the context `ed`.
+
 import { refusalSentence } from "./protectionRefusals";
 import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { capabilityRefusal, createRefusedDrag, readCapabilityReasons } from "./objectRefusal";
@@ -143,17 +141,7 @@ export interface EditorObjectsEd {
   startObjectMove(event: PointerEvent | MouseEvent, page: ObjectsPage, node: string): void;
 }
 
-/** Installs this domain on the editor context `ed` and returns what the rest
- *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createObjects(ed: EditorObjectsEd) {
-  // ---- Image crop (direct-manipulation, Word/Docs standard) -------------------
-  // The chrome, the clamping rule and the crop's own prose are in
-  // `objectCropChrome.mjs`. What stays here is entering, committing and
-  // cancelling the MODE: crop is picture-only and, like resize, is not
-  // representable as a tracked revision, so it is blocked in Suggesting/Viewing.
-  // Double-clicking the picture is the doorway (Docs' gesture); Crop is surface 2.
-
-  /** Enters crop mode on the selected image (or, if already cropping, commits). */
   function enterCropMode() {
     if (!ed.doc || !ed.objectSelection || !ed.objectSelection.canCrop) return;
     if (ed.objectCropSession) {
@@ -168,7 +156,7 @@ export function createObjects(ed: EditorObjectsEd) {
       ed.setStatus("Cropping an image is not tracked; switch to Editing to crop it", "error");
       return;
     }
-    const rect = ed.doc.objectRect(ed.objectSelection.node); // [page, x, y, w, h] twips
+    const rect = ed.doc.objectRect(ed.objectSelection.node);
     if (rect.length < 5) return;
     const [, x, y, w, h] = rect;
     const authoredCrop = ed.doc.objectCrop?.(ed.objectSelection.node);
@@ -187,15 +175,11 @@ export function createObjects(ed: EditorObjectsEd) {
     ed.setStatus("Drag the handles to crop · Enter to apply · Esc to cancel");
   }
 
-  /** Paints the crop chrome — the image outline, the dimmed region being cut, the
-   *  kept rectangle with its live size, and eight draggable grips. The geometry
-   *  and the clamping rule live in `objectCropChrome.mjs`; what stays here is
-   *  resolving which page and which scale, which only the editor can answer. */
   function paintObjectCrop() {
     const s = ed.objectCropSession as ObjectCropSession;
     const rectFlat = (ed.doc as WasmDocument).objectRect(s.node);
     if (rectFlat.length < 5) return;
-    s.box = [rectFlat[1], rectFlat[2], rectFlat[3], rectFlat[4]]; // the picture as placed NOW, not at enterCropMode
+    s.box = [rectFlat[1], rectFlat[2], rectFlat[3], rectFlat[4]];
     const [bx, by, bw, bh] = s.box;
     const pageNumber = rectFlat[0];
     const page = ed.pages[pageNumber - 1];
@@ -208,8 +192,6 @@ export function createObjects(ed: EditorObjectsEd) {
     });
   }
 
-  /** Begins dragging a crop handle. The kept rectangle updates live; the model is
-   *  untouched until commit. */
   function startCropHandleDrag(event: PointerEvent, page: ObjectsPage, handleKind: number) {
     if (!ed.objectCropSession) return;
     ed.objectCropSession.handleDrag = {
@@ -223,7 +205,6 @@ export function createObjects(ed: EditorObjectsEd) {
       onMove: updateCropHandleDrag,
       onEnd: (cancelled: boolean) => {
         if (!ed.objectCropSession) return;
-        // A gesture the browser cancelled leaves the crop where it started.
         if (cancelled) ed.objectCropSession.crop = ed.objectCropSession.handleDrag?.startCrop ?? ed.objectCropSession.crop;
         ed.objectCropSession.handleDrag = null;
         if (cancelled) ed.drawSelection();
@@ -231,8 +212,6 @@ export function createObjects(ed: EditorObjectsEd) {
     });
   }
 
-  /** Updates the kept rectangle from a crop-grip drag. The clamping rule is
-   *  `cropFromDrag`; the repaint carries the new kept size with it. */
   function updateCropHandleDrag(event: PointerEvent) {
     const s = ed.objectCropSession;
     if (!s || !s.handleDrag) return;
@@ -246,8 +225,6 @@ export function createObjects(ed: EditorObjectsEd) {
     event.preventDefault();
   }
 
-  /** Commits the crop as one SetImageCrop op (or clears it when nothing is cropped),
-   *  then exits crop mode. */
   function commitCrop() {
     const s = ed.objectCropSession;
     if (!s) return;
@@ -261,7 +238,6 @@ export function createObjects(ed: EditorObjectsEd) {
     });
   }
 
-  /** Exits crop mode with no change. */
   function cancelCrop() {
     if (!ed.objectCropSession) return;
     ed.objectCropSession = null;
@@ -270,10 +246,6 @@ export function createObjects(ed: EditorObjectsEd) {
     ed.setStatus("");
   }
 
-  /** The two direct-manipulation geometry gestures. Both are modules: a grip
-   *  drag that now reasons in the object's own space, and the rotation handle.
-   *  What stays here is the application state they read and the gated edit path
-   *  they write through. */
   const gestureIo = {
     doc: () => ed.doc,
     selection: () => ed.objectSelection,
@@ -288,10 +260,6 @@ export function createObjects(ed: EditorObjectsEd) {
   };
   const objectResize = createObjectResizeDrag({
     ...gestureIo,
-    // A GETTER, not the module: `measurement` is constructed further down this
-    // file, so naming it in this object literal would read it in its temporal
-    // dead zone. The drag only asks during a pointer move, by which time it
-    // exists.
     measure: () => ed.measurement,
     snapContextFor: (page) => ed.snapContextFor(page as ObjectsPage) ?? undefined,
     paintSnapGuides: (drag: unknown, guides: unknown) => ed.paintSnapGuides(drag, guides),
@@ -303,9 +271,7 @@ export function createObjects(ed: EditorObjectsEd) {
     ...gestureIo,
     scaleOf: (page: unknown) => ed.scaleOf(page as ObjectsPage),
   });
-  /** A drag on an object that cannot move says why, once. */
   const refusedObjectDrag = createRefusedDrag({ setStatus: (text: string, kind?: string) => ed.setStatus(text, kind) });
-  /** Dragging, or F2 ("Move to where?"), an in-line object to a new place in the text. */
   const objectTextIo = {
     doc: () => ed.doc!, pageAt: ed.pageFromClientPoint, pageByNumber: (n: number) => ed.pages[n - 1], pointToTwip: (page: unknown, event: { clientX: number; clientY: number }) => ed.pointToTwip(page as ObjectsPage, event), scaleOf: (page: unknown) => ed.scaleOf(page as ObjectsPage), platform: ed.EDITOR_KEYBOARD_PLATFORM ?? "", t, viewport: () => ed.viewportEl,
     blocked: () => ed.objectEditBlocked(), runEdit: (thunk: () => EditResult, options?: RunEditOptions) => ed.runEdit(thunk, options), setStatus: (text: string, kind?: string) => ed.setStatus(text, kind),
@@ -323,7 +289,6 @@ export function createObjects(ed: EditorObjectsEd) {
   };
   const objectTextDrag = createObjectTextDrag(objectTextIo);
   const keyboardObjectMove = createKeyboardObjectMove(objectTextIo);
-  /** The crop session's keyboard (`objectKeys.mjs`). */
   const cropKeyIo = {
     get session() { return ed.objectCropSession; },
     commit: () => commitCrop(),
@@ -334,22 +299,15 @@ export function createObjects(ed: EditorObjectsEd) {
   const sizeLabel = (widthTwip: number, heightTwip: number) =>
     resizeSizeLabel(t, widthTwip, heightTwip, ed.measurement);
 
-  /** Reflects the object-selection state onto `#pages` as data attributes so the
-   *  host (and tests) can observe the grammar state machine without reading into
-   *  the overlay. */
   function updateObjectSelectionState() {
     reflectObjectSelection(ed.pagesEl, ed.objectSelection, OBJECT_CAPABILITY_KEYS);
     reflectShapeFormatState();
   }
 
-  /** Reflects a selected shape's own fill and outline onto `#pages`. */
   function reflectShapeFormatState() {
     reflectShapeFormat(ed.pagesEl, ed.objectSelection?.canFill || ed.objectSelection?.canStroke ? ed.selectedShapeFormat() : null);
   }
 
-  /** The object properties panel. Its 170 lines are `objectInspector.mjs`; what
-   *  stays here is the application state it reads and the gated edit path it
-   *  writes through. */
   const objectInspector = createObjectInspector({
     doc: () => ed.doc,
     selection: () => ed.objectSelection,
@@ -361,8 +319,6 @@ export function createObjects(ed: EditorObjectsEd) {
   });
   const toggleObjectInspector = (open?: boolean) => objectInspector.toggle(open);
 
-  /** The floating object chip. Its rendering is `objectBar.mjs`; what stays here
-   *  is the application state it renders and the verbs it calls. */
   const objectBar = createObjectBar({
     doc: () => ed.doc,
     selection: () => ed.objectSelection,
@@ -391,7 +347,6 @@ export function createObjects(ed: EditorObjectsEd) {
     rotateButton: () => ed.labelledObjectMenuButton(ed.objectRotateBtn),
   });
   const updateObjectContextBar = () => (objectBar.update(), chartSurface.sync());
-  /** The chart's Chart tab, settings panel, data dialog and command tree (`chartSurface.mjs`). */
   const chartSurface = createChartSurface({
     doc: () => ed.doc,
     selection: () => ed.objectSelection,
@@ -406,19 +361,9 @@ export function createObjects(ed: EditorObjectsEd) {
     selectTab: (name: string) => ed.selectRibbonTab(name),
     t,
   });
-  /** Insert ▸ Chart, as Word does it: the chart lands SELECTED with its data open.
-   *  `kind` is the picker's family token; anything else (a click event) is Word's default. */
   const insertChartWithData = (kind?: unknown) => chartSurface.insertAndOpen(() => insertChartAtCaret({ doc: ed.doc, caret: ed.selection?.focus, blocked: ed.blockMutationInViewing, suggesting: () => ed.reviewMode === "suggesting", status: ed.setStatus, apply: ed.applyEditResult, kind: typeof kind === "string" ? kind : undefined }), (chart) => selectObject(chart.node, chart.kind, null, Boolean(chart.anchored), chart));
   const positionObjectContextBar = () => objectBar.reposition();
 
-  /** Every arrange fact about the selected object, gathered in ONE pass per
-   *  repaint: its anchor kind, its wrap, its stacking and its transform.
-   *
-   *  `objectPosition` and `objectTransform` are each O(document) with one walk.
-   *  Asking them here — once, when the selection or the layout changed — is what
-   *  keeps the wrap row, the Position gallery and the Rotate menu from each
-   *  asking again, which is the per-object-query-in-a-loop shape that has already
-   *  cost this repository a quadratic. Nothing on a pointermove path calls this. */
   function arrangeState() {
     const selection = ed.objectSelection;
     if (!ed.doc || !selection || selection.mode !== "selected") return null;
@@ -434,9 +379,6 @@ export function createObjects(ed: EditorObjectsEd) {
     };
   }
 
-  /** The Arrange commands — position, stacking, grouping, rotation, text in a
-   *  shape. `objectArrangeCommands.mjs`; what stays here is the state they read
-   *  and the gated edit path they write through. */
   const objectArrange = createObjectArrangeCommands({
     doc: () => ed.doc,
     selection: () => ed.objectSelection,
@@ -445,16 +387,9 @@ export function createObjects(ed: EditorObjectsEd) {
     setStatus: (text: string, kind?: string) => ed.setStatus(text, kind),
     select: (entry: ObjectEntry) => selectObject(entry.node, entry.kind, null, entry.anchored, entry),
     t,
-    // Ctrl on Windows/Linux, ⌘ on a Mac — derived, never spelled, because a spec
-    // that asserts a Mac glyph fails on the Linux runner.
     modifier: formatShortcut("⌘"),
   });
 
-  /** Insert ▸ Shapes arms the pointer; the next gesture on the page draws the
-   *  shape. Word's sequence, and every drawing tool's. `shapeDrawMode.mjs`
-   *  holds the state machine and the preview; the arithmetic is `shapeDraw.mjs`.
-   *
-   *  O(1) per pointermove: the gesture never touches the document while it runs. */
   const shapeDrawMode = createShapeDrawMode({
     pointToTwip: (page, event) => ed.pointToTwip(page as unknown as ObjectsPage, event),
     scaleOf: (page) => ed.scaleOf(page as unknown as ObjectsPage),
@@ -464,18 +399,10 @@ export function createObjects(ed: EditorObjectsEd) {
     t,
   });
 
-  // The five viewport scroll listeners never touched the object bar, and the page
-  // IntersectionObserver never calls drawSelection, so scrolling left it behind.
-  // Window scroll and resize matter too: the whole shell can move under a bar that
-  // is positioned in viewport coordinates.
   ed.viewportEl.addEventListener("scroll", positionObjectContextBar, { passive: true });
   window.addEventListener("scroll", positionObjectContextBar, { passive: true, signal: editorSignal() });
   window.addEventListener("resize", positionObjectContextBar, { signal: editorSignal() });
 
-  /** Selects an object as a unit. Keeps `selection` as a caret at
-   *  the object's surrounding-text anchor so the two-step Escape can return to it.
-   *  `anchored` records placement only; the engine-owned capability bits below
-   *  are the authority for every exposed operation. */
   const OBJECT_CAPABILITY_KEYS = [
     "canResize",
     "canRotate",
@@ -490,23 +417,15 @@ export function createObjects(ed: EditorObjectsEd) {
     "canMoveInText",
   ];
 
-  /** Copies the engine-declared structural capabilities before a wasm hit payload
-   *  is freed. JSON object-order entries use the same camelCase field names. */
   function objectCapabilities(source: object | null | undefined): { canMove?: boolean; [key: string]: unknown } {
     if (source && OBJECT_CAPABILITY_KEYS.some((key) => key in source)) {
       const bag = source as Record<string, unknown>;
-      // The engine's reason for every `false` travels with the bits, and so does the file's aspect lock.
       const reasons = { capabilityReasons: readCapabilityReasons(source), locksAspectRatio: bag.locksAspectRatio === true };
       return Object.assign(Object.fromEntries(OBJECT_CAPABILITY_KEYS.map((key) => [key, bag[key] === true])), reasons);
     }
-    // A missing or stale engine payload must never make an unsupported mutation
-    // appear safe. A correctly built production bridge always supplies the bits.
     return Object.fromEntries(OBJECT_CAPABILITY_KEYS.map((key) => [key, false]));
   }
 
-  /** Copies the engine-owned object identity before a wasm payload is freed.
-   *  `node` remains the subject compatibility alias; root owns structural and
-   *  anchor commands while subject owns kind-specific properties/text. */
   function objectReference(source: object | null | undefined, node: string): ObjectReference {
     type RefSource = { ref?: RefSource; subject?: string; node?: string; surface?: string; root?: string; path?: ArrayLike<number> | Iterable<number> };
     const given = source as RefSource | null | undefined;
@@ -536,13 +455,6 @@ export function createObjects(ed: EditorObjectsEd) {
     ed.drawSelection();
   }
 
-  /** The object context for whatever is selected right now.
-   *
-   *  `objectContextAtEvent` builds the same shape from a pointer hit, which is why
-   *  every object command used to need a mouse to exist. `objectSelection` already
-   *  carries the identity and the engine-declared capabilities, so this is a
-   *  reshape rather than a second source of truth — the capabilities are never
-   *  re-derived here, or they could disagree with what the bar offers. */
   function selectedObjectContext() {
     if (!ed.objectSelection) return null;
     const { node, ref, kind, anchored, ...rest } = ed.objectSelection;
@@ -556,36 +468,14 @@ export function createObjects(ed: EditorObjectsEd) {
     };
   }
 
-  /** Whether the document holds any floating object at all, which is what decides
-   *  if the "select next object" commands are offered rather than greyed. Asked of
-   *  the engine's own paint order so the answer cannot drift from what traversal
-   *  would actually land on — and memoized, because the question is asked on a
-   *  per-keystroke path while `objectOrder()` is O(objects) (the
-   *  whole argument, and the invalidation contract, is in `objectPresence.mjs`).
-   *
-   *  Cost: O(1) per call, O(objects) once per edit. */
   const objectPresence = createObjectPresence(() => (ed.doc as WasmDocument).objectOrder());
   function documentHasObjects() {
     if (!ed.doc) return false;
     return objectPresence.has();
   }
 
-  /** Moves the object selection `step` places through the document's objects, in
-   *  the engine's own paint order, wrapping at both ends so the gesture never
-   *  dead-ends. Reads the order fresh each time because an edit may have added or
-   *  removed an object since the last keystroke. */
   function traverseObjects(step: number) {
-    // Deliberately NOT gated on an existing selection. It used to be, which made
-    // the whole object surface mouse-only: Tab cycles objects once one is
-    // selected, but nothing else selected one, so a keyboard user could not reach
-    // an image or a text box at all — while the comment beside the Tab handler
-    // claimed this was "the only way to reach an object without a pointer". The
-    // wrap-around below already handles "no current object" by starting at either
-    // end, so seeding a first selection needs no extra machinery.
     if (!ed.doc) return;
-    // Inside a group Tab walks that group's children; at the top level, the
-    // top-level objects. `objectTraversal.mjs` carries why the one flat list
-    // that used to serve both made every shape but a group's first unreachable.
     const inside = traversalRoot(ed.objectSelection?.ref);
     let objects: ObjectEntry[];
     try {
@@ -601,30 +491,19 @@ export function createObjects(ed: EditorObjectsEd) {
     const next = nextObjectIndex(objects.length, current, step);
     const target = objects[next];
     selectObject(target.node, target.kind, null, target.anchored, target);
-    // `selectObject` repaints synchronously, so the outline it just drew is the
-    // marker to reveal — a traversal that lands off-screen would otherwise look
-    // like nothing happened.
     ed.scrollOverlayIntoView(ed.pagesEl.querySelector(".overlay .object-outline"));
-    // Screen readers get no handles to look at, so the position is announced.
     ed.setStatus(traversalAnnouncement(target.kind, next, objects.length, Boolean(inside)));
   }
 
-  /** Escape from a shape inside a group selects the GROUP. `escapeClimbsToGroup`
-   *  is the rule; this is the DOM half. */
   function climbOutOfGroup() {
     const ref = ed.objectSelection?.ref;
     if (!escapeClimbsToGroup(ref) || !ref) return false;
-    // The parent group is a TOP-LEVEL object, so it is in the ordinary order;
-    // there is no second lookup to add to the engine for this.
     let group: ObjectEntry | null = null;
     try {
       group = (JSON.parse((ed.doc as WasmDocument).objectOrder()) as ObjectEntry[]).find((entry) => entry.node === ref.root) ?? null;
     } catch {
       return false;
     }
-    // The engine can no longer describe the parent — a group deleted out from
-    // under the selection. Collapsing to the caret is the honest fallback: a
-    // selection naming a node that is gone is worse than none.
     if (!group) return false;
     selectObject(
       group.node,
@@ -636,17 +515,12 @@ export function createObjects(ed: EditorObjectsEd) {
     return true;
   }
 
-  /** Selects the shape under the pointer when the click lands in a group that is
-   *  already held. `clickDescendsIntoGroup` is the rule; this is the DOM half. */
   function descendIntoSelectedGroup(object: { root: string; kind: string }, page: ObjectsPage, x: number, y: number, event: PointerEvent | MouseEvent) {
     const selection = ed.objectSelection;
     const held = selection?.ref;
     const onHeldChild =
       !!held && held.subject !== held.root && !!selection && ed.pointInsideObject(selection.node, page, x, y);
     const action = groupClickAction(held, object, onHeldChild);
-    // Pressing down on the shape already held begins its DRAG. Falling through
-    // to the ordinary path re-selected the group and dragged that instead, so a
-    // grouped shape could be picked up and never moved.
     if (action === "keep") {
       const kept = ed.objectSelection as ObjectSelection;
       if (kept.canMove) ed.startObjectMove(event, page, kept.node);
@@ -661,16 +535,11 @@ export function createObjects(ed: EditorObjectsEd) {
     const descriptor = { ...objectCapabilities(child), ...objectReference(child, node) };
     child.free?.();
     selectObject(node, kind, ed.selection?.focus || null, anchored, descriptor);
-    // The SAME pointerdown that reached the shape also begins its drag, exactly
-    // as a click on a top-level object does.
     if (descriptor.canMove) ed.startObjectMove(event, page, node);
     ed.setStatus(`${(OBJECT_LABELS as Record<string, string>)[kind] ?? "Object"} inside group selected`);
     return true;
   }
 
-  /** Descends a selected multi-child group to its first paint-ordered leaf. The
-   *  engine returns the complete root/subject/path reference and capabilities;
-   *  the host never reconstructs group structure from canvas geometry. */
   function descendSelectedGroup() {
     if (!ed.doc || ed.objectSelection?.kind !== "group") return false;
     let descendants: ObjectEntry[];

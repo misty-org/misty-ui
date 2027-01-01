@@ -1,14 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-// Rich-clipboard bridge: building/parsing the `text/html` clipboard payload
-// for copy/paste ("Native clipboard fidelity"). Scoped to paragraphs, run
-// formatting, and hyperlinks — the P0 daily-editing surface;
-// tables/lists/images remain plain text.
-//
-// The WASM engine (`doc.copyRichRuns`/`doc.pasteRichRuns`) is the single
-// source of truth for the run shape: `{ text, bold?, italic?, underline?,
-// underlineStyle?, underlineColor?, strike?, sizeHalfPoints?, color?,
-// highlight?, vertAlign?, font?, href?, paragraphBreak? }`. This module only builds/parses HTML around that shape
-// — it never invents new fields.
 
 export type ClipboardRun = {
   text?: string;
@@ -90,12 +80,6 @@ function styleAttr(run: ClipboardRun): string {
   return decls.length ? ` style="${decls.join(";")}"` : "";
 }
 
-/** Builds a visible HTML fragment from `ClipboardRun[]` (the shape
- * `doc.copyRichRuns` produces). With `outline` (`doc.copyBlockOutline` for the
- * same range) headings, lists and tables keep their structure; without it every
- * paragraph becomes a `<p>`. Run
- * formatting nests `<b>/<i>/<u>/<s>/<sup>/<sub>`, a `<span style>` carries
- * color/size/font/highlight, and a `href` wraps the run in `<a>`. */
 export function runsToHtml(runs: ClipboardRun[], outline: ClipboardOutlineEntry[] | null = null): string {
   const paragraphs: ClipboardRun[][] = [[]];
   for (const run of runs) {
@@ -106,31 +90,16 @@ export function runsToHtml(runs: ClipboardRun[], outline: ClipboardOutlineEntry[
     }
   }
   const bodies = paragraphs.map((runsInParagraph) => runsInParagraph.map(runToHtml).join("") || "<br>");
-  // The outline is only trusted when it describes exactly these paragraphs; a
-  // mismatch (an older engine, a host that passed none) keeps the flat `<p>`s.
   if (!Array.isArray(outline) || outline.length !== bodies.length) {
     return bodies.map((body) => `<p>${body}</p>`).join("");
   }
   return structuredHtml(bodies, outline);
 }
 
-/** The deepest list nesting the HTML carries, matching the editor's nine levels. */
 const MAX_LIST_LEVEL = 8;
 
-/** Renders paragraph bodies with the block structure `doc.copyBlockOutline`
- *  reports: `<h1>`–`<h6>` for headings, nested `<ul>`/`<ol>`
- *  for list items, and a `<table>` for consecutive paragraphs of one table —
- *  what Word and Google Docs read back as a heading, a list and a table instead
- *  of flat paragraphs.
- *
- *  O(paragraphs): one pass, with a stack of open lists.
- *
- *  @param {string[]} bodies  each paragraph's inner HTML
- *  @param {Array<{heading?: number, list?: {ordered: boolean, level: number}, cell?: {table: string, row: number, col: number}}>} outline
- */
 function structuredHtml(bodies: string[], outline: ClipboardOutlineEntry[]): string {
   let html = "";
-  /** Open list tags, outermost first: "ul" or "ol". */
   const lists: string[] = [];
   const closeListsTo = (depth: number) => {
     while (lists.length > depth) html += `</li></${lists.pop()}>`;
@@ -139,7 +108,6 @@ function structuredHtml(bodies: string[], outline: ClipboardOutlineEntry[]): str
     const entry: ClipboardOutlineEntry = outline[i] ?? {};
     if (entry.cell) {
       closeListsTo(0);
-      // Every following paragraph of the same table, grouped into rows and cells.
       const table = entry.cell.table;
       const rows = new Map<number, Map<number, string[]>>();
       let j = i;
@@ -166,8 +134,6 @@ function structuredHtml(bodies: string[], outline: ClipboardOutlineEntry[]): str
       closeListsTo(depth);
       if (lists.length === depth && lists[depth - 1] !== tag) closeListsTo(depth - 1);
       if (lists.length === depth) html += "</li>";
-      // Deeper than the open lists: open one list per missing level, so a jump
-      // from level 0 to level 2 still nests (Word allows it).
       while (lists.length < depth) {
         lists.push(lists.length === depth - 1 ? tag : "ul");
         html += `<${lists.at(-1)}>`;
@@ -183,7 +149,6 @@ function structuredHtml(bodies: string[], outline: ClipboardOutlineEntry[]): str
   return html;
 }
 
-/** One non-list paragraph: a heading of its level (capped at `<h6>`), else `<p>`. */
 function blockHtml(body: string, entry: ClipboardOutlineEntry | undefined): string {
   const level = Number(entry?.heading);
   if (level >= 1) {
@@ -210,22 +175,8 @@ function runToHtml(run: ClipboardRun): string {
 const BLOCK_TAGS = new Set(["P", "DIV", "LI", "H1", "H2", "H3", "H4", "H5", "H6"]);
 const SKIP_TAGS = new Set(["SCRIPT", "STYLE"]);
 
-/** The schemes a pasted link may carry, matching what the editor is willing to
- * follow. */
 const SAFE_LINK_SCHEMES = new Set(["http:", "https:", "mailto:"]);
 
-/** A pasted `href` if it is safe to keep, else `null`.
- *
- * This module documents itself as sanitizing, but took `href` verbatim — so
- * copying a paragraph from a hostile page brought a `javascript:` or `data:`
- * target into the document, where it was written into the exported .docx and
- * handed on to whatever application the user pasted into next. The follow path
- * already refuses those schemes; storing them was the part nobody checked.
- *
- * Relative and fragment targets carry no scheme and cannot execute, so they are
- * kept. ASCII control characters are removed first because browsers ignore them
- * when resolving a URL, which makes `java\tscript:` executable while looking
- * schemeless to a naive test. */
 function safeLinkTarget(href: string | null): string | null {
   if (!href) return null;
   // eslint-disable-next-line no-control-regex
@@ -239,22 +190,8 @@ function safeLinkTarget(href: string | null): string | null {
   return SAFE_LINK_SCHEMES.has(scheme) ? cleaned : null;
 }
 
-/** Parses a browser-native DOM (from an external app's `text/html` paste —
- * Word, Docs, a browser selection) into `ClipboardRun[]`. Best-effort and
- * sanitizing: recognizes common formatting tags, `<a href>`, and inline CSS on
- * the `style` attribute (Google Docs / Word wrap every run in a styled `<span>`
- * with no `<b>/<i>/<u>` tags, so tag-only detection would flatten them). Tag
- * and inline-style signals are merged — either sets a format on. Anything else
- * (tables, images, scripts, styles, unknown elements) is either skipped or
- * flattened to its plain text — never silently dropped, only unstyled. */
 export function htmlToRuns(root: Node): ClipboardRun[] {
   const runs: ClipboardRun[] = [];
-  // A block boundary is only a paragraph break once there is content on BOTH
-  // sides of it. Marking the break on ENTERING a container treated the container
-  // itself as content, so Word's outer `WordSection1` div — and every wrapper
-  // div a browser selection carries — produced a leading break, and the paste
-  // began with a blank paragraph. The break is therefore deferred until text is
-  // actually contributed.
   let sawContent = false;
   let pendingBreak = false;
 
@@ -285,10 +222,6 @@ export function htmlToRuns(root: Node): ClipboardRun[] {
       if (BLOCK_TAGS.has(tag) && sawContent) {
         pendingBreak = true;
       }
-      // Start from the inherited format, then let this element's tag and its
-      // inline style each turn formats on (either signal wins). Inline style
-      // is read last so a Docs-style `<span style>` with no tags is honored,
-      // and a deeper span's size/color overrides an ancestor's.
       const next: RunFormat = { ...format };
       if (tag === "B" || tag === "STRONG") next.bold = true;
       if (tag === "I" || tag === "EM") next.italic = true;
@@ -311,33 +244,17 @@ export function htmlToRuns(root: Node): ClipboardRun[] {
 
 const LIST_TAGS = new Set(["UL", "OL"]);
 
-/** `<h1>`..`<h6>` and the heading level each pastes as. */
 const HEADING_TAGS = new Map<string, number>([["H1", 1], ["H2", 2], ["H3", 3], ["H4", 4], ["H5", 5], ["H6", 6]]);
 
-/** The elements that make a paste STRUCTURED: a wrapper holding one is recursed
- *  into rather than flattened. */
 const STRUCTURE_SELECTOR = "table, ul, ol, h1, h2, h3, h4, h5, h6";
 
-/** Parses a browser-native DOM (an external app's `text/html` paste) into the
- * `ExternalFragment` the engine's `pasteExternalStructured` consumes — a list of
- * blocks, each a `{ kind: "paragraph", runs, list? }` or `{ kind: "table", rows }`
- * — so external tables and bullet/numbered lists paste as REAL structure instead
- * of the flat runs `htmlToRuns` produces. Returns `null` when the DOM carries no
- * table and no list, so ordinary prose stays on the flat rich-run path (which also
- * keeps tracked Suggesting-mode paste). Common cases are handled precisely; merged
- * cells (colspan/rowspan) flatten to single grid cells and nested tables inside a
- * cell degrade to text — the engine still builds a valid table from either. */
 export function htmlToStructured(root: Node): ExternalFragment | null {
   const blocks: StructuredBlock[] = [];
   collectStructuredBlocks(root, blocks);
-  // Only reconstruct when there is real structure to preserve; otherwise let the
-  // caller fall back to the flat rich-run paste.
   const hasStructure = blocks.some(
     (b) => b.kind === "table" || (b.kind === "paragraph" && (b.list || b.heading)),
   );
   if (!hasStructure) return null;
-  // Drop empty, non-list paragraphs (blank lines between blocks) — an empty list
-  // item still paginates as a bullet, so it is kept.
   const kept = blocks.filter(
     (b) => b.kind === "table" || b.list || (b.runs && b.runs.length),
   );
@@ -345,20 +262,10 @@ export function htmlToStructured(root: Node): ExternalFragment | null {
   return { blocks: kept };
 }
 
-/** Walks `root`'s children in document order, appending `ExternalFragment` blocks:
- * a `<table>` becomes a table block, a `<ul>`/`<ol>` becomes list-item paragraphs,
- * and any other block/inline chunk becomes paragraph block(s). A container that
- * merely wraps a table/list (a Google-Docs `<b>` shell, a `<div>`) is recursed
- * into so block order is preserved. */
 function collectStructuredBlocks(root: Node, out: StructuredBlock[]) {
   for (const node of root.childNodes) {
     if (node.nodeType === Node.TEXT_NODE) {
       if ((node.textContent as string).trim()) {
-        // The text itself, not `htmlToRuns(node)`. That walks `childNodes`, and a
-        // text node has none, so it returned an empty list and the sentence was
-        // filtered away as an empty block — "Intro sentence <table>…</table>
-        // Closing sentence" pasted as the table alone, both sentences silently
-        // gone, against this module's own no-silent-loss contract.
         for (const b of runsToParagraphBlocks([{ text: node.textContent as string }])) {
           out.push(b);
         }
@@ -377,15 +284,11 @@ function collectStructuredBlocks(root: Node, out: StructuredBlock[]) {
       collectListItems(element, tag === "OL", 0, out);
       continue;
     }
-    // A heading is one paragraph that takes the matching Heading N style. It
-    // used to be flattened into body text with nothing said.
     if (HEADING_TAGS.has(tag)) {
       const runs = htmlToRuns(element).filter((run) => !run.paragraphBreak && run.text);
       if (runs.length) out.push({ kind: "paragraph", runs, heading: HEADING_TAGS.get(tag) });
       continue;
     }
-    // A wrapper that itself holds a table/list/heading: recurse so the structure
-    // lands in document order rather than being flattened by `htmlToRuns`.
     if (element.querySelector && element.querySelector(STRUCTURE_SELECTOR)) {
       collectStructuredBlocks(element, out);
       continue;
@@ -394,10 +297,6 @@ function collectStructuredBlocks(root: Node, out: StructuredBlock[]) {
   }
 }
 
-/** Splits a `ClipboardRun[]` (possibly carrying `paragraphBreak` markers, e.g. a
- * cell with several `<p>`) into `{ kind: "paragraph", runs }` blocks. A run's
- * literal `"\n"` (from a `<br>`) stays inline; only an explicit `paragraphBreak`
- * starts a new paragraph. */
 function runsToParagraphBlocks(runs: ClipboardRun[]): StructuredParagraph[] {
   const blocks: StructuredParagraph[] = [];
   let current: ClipboardRun[] = [];
@@ -413,11 +312,6 @@ function runsToParagraphBlocks(runs: ClipboardRun[]): StructuredParagraph[] {
   return blocks.filter((b) => b.runs.length);
 }
 
-/** Builds a `{ kind: "table", rows }` block from a `<table>`. Rows are gathered
- * across `thead`/`tbody`/`tfoot` but not from nested tables (a nested table stays
- * within its own cell, flattened to that cell's text). Each `<td>`/`<th>` becomes
- * one cell whose blocks are the cell's paragraphs; colspan/rowspan are not
- * expanded (they degrade to single cells — the engine pads the grid). */
 function parseStructuredTable(tableEl: Element): StructuredTable {
   const rows: StructuredCell[][] = [];
   const trs = [...tableEl.querySelectorAll("tr")].filter(
@@ -428,8 +322,6 @@ function parseStructuredTable(tableEl: Element): StructuredTable {
     for (const cellEl of tr.children) {
       if (cellEl.tagName !== "TD" && cellEl.tagName !== "TH") continue;
       let cellBlocks: StructuredBlock[] = [];
-      // A cell can hold its own nested tables/lists; reuse the block walker so
-      // those survive, and fall back to flat paragraphs for plain cell text.
       if (cellEl.querySelector && cellEl.querySelector(STRUCTURE_SELECTOR)) {
         collectStructuredBlocks(cellEl, cellBlocks);
       } else {
@@ -442,15 +334,9 @@ function parseStructuredTable(tableEl: Element): StructuredTable {
   return { kind: "table", rows };
 }
 
-/** Appends one list-item paragraph per `<li>` in `listEl`, each annotated with
- * `{ ordered, level }`; a `<ul>`/`<ol>` nested inside an item recurses at
- * `level + 1` so nesting depth maps to indent level. An item's own text excludes
- * its nested lists (they become their own deeper items). */
 function collectListItems(listEl: Element, ordered: boolean, level: number, out: StructuredBlock[]) {
   for (const li of listEl.children) {
     if (li.tagName !== "LI") continue;
-    // The item's own text, without the nested lists (rebuilt from a clone so the
-    // original tree is untouched).
     const clone = li.cloneNode(true) as Element;
     clone.querySelectorAll("ul, ol").forEach((n) => n.remove());
     const runs = htmlToRuns(clone).filter((run) => !run.paragraphBreak && run.text);
@@ -463,29 +349,13 @@ function collectListItems(listEl: Element, ordered: boolean, level: number, out:
   }
 }
 
-// `sizeHalfPoints` is `pt * 2` (matches main.js run-size handling). Clamp to a
-// sane range — Word caps font size at 1638pt; the floor is 1pt.
 const MIN_SIZE_HALF_POINTS = 2;
 const MAX_SIZE_HALF_POINTS = 3276;
 
-/** Mutates `format` with the run properties an element's inline `style`
- * declares, mapping CSS to the model's run shape. Only ever turns formats on
- * (never unsets an inherited one), so it composes with tag-based signals and
- * ancestor styles the same way "either wins" nesting does. */
 function applyInlineStyle(format: RunFormat, style: string | null) {
   if (!style) return;
   const decls = parseDeclarations(style);
 
-  // An explicit declaration is authoritative in BOTH directions, because
-  // `font-weight` and `font-style` inherit and a descendant may override an
-  // ancestor. Google Docs wraps its entire clipboard payload in
-  // `<b style="font-weight:normal">`, so a rule that could only ever turn bold ON
-  // saw the `<b>`, never saw the `normal`, and delivered every paste from Docs
-  // entirely in bold.
-  //
-  // `text-decoration` is deliberately NOT treated this way below: it propagates
-  // from an ancestor and cannot be switched off by a descendant, so honouring
-  // `text-decoration: none` there would be wrong CSS.
   const weight = decls["font-weight"];
   if (weight) {
     format.bold = weight === "bold" || weight === "bolder" || Number(weight) >= 600;
@@ -518,28 +388,15 @@ function applyInlineStyle(format: RunFormat, style: string | null) {
   const size = parseFontSize(decls["font-size"]);
   if (size !== undefined) format.sizeHalfPoints = size;
 
-  // The face, from the RAW declaration: `parseDeclarations` lowercases values,
-  // and a font name is case-sensitive to everything that matches it. Kept
-  // whether or not this machine has the face: Word keeps the name and
-  // substitutes at render time, and dropping it would lose it from the saved
-  // file too.
   const family = parseFontFamily(style);
   if (family) format.font = family;
 
   const color = parseCssColor(decls.color);
   if (color) format.color = color;
-  // background-color -> highlight. `w:highlight` is a NAMED enum (yellow, green,
-  // …), not arbitrary hex — and the engine maps any unrecognized name to Yellow,
-  // so sending a raw hex would turn EVERY pasted background (incl. subtle table/
-  // paragraph shading) into a bright-yellow highlight. Snap the background to the
-  // nearest classic highlighter color, and only when it is bright+saturated
-  // enough to actually be a highlight; ordinary shading/near-white/gray is
-  // dropped rather than mis-highlighted.
   const highlight = nearestHighlightName(parseCssColor(decls["background-color"]));
   if (highlight) format.highlight = highlight;
 }
 
-// The classic highlighter colors the engine recognizes as `w:highlight` names.
 const HIGHLIGHT_PALETTE: [string, number, number, number][] = [
   ["yellow", 0xff, 0xff, 0x00],
   ["green", 0x00, 0xff, 0x00],
@@ -549,10 +406,6 @@ const HIGHLIGHT_PALETTE: [string, number, number, number][] = [
   ["blue", 0x00, 0x00, 0xff],
 ];
 
-/** Maps a `#rrggbb` background color to the nearest named highlight color, or
- *  `null` when it is not a bright, saturated highlighter color (so ordinary
- *  shading — near-white/gray/dark or low-saturation fills — is dropped instead
- *  of becoming a phantom highlight). */
 function nearestHighlightName(hex: string | undefined): string | null {
   if (!hex) return null;
   const m = /^#([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/.exec(hex);
@@ -560,7 +413,6 @@ function nearestHighlightName(hex: string | undefined): string | null {
   const [r, g, b] = m.slice(1, 4).map((h) => parseInt(h, 16));
   const max = Math.max(r, g, b);
   const min = Math.min(r, g, b);
-  // Require a bright, saturated color — a real highlighter, not shading.
   if (max < 128 || max - min < 64) return null;
   let best: string | null = null;
   let bestDist = Infinity;
@@ -574,8 +426,6 @@ function nearestHighlightName(hex: string | undefined): string | null {
   return best;
 }
 
-/** Splits a CSS declaration string into a `{ property: value }` map, with
- * properties lowercased and values trimmed+lowercased. */
 function parseDeclarations(style: string): Record<string, string> {
   const map: Record<string, string> = {};
   for (const decl of style.split(";")) {
@@ -588,16 +438,12 @@ function parseDeclarations(style: string): Record<string, string> {
   return map;
 }
 
-/** CSS generic and system family keywords: never a face a document can name. */
 const GENERIC_FAMILIES = new Set([
   "serif", "sans-serif", "monospace", "cursive", "fantasy", "system-ui", "ui-serif",
   "ui-sans-serif", "ui-monospace", "ui-rounded", "emoji", "math", "fangsong",
   "inherit", "initial", "unset", "revert", "-apple-system", "blinkmacsystemfont",
 ]);
 
-/** The first named face in an inline style's `font-family`, quotes removed and
- *  case kept, or `undefined` when it names only generic families. Word writes
- *  `font-family:"Calibri",sans-serif`, Docs `font-family:Arial,sans-serif`. */
 function parseFontFamily(style: string): string | undefined {
   const match = /(?:^|;)\s*font-family\s*:\s*([^;]+)/i.exec(style);
   if (!match) return undefined;
@@ -608,9 +454,6 @@ function parseFontFamily(style: string): string | undefined {
   return undefined;
 }
 
-/** Converts a CSS `font-size` (pt or px) to the model's `sizeHalfPoints`, or
- * `undefined` when absent/unparseable/zero. px is converted at 96dpi
- * (1px = 0.75pt). Clamped to a sane range. */
 function parseFontSize(value: string | undefined): number | undefined {
   if (!value) return undefined;
   const match = /^([\d.]+)\s*(pt|px)$/.exec(value);
@@ -624,9 +467,6 @@ function parseFontSize(value: string | undefined): number | undefined {
   return halfPoints;
 }
 
-/** Parses a CSS color value (6-digit hex, 3-digit hex, or `rgb()`/`rgba()`) to
- * a lowercase `#rrggbb`, or `undefined` for anything else — including the
- * `transparent`/no-fill keywords Docs and Word emit on unstyled backgrounds. */
 function parseCssColor(value: string | undefined): string | undefined {
   if (!value || value === "transparent") return undefined;
   const hex6 = /^#([0-9a-f]{6})$/.exec(value);
@@ -656,17 +496,10 @@ function base64ToUtf8(base64: string): string {
   return new TextDecoder().decode(bytes);
 }
 
-/** Wraps the exact JSON `doc.copyRichRuns` produced in a leading HTML
- * comment, so a same-origin internal paste can round-trip losslessly instead
- * of reinterpreting its own visible HTML. External apps see (and ignore) an
- * ordinary comment. */
 export function embedMarker(runsJson: string): string {
   return `<!--${MARKER_PREFIX}${utf8ToBase64(runsJson)}-->`;
 }
 
-/** Extracts the `runsJson` string `embedMarker` embedded, or `null` if `html`
- * has no (valid) leading marker — an external app's paste, or a stale/edited
- * clipboard payload. */
 export function extractMarker(html: string): string | null {
   const pattern = new RegExp(`^\\s*<!--${MARKER_PREFIX}([A-Za-z0-9+/=]+)-->`);
   const match = pattern.exec(html);

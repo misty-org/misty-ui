@@ -21,8 +21,6 @@ export interface SlidesSurfaceRefs {
   selLayer: HTMLDivElement | null;
 }
 
-/** One open presentation's editor: its state, its page and its host. Two presentations open at once have two scopes
- *  and share nothing. */
 export interface SlidesScope {
   readonly html: HTMLElement;
   readonly body: HTMLElement;
@@ -121,7 +119,6 @@ export function useSlice<T extends object, U>(slice: Slice<T>, selector: (state:
 
 export const bootSlice = defineSlice("boot", () => ({ booted: false }));
 
-/** Shared reactive UI state for the presentation chrome, kept per open deck. */
 export const chromeSlice = defineSlice("chrome", () => ({
   docName: "Misty Slides",
   docState: "",

@@ -1,65 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// "Proofing languages" — the install surface for a language pack.
-//
-// The design asks for "explicit first-use installation with progress, size,
-// offline state, and a removal control", and §10 names the screen: *Manage
-// languages*. This is that screen, and the editing-standard
-// rule — the shape was taken from the competition before any of it was written,
-// not from what the SDK happened to make easy.
-//
-// ## The competitive standard this is built from
-//
-// **Word — File ▸ Options ▸ Language.** A table, one row per authoring language,
-// with a column for the language and a column headed *Proofing (Spelling,
-// Grammar…)* whose CELL IS THE AFFORDANCE: it reads "Installed" where the
-// proofing tools are present and is a link reading "Not installed" where they are
-// not, which takes you to the language accessory pack's download. Word's second,
-// narrower surface is Review ▸ Language ▸ Set Proofing Language…, which lists
-// languages with a small spell-check mark against the ones that have proofing
-// tools — the same fact, shown per selection.
-//
-// **Google Docs — Tools ▸ Spelling and grammar.** The switches plus *Personal
-// dictionary…*; the document's language is File ▸ Language. Docs proofs on the
-// server, so it has no installable pack at all: what it contributes to this design
-// is where the proofing SWITCHES live (they already live there, in this editor's
-// Review band) and nothing about installation.
-//
-// **So the shape is Word's Options ▸ Language table**, deliberately:
-//
-//   * one row per language, never a queue or a download manager — there is at most
-//     one pack per language, and a queue would be chrome for a case that does not
-//     exist;
-//   * the STATE is a column and reads as a fact ("Built in", "Installed", "Not
-//     installed", "Installing 42%"), because the first question is "does this
-//     language get checked" and not "what can I click";
-//   * the SIZE is its own column, before the download rather than during it.
-//     Word's accessory-pack page leads with the size and the design asks for it
-//     to be explicit; a progress bar that is the first mention of 40 MB is a
-//     download nobody agreed to;
-//   * one action per row, whose label is the verb for the state it is in.
-//
-// **Where this deliberately differs from Word, and why** (say so in
-// the code rather than leaving it ambiguous):
-//
-//   * Word's "Not installed" link leaves the application for a web page and a
-//     separate installer. We install in place, with byte progress and a cancel,
-//     because there is no second application to run and local-first is the point.
-//   * Word's table also carries a Keyboard Layout column. That is the operating
-//     system's business, we cannot change it, and a column that only ever reports
-//     is a column that only ever confuses.
-//   * A language with no pack published shows its action DISABLED WITH THE REASON
-//     rather than hidden (never a dead control). Word hides nothing
-//     here either, but it also never has to say "there is no pack for this yet",
-//     and that sentence is the honest one for a build that publishes exactly one.
-//
-// ## Every refusal has a sentence
-//
-// `proofPacks.mjs` returns a CODE. The map below turns each into a catalogue key,
-// and `tests/proof_languages.test.mjs` asserts the map is total over
-// `PACK_REFUSAL_CODES` — because a refusal with no sentence is a dialog that
-// closes having said nothing, which is the failure the house rule names.
-
 import { t } from "./i18n";
 import { defineModal } from "./modal";
 import { commit, currentScope, defineLocal, defineSlice } from "./scope";
@@ -67,23 +7,19 @@ import { PACK_REFUSAL, PACK_SIZE_CEILING_BYTES } from "./proofPacks";
 import type { PackRecord } from "./proofPacks";
 import type { Proofing } from "./proofSdk";
 
-/** A manifest on offer, as the dialog reads it. */
 export interface OfferedManifest {
   locale?: unknown;
   assets?: { bytes: number }[];
 }
 
-/** What the host's modal registry hands back. */
 export interface ProofLanguagesModal {
   open(): void;
   close(reason: string): void;
   readonly isOpen: boolean;
 }
 
-/** A pack that became active, with its words. */
 export type ActivatedPack = Omit<PackRecord, "words"> & { words: string[] };
 
-/** The dialog's whole contact with the application. */
 export interface ProofLanguagesIo {
   sdk: Proofing;
   catalogue?: () => Promise<OfferedManifest[] | null | undefined> | OfferedManifest[] | null | undefined;
@@ -98,7 +34,6 @@ export interface ProofLanguagesIo {
   fallbackFocus?: () => HTMLElement | null;
 }
 
-/** The surface `createProofLanguages` returns. */
 export interface ProofLanguages {
   open(): Promise<void> | void;
   close(): void;
@@ -106,7 +41,6 @@ export interface ProofLanguages {
   refresh?: () => Promise<void>;
 }
 
-/** One row of the table as the dialog shows it, every string already resolved. */
 export interface ProofLanguageRowView {
   locale: string;
   name: string;
@@ -118,25 +52,20 @@ export interface ProofLanguageRowView {
   title: string | null;
 }
 
-/** What the Proofing languages dialog renders: its rows (null until first built) and its note. */
 export const proofLanguagesSlice = defineSlice("proofLanguages", () => ({
   rows: null as readonly ProofLanguageRowView[] | null,
   note: "",
   noteError: false,
 }));
 
-/** Each row's action, by locale, rebuilt with the rows. */
 export const proofLanguagesActions = defineLocal("proofLanguagesActions", () => ({ byLocale: new Map<string, () => void>() }));
 
-/** A refusal, as `refusalSentence` reads it. */
 export interface RefusalLike {
   code?: unknown;
   messageKey?: string;
   detail?: Readonly<Record<string, unknown>>;
 }
 
-/** Every pack refusal's sentence, by code. Total over `PACK_REFUSAL_CODES`, and
- *  guarded to stay that way. */
 export const PACK_REFUSAL_KEYS: Readonly<Record<string, string>> = Object.freeze({
   [PACK_REFUSAL.hostRefused]: "proofPack.refusal.hostRefused",
   [PACK_REFUSAL.manifest]: "proofPack.refusal.manifest",
@@ -157,8 +86,6 @@ export const PACK_REFUSAL_KEYS: Readonly<Record<string, string>> = Object.freeze
   [PACK_REFUSAL.notInstalled]: "proofPack.refusal.notInstalled",
 });
 
-/** A refusal's translated sentence. A code with no entry still says SOMETHING —
- *  the code — because an unexplained failure is worse than an ugly one. */
 export function refusalSentence(refusal: RefusalLike | null | undefined): string {
   const key = PACK_REFUSAL_KEYS[refusal?.code as string] ?? refusal?.messageKey ?? "";
   if (!key) return String(refusal?.code ?? "");
@@ -168,25 +95,10 @@ export function refusalSentence(refusal: RefusalLike | null | undefined): string
   });
 }
 
-/** Megabytes, to one decimal, as a NUMBER for the catalogue to format. A pack is
- *  measured in bytes and read in megabytes, and the rounding is here rather than
- *  in the sentence so every locale rounds the same way. */
 export function megabytes(bytes: unknown): number {
   return Math.max(0.1, Math.round((Number(bytes) || 0) / (1024 * 1024) * 10) / 10);
 }
 
-/**
- * A language's display name in the reader's own language.
- *
- * `Intl.DisplayNames` rather than 18 catalogues × N languages of hand-written
- * names: the platform already knows that `en-GB` is "British English" in English
- * and "englisch (Vereinigtes Königreich)" in German, and a hand-maintained table
- * of language names is a hand-maintained list — which this repository has already
- * learned to derive rather than keep.
- *
- * Falls back to the tag, which is what an old engine or a locale `Intl` does not
- * know produces. A tag is a poor label; a blank cell is a bug.
- */
 export function languageName(tag: string, locale: string): string {
   try {
     return new Intl.DisplayNames([locale || "en"], { type: "language" }).of(tag) || tag;
@@ -195,25 +107,6 @@ export function languageName(tag: string, locale: string): string {
   }
 }
 
-/**
- * Builds the dialog over the markup already in `editor.html`.
- *
- * It ADOPTS the markup rather than generating it, the rule `modal.mjs`'s header
- * states: the dialog is authored with its real labels, `aria-labelledby` and
- * `aria-describedby` wiring, and regenerating that from script would trade a
- * solved accessibility problem for an unsolved one.
- *
- * `io` is the whole of its contact with the application:
- *
- *   `sdk`                   the `proofSdk.mjs` session
- *   `catalogue()`           the manifests on offer, as a promise
- *   `baseLanguages()`       the locales the BUILD already checks (the basic tier)
- *   `activeLocale()`        the reader's own locale, for language names
- *   `onPackChange(record)`  a pack became active (`record`) or was removed (null)
- *   `status(text, kind)`    the status line
- *   `registerModal(el, o)`  the host's modal registry
- *   `fallbackFocus()`       where focus goes when the opener has gone away
- */
 export function createProofLanguages(io: ProofLanguagesIo): ProofLanguages {
   const scope = currentScope();
 
@@ -221,31 +114,18 @@ export function createProofLanguages(io: ProofLanguagesIo): ProofLanguages {
     fallbackFocus: io.fallbackFocus,
   }, scope);
 
-  /** locale → the last progress fraction reported, while an install is running.
-   *  Absent means no install is running for that locale. */
   const progress = new Map<string, number>();
-  /** The manifests on offer, once fetched. `null` until the first open, so the
-   *  network is not touched by a dialog nobody opened. */
   let offered: OfferedManifest[] | null = null;
 
-  /** Says something in the dialog AND on the status line.
-   *
-   *  Both, deliberately: the dialog's own note is where a reader looks after
-   *  pressing a button in it, and the status line is what a screen reader
-   *  announces and what survives the dialog being closed. A refusal that is only
-   *  in a dialog the user then dismisses was never delivered. */
   function say(text: string, kind = "") {
     proofLanguagesSlice.set(scope, { note: text, noteError: kind === "error" });
     io.status?.(text, kind);
   }
 
-  /** The manifest offered for `locale`, or null. */
   function manifestFor(locale: string): OfferedManifest | null {
     return (offered ?? []).find((entry) => entry?.locale === locale) ?? null;
   }
 
-  /** One row of Word's table: the language, its proofing state, its size, and the
-   *  one action that state admits. */
   function buildRow(
     locale: string,
     installed: Awaited<ReturnType<Proofing["installedPacks"]>>[number] | null,
@@ -259,17 +139,10 @@ export function createProofLanguages(io: ProofLanguagesIo): ProofLanguages {
     if (running !== undefined) {
       state = t("proofLanguages.installing", { percent: Math.round(running * 100) });
     } else if (installed) {
-      // The state and the EVIDENCE for it in one cell. "Installed" alone is a
-      // claim; "Installed · 165 extra words" is the claim plus the number that
-      // says the pack did something, and the number is derived from what was
-      // actually stored rather than from the manifest that asked to be believed.
       state = t("proofLanguages.installedWords", { count: installed.words });
     } else if (manifest) {
       state = t("proofLanguages.notInstalled");
     } else {
-      // The basic tier is not nothing, and a row that said only "Not installed"
-      // about a language this build already checks would be false in the
-      // direction that matters (understating is also false).
       state = t("proofLanguages.builtIn");
     }
 
@@ -292,9 +165,6 @@ export function createProofLanguages(io: ProofLanguagesIo): ProofLanguages {
       action = t("proofLanguages.install");
       actionLabel = t("proofLanguages.installLanguage", { language: name });
       if (!manifest) {
-        // DISABLED WITH A REASON, never absent. The reason is the same sentence
-        // the SDK's own refusal would produce, so the two surfaces cannot say
-        // different things about one fact.
         disabled = true;
         title = t("proofPack.refusal.notPublished");
       } else {
@@ -304,8 +174,6 @@ export function createProofLanguages(io: ProofLanguagesIo): ProofLanguages {
     return { locale, name, state, size, action, actionLabel, disabled, title };
   }
 
-  /** Repaints the table from what is actually installed. Called on open, after
-   *  every install, removal and progress tick. O(languages). */
   async function refresh(): Promise<void> {
     const installed = await io.sdk.installedPacks();
     const byLocale = new Map(installed.map((pack) => [pack.locale, pack]));
@@ -356,8 +224,6 @@ export function createProofLanguages(io: ProofLanguagesIo): ProofLanguages {
   }
 
   function cancel(locale: string) {
-    // `cancelInstall` answers whether there was one. Reporting "cancelled" for an
-    // install that had already finished would be a sentence about nothing.
     if (!io.sdk.cancelInstall(locale)) return;
     progress.delete(locale);
     void refresh();
@@ -365,12 +231,6 @@ export function createProofLanguages(io: ProofLanguagesIo): ProofLanguages {
   }
 
   return {
-    /** Opens the dialog, fetching the catalogue the first time only.
-     *
-     *  Every string is resolved HERE rather than in the factory body, which is the
-     *  defect `dialog-i18n-keys.spec.mjs` exists for: a catalogue arrives
-     *  asynchronously, and a row built at import time is stamped with the literal
-     *  key and never rebuilt. */
     async open() {
       if (offered === null) {
         try {
@@ -382,9 +242,6 @@ export function createProofLanguages(io: ProofLanguagesIo): ProofLanguages {
       }
       await refresh();
       proofLanguagesSlice.set(scope, { note: "", noteError: false });
-      // Storage can be absent — a private window, a partitioned third-party frame.
-      // Saying so on open is the difference between a dialog whose
-      // Install button fails for an unexplained reason and one that told you first.
       if (!(await io.sdk.storageAvailable())) {
         say(t("proofLanguages.storageUnavailable"), "error");
       }
@@ -394,7 +251,6 @@ export function createProofLanguages(io: ProofLanguagesIo): ProofLanguages {
       modal.close("close");
     },
     isOpen: () => modal.isOpen,
-    /** Test/inspection seam: repaint from storage without opening. */
     refresh,
   };
 }

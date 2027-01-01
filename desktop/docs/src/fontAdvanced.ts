@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Character authoring owns its UI; the engine owns
-// properties and history.
+
 import { has, t } from './i18n';
 import { defineModal } from './modal';
 
@@ -118,14 +117,10 @@ interface CharacterFormatState {
   mixed: string[];
 }
 
-/** The dialog's checkboxes and fields that carry a `data-character` key, in the markup's order. */
 export const CHARACTER_CHECKS = Object.freeze(['allCaps','smallCaps','doubleStrike','outline','shadow','emboss','imprint']);
 export const CHARACTER_FIELDS = Object.freeze(['emphasis','characterSpacingTwips','characterScalePercent','positionHalfPoints','kerningHalfPoints']);
-/** The ligature checkboxes, by the bit each one carries (`data-ligature`). */
 export const LIGATURE_BITS = Object.freeze([['standard',1],['contextual',2],['historical',4],['discretional',8]] as const);
 
-/** What the Font dialog shows: the open tab, every field's value, which fields read "Mixed" (`mixed` is null until
- *  the dialog first opens, when the fields have no placeholder yet), the ligatures and the border's three fields. */
 export const fontAdvancedSlice = defineSlice('fontAdvanced', () => ({
   advanced: false,
   checks: {} as Readonly<Record<string, boolean>>,
@@ -139,7 +134,6 @@ export const fontAdvancedSlice = defineSlice('fontAdvanced', () => ({
   borderWidth: '1',
 }));
 
-/** The dialog's handlers, installed by `createFontAdvanced` for the component to call. */
 export const fontAdvancedHooks = defineLocal('fontAdvancedHooks', () => ({
   tab: (_advanced: boolean) => {},
   tabKey: (_advanced: boolean, _event: KeyboardEvent) => {},
@@ -198,7 +192,6 @@ export function createFontAdvanced(io: FontAdvancedIo) {
     for (const [,bit] of LIGATURE_BITS) ligatures[bit] = bits >= 0 && !!(bits & bit);
     const border = values.border; originalBorder = border;
     const styles = ['__mixed','','none','imported','single','double','dotted','dashed'];
-    // An unsupported imported border remains untouched unless the user edits it.
     const borderMixed = selected.mixed.includes('border');
     el<HTMLSelectElement>('font-border')?.setCustomValidity('');
     commit(() => fontAdvancedSlice.set(scope, {
@@ -251,8 +244,6 @@ export function createFontAdvanced(io: FontAdvancedIo) {
   }
   const button: HTMLButtonElement | null = null;
   function reflect() {
-    // Keep the markup's English name when a catalogue cannot load. The title
-    // changes while disabled, so reading its current value later is not safe.
     const disabled = !io.getSelection() || !canEdit();
     const title = !disabled ? (has('fontAdvanced.command') ? t('fontAdvanced.command') : 'Font…')
       : canEdit() ? t('paragraph.caretRequired')

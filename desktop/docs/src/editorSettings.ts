@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Settings: theme, accent, reviewer identity, autosave and proofing switches,
-// persisted, and the dialog that edits them; then localisation's start. Moved
-// out of `main.js` unchanged; it reaches the rest of the editor
-// only through the context `ed`.
 import { defineModal } from "./modal";
 import { localizeShortcutGlyphs } from "./shortcutLabels";
 import { engineVersion } from "../pkg/misty_docs_wasm";
@@ -40,11 +36,8 @@ export interface SettingsEdSettings {
   [key: string]: unknown;
 }
 
-/** The Settings pages, in the order the tabs show them. */
 export const SETTINGS_PAGES = Object.freeze(["general", "proofing", "autocorrect", "saving", "about"] as const);
 
-/** What the Settings dialog renders: the page on screen, the About page's engine version, the theme and accent as
- *  the visitor or the deployment set them, who is writing, and the switches `editor_settings` owns. */
 export const settingsSlice = defineSlice("settings", () => ({
   page: "general" as string,
   aboutVersion: "—",
@@ -58,7 +51,6 @@ export const settingsSlice = defineSlice("settings", () => ({
   grammarCheck: true,
 }));
 
-/** What the dialog's controls call, installed by `createSettings`. */
 export interface SettingsHooks {
   selectTheme(theme: string, focus?: boolean): void;
   pickAccent(accent: string): void;
@@ -75,7 +67,6 @@ export interface SettingsHooks {
 
 export const settingsHooks = defineLocal("settingsHooks", () => ({ hooks: null as SettingsHooks | null }));
 
-/** The proofing switches' state, from whichever surface turned spelling or grammar on or off. */
 export function reflectProofingSwitch(which: "spell" | "grammar", on: boolean, scope: DocsScope = currentScope()): void {
   settingsSlice.set(scope, which === "spell" ? { spellCheck: on } : { grammarCheck: on });
 }
@@ -100,8 +91,6 @@ export interface EditorSettingsEd {
   updateStats(): void;
 }
 
-/** Installs this domain on the editor context `ed` and returns what the rest
- *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createSettings(ed: EditorSettingsEd) {
   const scope = currentScope();
   let booting = true;
@@ -110,14 +99,12 @@ export function createSettings(ed: EditorSettingsEd) {
     else commit(() => settingsSlice.set(scope, patch));
   };
 
-  /** Who is writing, onto the engine: the Settings name, else "You". */
   function applyActiveAuthorToDocument() {
     if (!ed.doc) return;
     const name = String(ed.settings.authorName ?? "").trim();
     const initials = String(ed.settings.authorInitials ?? "").trim();
     ed.doc.setActiveAuthor(name || "You", initials || undefined, undefined);
   }
-  /** The two author fields. */
   function reflectAuthorFields() {
     settingsSlice.set(scope, {
       authorName: String(ed.settings.authorName ?? ""),
@@ -125,7 +112,6 @@ export function createSettings(ed: EditorSettingsEd) {
     });
   }
 
-  /** Applies the current settings to the document root + reflects them in the panel. */
   function applySettings() {
     const theme = ed.settings.theme;
     const accent = ed.settings.accent;
@@ -142,9 +128,6 @@ export function createSettings(ed: EditorSettingsEd) {
     settingsSlice.set(scope, {
       autosave: ed.settings.autosave !== false,
     });
-    // Version history rides on the autosave switch (the design: one switch must
-    // not promise what the other has stopped doing),
-    // so both switches and the retention numbers change what this entry says.
     ed.versionHistory.reflect();
     settingsSlice.set(scope, {
       spellCheck: ed.settings.spellCheck !== false,
@@ -162,13 +145,9 @@ export function createSettings(ed: EditorSettingsEd) {
       ed.noteDraftDirty();
       void ed.queueDraftWork(() => ed.refreshDraftOffers());
     } else {
-      // Off means off: the bytes go too, or "off" would only mean "stop adding".
       void ed.clearAllDrafts({ confirm: false });
       ed.setDraftStatus("Autosave off", "off", "Autosave is off. Turn it back on in Settings ▸ Autosave.");
     }
-    // Version history rides this switch. Stored VERSIONS are left alone:
-    // `clear()` above empties the draft slots only, and deleting a timeline as a
-    // side effect of a switch is a destruction nobody asked for.
     ed.versionHistory.reflect();
   }
 
@@ -179,18 +158,8 @@ export function createSettings(ed: EditorSettingsEd) {
     applySettings();
   }
 
-  // Settings is a MODAL now, registered like every other dialog here. It was an
-  // anchored popover with its own Escape handler and its own pointerdown light
-  // dismiss — the hand-rolled dismissal `modal.mjs` exists to end — and it was
-  // taller than the window, so scrolling it scrolled the document behind it. The
-  // owner's report: "that panel doesn't make any sense now .. see dialog
-  // instead". Registering it means Escape, the backdrop, the close button and
-  // focus restoration are one path, Tab cannot walk out into the chrome behind
-  // the scrim, and application shortcuts stop firing behind it.
   const settingsModal = defineModal("settings", {
     fallbackFocus: () => ed.settingsBtn,
-    // Every route that opens the dialog (the gear, the palette, a status-bar
-    // reveal, an AI entry point) refreshes its script-built parts.
     onOpen: () => announceSettings("open", undefined, scope),
   }, scope);
 
@@ -211,22 +180,12 @@ export function createSettings(ed: EditorSettingsEd) {
     toggleSettings();
   });
 
-  // Settings pages (Word Options' left navigation): one page on screen at a
-  // time, in a frame whose height does not change between pages: General,
-  // Proofing, AutoCorrect, Saving, AI and add-ins,
-  // About. Tabs with arrow-key movement; the chosen page is remembered for the
-  // session. Works in the dialog and in the File page's Settings pane, which
-  // are the same element.
   function showSettingsPage(page: string | undefined, focus = false) {
     const known = SETTINGS_PAGES.some((tab) => tab === page);
     const current = known ? page! : SETTINGS_PAGES[0];
-    // Pages are `hidden`, not merely styled away: a hidden page's controls
-    // leave the tab order and the accessibility tree with it.
     write({ page: current });
     if (current === "about") reflectAboutPage();
   }
-  /** The engine's own version, compiled from its crate manifest, so About cannot
-   *  name a build other than the one running. */
   function reflectAboutPage() {
     let version: string;
     try {

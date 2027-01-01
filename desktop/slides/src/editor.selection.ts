@@ -1,39 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Shape selection on the stage: click to select, drag to move, PowerPoint's eight
-// resize handles and one rotate handle, arrow-key nudge, Delete.
-//
-// Shaped after Misty Sheets's `webapp/editor.selection.js` at `b23c67c`: the selection
-// lives here and nowhere else, and every verb goes through the command registry. The
-// geometry is new, since a slide's objects are rotated boxes, not cells.
-//
-// The engine keeps the model. This module asks it for the slide's selectable shapes
-// (numbers only: node, box in EMU, rotation, lock flags; no document text) and draws
-// the outline over the engine's picture. A drag moves the outline and a translucent
-// copy of the shape cut from the slide picture, by CSS transform, so it follows the
-// pointer at once; the edit is sent once, when the pointer is released (intermediate
-// positions are not edits), and the engine redraws the slide once.
-//
-// As PowerPoint: a press inside a shape that holds text puts the caret there
-// (`editor.text.js`); a press on its border, or on a shape without text, selects it
-// and drags it.
-//
-// Several shapes: Shift-click or Ctrl-click adds or removes one, a drag
-// from an empty part of the slide draws a marquee that selects every shape wholly
-// inside it, and a drag of any selected shape moves them all. A group move, delete,
-// nudge, align or distribute is one engine call and one undo step. Handles show
-// only on a single selection, as PowerPoint's.
-//
-// Groups, as PowerPoint: a first click selects the group, a second
-// selects the shape inside it, or puts the caret in its text, and typing with that
-// shape selected types into it. The engine gives each shape inside a group its box
-// on the slide, and maps a box sent back into the group's own coordinates.
-//
-// Smart guides: while shapes move, their left, centre and right edges and
-// their top, middle and bottom snap to another shape's, or to the slide's edges and
-// centre lines, when within a few pixels, and a red dashed line shows each match, as
-// PowerPoint's. Alt held during the drag turns snapping off.
-
 import { state, request, status, changed } from "./editor.core";
 import { register, run } from "./commands";
 import * as slides from "./editor.slides";
@@ -94,35 +60,30 @@ type DragState =
   | { kind: "resize"; start: Point; origin: ShapeBox; box: ShapeBox; handle: [number, number]; moved?: boolean; guides?: SnapGuide[] }
   | { kind: "rotate"; start: Point; origin: ShapeBox; box: ShapeBox; moved?: boolean; guides?: SnapGuide[] };
 
-// `ShapeBox`'s flag bits in `misty-slides-wasm`.
 const NO_MOVE = 4, NO_RESIZE = 8, NO_ROTATE = 16, KEEP_ASPECT = 32, GROUP = 64, TABLE = 256;
-const PLACEHOLDER = 128;              // `ShapeBox::PLACEHOLDER`: only these prompt
-const ROT_UNIT = 60000;               // `@rot` is in 60000ths of a degree
-const NUDGE = 76200;                  // PowerPoint's grid step, 1/12 inch, in EMU
-const NUDGE_FINE = 12700;             // one point, with Ctrl
-const MIN_EXTENT = 12700;             // the smallest a drag makes a side, one point
+const PLACEHOLDER = 128;
+const ROT_UNIT = 60000;
+const NUDGE = 76200;
+const NUDGE_FINE = 12700;
+const MIN_EXTENT = 12700;
 const HANDLES: readonly [number, number][] = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]];
-const BORDER_PX = 6;                  // how far inside its edge a press still grabs a text shape
-const SNAP_PX = 6;                    // how near, in screen pixels, a smart guide pulls
+const BORDER_PX = 6;
+const SNAP_PX = 6;
 
-let shapes: ShapeBox[] = [];        // [{ node, x, y, cx, cy, rot (degrees), flags, part?, empty? }]
-let selected: number | null = null;    // the primary node: handles, the Format pane and the panes read it
-let others: number[] = [];        // the rest of a multiple selection, nodes
-let drag: DragState | null = null;        // { kind, start, box, handle?, moved }
+let shapes: ShapeBox[] = [];
+let selected: number | null = null;
+let others: number[] = [];
+let drag: DragState | null = null;
 let undoState: [boolean, boolean] = [false, false];
 let shapesToken = 0;
-let shapesFor: number | null = null;   // the slide index `shapes` was read for; null until read
-let pendingPress: { p: Point; shift: boolean } | null = null; // a press made before the shapes were read: { p, shift }
-/// The groups a click has gone into, outermost first, each with the shapes directly
-/// inside it as the engine placed them on the slide: a press inside the
-/// group picks among these.
-let levels: GroupLevel[] = [];        // [{ group, kids: [shape] }]
+let shapesFor: number | null = null;
+let pendingPress: { p: Point; shift: boolean } | null = null;
+let levels: GroupLevel[] = [];
 
 function errorMessage(e: unknown): string {
   return e instanceof Error ? e.message : String(e);
 }
 
-/// A selectable shape by node: one at the top of the slide, or inside a group gone into.
 function known(node: number): ShapeBox | null {
   const top = shapes.find((s) => s.node === node);
   if (top) return top;
@@ -133,7 +94,6 @@ function known(node: number): ShapeBox | null {
   return null;
 }
 const shape = (): ShapeBox | null => (selected == null ? null : known(selected));
-/// Every selected shape, the primary last.
 const chosen = (): ShapeBox[] => {
   const p = shape();
   const rest = others
@@ -143,10 +103,8 @@ const chosen = (): ShapeBox[] => {
 };
 const scale = (): number => {
   const frame = surfaceOf().slideFrame;
-  return frame && state.deck ? frame.clientWidth / state.deck.width : 1;   // px per EMU
+  return frame && state.deck ? frame.clientWidth / state.deck.width : 1;
 };
-
-/* ── Geometry ───────────────────────────────────────────────────────────── */
 
 function rotateVec(x: number, y: number, deg: number): Point {
   const r = (deg * Math.PI) / 180;
@@ -154,19 +112,16 @@ function rotateVec(x: number, y: number, deg: number): Point {
   return [x * c - y * s, x * s + y * c];
 }
 
-/// The pointer in slide EMU.
 function pointer(e: { clientX: number; clientY: number }): Point {
   const r = surfaceOf().slideFrame!.getBoundingClientRect();
   const k = scale();
   return [(e.clientX - r.left) / k, (e.clientY - r.top) / k];
 }
 
-/// The point in the shape's own frame: centre at the origin, rotation removed.
 function local(s: ShapeBox, [px, py]: Point): Point {
   return rotateVec(px - (s.x + s.cx / 2), py - (s.y + s.cy / 2), -s.rot);
 }
 
-/// Whether a point lies inside `s` by more than the border a press grabs.
 function interior(s: ShapeBox, p: Point): boolean {
   const [lx, ly] = local(s, p);
   const b = BORDER_PX / scale();
@@ -174,8 +129,6 @@ function interior(s: ShapeBox, p: Point): boolean {
 }
 
 function hit([px, py]: Point, list: ShapeBox[] = shapes): ShapeBox | null {
-  // Topmost first: the last shape in z-order is drawn on top. A line has no
-  // width, so every box is grown by a few pixels to be clickable.
   const slop = 4 / scale();
   for (let i = list.length - 1; i >= 0; i--) {
     const s = list[i];
@@ -184,9 +137,6 @@ function hit([px, py]: Point, list: ShapeBox[] = shapes): ShapeBox | null {
   return null;
 }
 
-/// Whether a press at `p` lands on `s`. A group is pressed only where a shape inside
-/// it is, as PowerPoint's: the empty parts of its box let the press through to the
-/// shapes under it.
 function covers(s: ShapeBox, p: Point, slop: number, depth = 0): boolean {
   const [lx, ly] = local(s, p);
   if (Math.abs(lx) > s.cx / 2 + slop || Math.abs(ly) > s.cy / 2 + slop) return false;
@@ -194,9 +144,6 @@ function covers(s: ShapeBox, p: Point, slop: number, depth = 0): boolean {
   return s.kids.some((k) => covers(k, p, slop, depth + 1));
 }
 
-/// The shape a press at `p` picks, `top` being the slide's own shape there: inside
-/// each group already gone into, the shape under the press, as PowerPoint's second
-/// click; `depth` is how many groups it is inside.
 function deepHit(top: ShapeBox | null, p: Point): { found: ShapeBox | null; depth: number } {
   let found = top, depth = 0;
   while (found && depth < levels.length && levels[depth].group === found.node) {
@@ -208,7 +155,6 @@ function deepHit(top: ShapeBox | null, p: Point): { found: ShapeBox | null; dept
   return { found, depth };
 }
 
-/// The box a resize drag gives: the handle opposite stays where it is.
 function resized(b: ShapeBox, [hx, hy]: [number, number], p: Point, keepAspect: boolean): ShapeBox {
   const [lx, ly] = local(b, p);
   const ax = (-hx * b.cx) / 2, ay = (-hy * b.cy) / 2;
@@ -225,8 +171,6 @@ function resized(b: ShapeBox, [hx, hy]: [number, number], p: Point, keepAspect: 
   const cx = b.x + b.cx / 2 + dx, cy = b.y + b.cy / 2 + dy;
   return { ...b, x: cx - w / 2, y: cy - h / 2, cx: w, cy: h };
 }
-
-/* ── Drawing the outline ────────────────────────────────────────────────── */
 
 function layer(): HTMLDivElement {
   const s = surfaceOf();
@@ -246,16 +190,12 @@ function layer(): HTMLDivElement {
 }
 
 let frameQueued = false;
-/// Paint on the next frame, once, however many pointer moves arrive before it.
 function paintSoon(): void {
   if (frameQueued) return;
   frameQueued = true;
   requestAnimationFrame(() => { frameQueued = false; paint(); });
 }
 
-/* ── Smart guides ────────────────────────────────────────────── */
-
-/// The upright box a shape covers, rotation included: `[left, top, right, bottom]`.
 function bounds(s: Pick<ShapeBox, "x" | "y" | "cx" | "cy" | "rot">): [number, number, number, number] {
   if (!s.rot) return [s.x, s.y, s.x + s.cx, s.y + s.cy];
   const r = (s.rot * Math.PI) / 180;
@@ -265,9 +205,6 @@ function bounds(s: Pick<ShapeBox, "x" | "y" | "cx" | "cy" | "rot">): [number, nu
   return [mx - w / 2, my - h / 2, mx + w / 2, my + h / 2];
 }
 
-/// Snap a move of the shapes `moving` by `[dx, dy]` to the other shapes' and the
-/// slide's edges and centres: the move it becomes, and the guides to draw, each
-/// `{ v: true, at, from, to }` (a vertical line at x `at`) or the horizontal kind.
 export function snapMove(
   moving: Pick<ShapeBox, "x" | "y" | "cx" | "cy" | "rot">[],
   others: Pick<ShapeBox, "x" | "y" | "cx" | "cy" | "rot">[],
@@ -281,7 +218,6 @@ export function snapMove(
     Math.min(...all.map((b) => b[0])) + dx, Math.min(...all.map((b) => b[1])) + dy,
     Math.max(...all.map((b) => b[2])) + dx, Math.max(...all.map((b) => b[3])) + dy,
   ];
-  // Each target line: its position and the extent along it that a guide spans.
   const xs: [number, number, number][] = [[0, 0, height], [width / 2, 0, height], [width, 0, height]];
   const ys: [number, number, number][] = [[0, 0, width], [height / 2, 0, width], [height, 0, width]];
   for (const o of others) {
@@ -316,7 +252,6 @@ export function snapMove(
   return { dx, dy, guides };
 }
 
-/// A move of `origins` by `[dx, dy]` as the pointer gives it, snapped unless Alt is down.
 function snapped(origins: ShapeBox[], dx: number, dy: number, e: PointerEvent): SnapResult {
   if (e.altKey || !state.deck) return { dx, dy, guides: [] };
   const moving = new Set(origins.map((o) => o.node));
@@ -341,15 +276,8 @@ function paintGuides(l: HTMLElement, guides: SnapGuide[] | undefined, k: number)
   }
 }
 
-/* ── The drag's ghost ───────────────────────────────────────────────────── */
-//
-// A copy of the slide picture, clipped to the shape's box where the drag began and
-// carried by one CSS transform onto the box under the pointer. The picture is the
-// engine's, so it is the shape as drawn; nothing is drawn per frame.
-
 let ghost: GhostState | null = null;
 
-/// The affine map taking the unit square, centred on the origin, to box `b`, in px.
 function boxMatrix(b: ShapeBox, k: number): Matrix6 {
   const r = (b.rot * Math.PI) / 180;
   const cos = Math.cos(r), sin = Math.sin(r);
@@ -380,7 +308,6 @@ function makeGhost(origin: ShapeBox): void {
   img.alt = "";
   img.draggable = false;
   g.appendChild(img);
-  // Clip to the shape's box, rotated as it is drawn.
   const m = boxMatrix(origin, k);
   const corners: readonly Point[] = [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]];
   const pts = corners.map(([u, v]) => `${m[0] * u + m[2] * v + m[4]}px ${m[1] * u + m[3] * v + m[5]}px`);
@@ -400,7 +327,6 @@ function dropGhost(): void {
   ghost = null;
 }
 
-/// Keep the ghost where it was dropped until the slide picture shows the edit.
 function dropGhostWhenDrawn(): void {
   const g = ghost;
   if (!g) return;
@@ -412,12 +338,9 @@ function dropGhostWhenDrawn(): void {
   setTimeout(done, 3000);
 }
 
-/// Who opens a table's cell on a press inside it (`editor.objects.js`).
 let tablePress: ((s: ShapeBox, p: Point) => void) | null = null;
 export function onTablePress(f: (s: ShapeBox, p: Point) => void): void { tablePress = f; }
 
-/// Who draws over the selection, as the yellow adjust handles (`editor.shapes.js`):
-/// each is told the selected shape after every paint, or `null` while a drag runs.
 const painters: ((s: PaintedShape | null) => void)[] = [];
 export function onPaint(f: (s: PaintedShape | null) => void): void { painters.push(f); }
 
@@ -431,8 +354,6 @@ function paintSelection(): void {
   const l = layer();
   for (const el of [...l.children]) if (!el.classList.contains("sel-ghost")) el.remove();
   if (state.reading || !state.deck) return;
-  // Empty text placeholders show where to click, as PowerPoint's dashed prompt; a
-  // drawn shape or text box with no text shows none.
   const k = scale();
   for (const s of shapes) {
     if (!s.empty || !(s.flags & PLACEHOLDER) || (text.editing() && s.node === selected)) continue;
@@ -461,7 +382,6 @@ function paintSelection(): void {
   if (drag && "moved" in drag && drag.moved && drag.guides) paintGuides(l, drag.guides, k);
   const all = chosen();
   if (all.length > 1) {
-    // A multiple selection: an outline round each, no handles, as PowerPoint's.
     const moved = drag?.kind === "group" && drag.moved ? drag.boxes : null;
     for (const s of all) {
       const b = moved?.get(s.node) || s;
@@ -478,7 +398,6 @@ function paintSelection(): void {
   }
   const b = (drag && "box" in drag ? drag.box : null) || shape();
   if (!b) return;
-  // A shape inside a group: the group shows as a dashed box round it, as PowerPoint's.
   for (const g of levels) {
     const o = known(g.group);
     if (!o || o.node === b.node) continue;
@@ -526,9 +445,6 @@ function cursorFor(hx: number, hy: number, rot: number): string {
   return names[step];
 }
 
-/* ── Pointer ────────────────────────────────────────────────────────────── */
-
-
 function onDown(e: PointerEvent): void {
   if (!state.deck || state.reading || e.button !== 0) return;
   const p = pointer(e);
@@ -546,8 +462,6 @@ function onDown(e: PointerEvent): void {
     }
     return;
   }
-  // The slide is drawn but its shapes are not read yet: hold the press, and the
-  // keys typed after it, until they are.
   if (shapesFor !== state.current) {
     pendingPress = { p, shift: e.shiftKey };
     text.hold();
@@ -556,8 +470,6 @@ function onDown(e: PointerEvent): void {
   press(p, e.shiftKey, e.shiftKey || e.ctrlKey || e.metaKey);
 }
 
-/// A press at slide point `p` on the shapes as read. `add`: Shift or Ctrl was held,
-/// so the press adds the shape to the selection or takes it out.
 function press(p: Point, shift: boolean, add = false): boolean {
   const top = hit(p);
   if (add && !text.editing()) {
@@ -568,7 +480,6 @@ function press(p: Point, shift: boolean, add = false): boolean {
     surfaceOf().stage?.focus({ preventScroll: true });
     return false;
   }
-  // A press on a shape of a multiple selection moves them all.
   if (top && chosen().length > 1 && chosen().some((s) => s.node === top.node)) {
     const found = top;
     text.stop();
@@ -577,15 +488,11 @@ function press(p: Point, shift: boolean, add = false): boolean {
     others = all.map((s) => s.node).filter((n) => n !== found.node);
     drag = { kind: "group", start: p, origins: all };
     surfaceOf().stage?.focus({ preventScroll: true });
-    // On the next frame: painting now would detach the outline this press landed on
-    // before the press reaches the stage, which reads a detached target as off the slide.
     paintSoon();
     return false;
   }
-  // Inside a group already selected, the shape under the press.
   const { found, depth } = deepHit(top, p);
   levels = levels.slice(0, depth);
-  // A press inside a shape that holds text puts the caret there.
   if (found && found.part != null && interior(found, p)) {
     others = [];
     selected = found.node;
@@ -598,30 +505,25 @@ function press(p: Point, shift: boolean, add = false): boolean {
   text.stop();
   select(found ? found.node : null);
   if (found && found.flags & GROUP) enterGroup(found);
-  // A press inside a table, off its border, types in the cell under it, as
-  // PowerPoint's; it selected the table only, and typing went nowhere.
   if (found && found.flags & TABLE && tablePress && interior(found, p)) {
     tablePress(found, p);
     return false;
   }
   surfaceOf().stage?.focus({ preventScroll: true });
   if (found) drag = { kind: "move", start: p, origin: found, box: { ...found } };
-  // A press on an empty part of the slide draws a marquee.
   else drag = { kind: "marquee", start: p, at: p, add: false };
   return false;
 }
 
-/// Shift-click: add the shape to the selection, or take it out.
 function toggleInSelection(node: number): void {
   const all = chosen().map((s) => s.node);
   const next = all.includes(node) ? all.filter((n) => n !== node) : [...all, node];
   selected = next.length ? next[next.length - 1] : null;
   others = next.slice(0, -1);
-  paintSoon();   // as a group press: the outline pressed stays attached
+  paintSoon();
   changed();
 }
 
-/// Select every shape wholly inside the marquee from `a` to `b`, as PowerPoint does.
 function marqueeSelect(a: Point, b: Point, add: boolean): void {
   const [x0, x1] = [Math.min(a[0], b[0]), Math.max(a[0], b[0])];
   const [y0, y1] = [Math.min(a[1], b[1]), Math.max(a[1], b[1])];
@@ -634,14 +536,11 @@ function marqueeSelect(a: Point, b: Point, add: boolean): void {
   changed();
 }
 
-/// Replay a press held while the shapes were read; the keys held with it follow
-/// into the box it opens, or are dropped if it opened none.
 function replayPress(): void {
   const held = pendingPress;
   pendingPress = null;
   if (!held) return;
   const opened = press(held.p, held.shift);
-  // The button may be up by now: a replayed press does not drag.
   drag = null;
   text.pointerUp();
   text.release(opened);
@@ -677,7 +576,6 @@ function onMove(e: PointerEvent): void {
   }
   const o = drag.origin;
   if (!drag.moved) {
-    // A press that does not move is a click; the ghost starts with the drag.
     const slop = 3 / scale();
     if (drag.kind === "move" && Math.hypot(p[0] - drag.start[0], p[1] - drag.start[1]) < slop) return;
     makeGhost(o);
@@ -705,15 +603,11 @@ function onUp(): void {
   drag = null;
   if (d?.kind === "text") { text.pointerUp(); return; }
   if (d?.kind === "marquee") { if (d.moved) marqueeSelect(d.start, d.at, d.add); else paint(); return; }
-  // A click on one shape of several, with no drag, selects that one alone, as PowerPoint.
   if (d?.kind === "group") { if (d.moved && d.boxes) void commitMany([...d.boxes.values()]); else select(selected); return; }
   if (!d || !d.moved) { dropGhost(); paint(); return; }
   void commit(d.box);
 }
 
-/* ── Edits ──────────────────────────────────────────────────────────────── */
-
-/// A text edit's undo state: the one history serves both slices.
 export function noteUndoState(u: unknown): void {
   afterEdit({ undo: u });
 }
@@ -724,11 +618,10 @@ function afterEdit(r: { undo?: unknown }): void {
   changed();
 }
 
-/// Send one box to the engine: one op, one undo step.
 async function commit(b: ShapeBox): Promise<void> {
   const index = state.current;
   const s = shape();
-  if (s) Object.assign(s, b);            // show it where it was dropped at once
+  if (s) Object.assign(s, b);
   moveGhost(b);
   dropGhostWhenDrawn();
   paint();
@@ -745,7 +638,6 @@ async function commit(b: ShapeBox): Promise<void> {
   slides.redrawSlide(index);
 }
 
-/// Send several boxes as one edit, one undo step.
 async function commitMany(boxes: ShapeBox[]): Promise<void> {
   if (!boxes.length) { paint(); return; }
   const index = state.current;
@@ -780,19 +672,9 @@ export async function deleteSelection(): Promise<void> {
   }
 }
 
-/// Undo once, as Undo does, and resolve when the slide is drawn again: Paste Special
-/// takes a paste back this way to paste it another way.
 export const undoStep = (): Promise<void> => history("undo");
-/// Redo once, as Redo does: the text editor's Ctrl+Y, queued behind its edits.
 export const redoStep = (): Promise<void> => history("redo");
 
-/// Undos and redos sent and not yet answered. Ctrl+Z then Ctrl+Y pressed
-/// together lost the redo: Redo was enabled from the undo state of the last answer,
-/// which the undo had not given yet, so the redo was refused. As Misty Sheets's `doUndo`
-/// and `doRedo` (`misty-sheets/webapp/editor.selection.js`), the engine's history is the
-/// one judge: while a step is on its way both stay enabled and go to the engine, which
-/// applies them in the order sent (one queue, one priority) and does nothing when its
-/// stack is empty.
 let historyPending = 0;
 
 async function history(op: "undo" | "redo"): Promise<void> {
@@ -814,21 +696,16 @@ async function historyOnce(op: "undo" | "redo"): Promise<void> {
       size?: [number, number];
     };
     afterEdit(r);
-    // A theme, the slide size or several backgrounds: every slide is drawn again. An undo's
-    // answer carries no count: none means the list is unchanged (an undone Slide Size was
-    // left drawn at the new size).
     const deckCount = state.deck?.count ?? 0;
     const count = typeof r.count === "number" ? r.count : undefined;
     const slide = typeof r.slide === "number" ? r.slide : -1;
     const same = count === undefined || count === deckCount;
     if (slide === -2 && same) { slides.redrawAll(r.size); return; }
-    // A slide added, deleted, moved or hidden comes back too: the pane is
-    // read again whenever the count changed or no single slide was named.
     if (count !== undefined && (count !== deckCount || slide < 0)) {
       slides.reloadList(count, slide >= 0 ? slide : state.current);
       return;
     }
-    document.dispatchEvent(new CustomEvent("misty-slides-slides-built"));   // a hide undone
+    document.dispatchEvent(new CustomEvent("misty-slides-slides-built"));
     if (slide >= 0) {
       if (slide !== state.current) slides.go(slide);
       slides.redrawSlide(slide);
@@ -846,18 +723,12 @@ function nudge(dx: number, dy: number): void {
   void commit({ ...s, x: s.x + dx, y: s.y + dy });
 }
 
-/// Place the primary shape at box `b` (EMU): the Format Shape pane's Size and
-/// Position fields.
 export function place(b: Partial<Pick<ShapeBox, "x" | "y" | "cx" | "cy" | "rot">>): void {
   const s = shape();
   if (!s) return;
   void commit({ ...s, ...b });
 }
 
-/// Align (`left`, `center`, `right`, `top`, `middle`, `bottom`) or distribute
-/// (`horizontal`, `vertical`) the selection, as PowerPoint's Arrange > Align: one
-/// shape aligns to the slide, several to the box round them all. Boxes are the
-/// shapes' own, unrotated, as the engine reports them.
 function arrange(how: string): void {
   if (!state.deck) return;
   const all = chosen().filter((s) => !(s.flags & NO_MOVE));
@@ -899,8 +770,6 @@ function arrange(how: string): void {
   if (out.length === 1 && chosen().length === 1) void commit(out[0]); else void commitMany(out);
 }
 
-/* ── Selection ──────────────────────────────────────────────────────────── */
-
 function select(node: number | null): void {
   selected = node;
   others = [];
@@ -910,25 +779,14 @@ function select(node: number | null): void {
 }
 
 export function hasSelection(): boolean { return !!shape(); }
-/// The stage's shapes as last read, and the slide they were read for (another
-/// participant's selection is outlined from them).
 export function allShapes(): ShapeBox[] { return shapesFor === state.current ? shapes : []; }
-/// Every selected shape's node, the primary last.
 export function selectedNodes(): number[] { return chosen().map((s) => s.node); }
-/// Every selected shape, the primary last.
 export function selectedShapes(): ShapeBox[] { return chosen().map((s) => ({ ...s })); }
-/// Select these nodes once the stage's shapes are next read: a paste or duplicate.
 export function selectNodes(nodes: number[]): void { pendingSelect = nodes.length ? [...nodes] : null; }
-/// The selected shape's node, or `null` (the Animations tab acts on it).
 export function selectedNode(): number | null { return shape()?.node ?? null; }
 
-/// The selected shape's box and flags, or null (tables and charts read it).
 export function selectedShape(): ShapeBox | null { return shape(); }
 
-/// A right-click at `e`, before its menu opens: a shape not selected is selected
-/// first, as PowerPoint does, so the menu acts on what was clicked; one already
-/// selected keeps the selection it is part of, and text being typed in stays so.
-/// A right-click on an empty part of the slide clears the selection.
 export function selectForMenu(e: MouseEvent): void {
   if (!state.deck || shapesFor !== state.current) return;
   const p = pointer(e);
@@ -942,15 +800,11 @@ export function selectForMenu(e: MouseEvent): void {
   surfaceOf().stage?.focus({ preventScroll: true });
 }
 
-/// Clear the selection: a press off the slide.
 export function deselect(): void { if (selected != null || others.length) select(null); }
 
 let pendingSelect: number | number[] | null = null;
-/// Select `node` once the stage's shapes are next read: a shape just inserted.
 export function selectNode(node: number): void { pendingSelect = node; }
 
-/// The slide on the stage changed or was redrawn: read its shapes again,
-/// keeping the selection when the shape is still there.
 export async function refresh(): Promise<void> {
   if (!state.deck) return;
   const token = ++shapesToken;
@@ -959,7 +813,6 @@ export async function refresh(): Promise<void> {
     const r = (await request({ op: "shapes", index }, { priority: 8 })) as { shapes?: ArrayLike<number> };
     if (token !== shapesToken || index !== state.current) return;
     const next = await boxes(r.shapes ?? [], index);
-    // The groups gone into, as read again: a shape inside may have moved or gone.
     const inside: GroupLevel[] = [];
     for (const l of levels) {
       const parent = inside.length ? inside[inside.length - 1].kids : next;
@@ -989,8 +842,6 @@ export async function refresh(): Promise<void> {
   }
 }
 
-/// Shapes from the engine's seven numbers each, with which hold text and which are
-/// empty, so a press is routed at once.
 async function boxes(flat: ArrayLike<number>, index: number, depth = 0): Promise<ShapeBox[]> {
   const out: ShapeBox[] = [];
   for (let i = 0; i + 6 < flat.length; i += 7) {
@@ -998,7 +849,6 @@ async function boxes(flat: ArrayLike<number>, index: number, depth = 0): Promise
     out.push({ node, x, y, cx, cy, rot: rot / ROT_UNIT, flags });
   }
   await Promise.all(out.map(async (s) => {
-    // What a group holds, so a press is routed through its empty parts at once.
     if (s.flags & GROUP) { s.kids = depth < 16 ? await kidsOf(index, s.node, depth + 1) : []; return; }
     try {
       const h = (await request({ op: "text", fn: "text_hit", args: [index, s.x + s.cx / 2, s.y + s.cy / 2] }, { priority: 8 })) as { value?: ArrayLike<number> };
@@ -1007,12 +857,11 @@ async function boxes(flat: ArrayLike<number>, index: number, depth = 0): Promise
       s.part = hv[0];
       const n = (await request({ op: "text", fn: "text_length", args: [s.part, s.node] }, { priority: 8 })) as { value?: number };
       s.empty = n.value === 0;
-    } catch { /* no text */ }
+    } catch { }
   }));
   return out;
 }
 
-/// The shapes directly inside group `group` of slide `index`, boxes on the slide.
 async function kidsOf(index: number, group: number, depth: number): Promise<ShapeBox[]> {
   try {
     const r = (await request({ op: "build", fn: "group_shapes", args: [index, group] }, { priority: 8 })) as { value?: ArrayLike<number> };
@@ -1022,12 +871,10 @@ async function kidsOf(index: number, group: number, depth: number): Promise<Shap
   }
 }
 
-/// Group `g` was selected: the next press inside it picks a shape inside.
 function enterGroup(g: ShapeBox): void {
   if (!levels.some((l) => l.group === g.node)) levels.push({ group: g.node, kids: g.kids || [] });
 }
 
-/// A new deck, or another slide: nothing is selected.
 export function reset(deckChanged?: boolean): void {
   selected = null;
   others = [];
@@ -1040,10 +887,7 @@ export function reset(deckChanged?: boolean): void {
   paint();
 }
 
-/// Keys while the stage has a selection. Returns true when the key was used.
 export function onKey(e: KeyboardEvent): boolean {
-  // A key typed just after a click into text, while the box opens, is the box's: taken
-  // here, it typed at the text's end and dropped the click's caret.
   if (text.ownsKeys()) return false;
   const mod = e.ctrlKey || e.metaKey;
   if (mod && !e.altKey && (e.key === "z" || e.key === "Z") && !e.shiftKey) { e.preventDefault(); run("edit.undo"); return true; }
@@ -1053,7 +897,6 @@ export function onKey(e: KeyboardEvent): boolean {
   if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); run("shape.delete"); return true; }
   if (e.key === "Escape") { e.preventDefault(); select(null); return true; }
   if (mod && !e.shiftKey && (e.key === "d" || e.key === "D")) { e.preventDefault(); run("edit.duplicate"); return true; }
-  // A key typed with a text shape selected starts typing in it, as PowerPoint.
   if (s.part != null && e.key.length === 1 && !mod && chosen().length === 1) {
     e.preventDefault();
     text.typeInto(s.part, s.node, e.key);
@@ -1111,7 +954,6 @@ export function init(): void {
   window.addEventListener("resize", () => paint(), { signal: editorSignal() });
 }
 
-/// A text shape's emptiness changed with an edit: its prompt shows or goes.
 export function noteEmpty(node: number, empty: boolean): void {
   const s = shapes.find((x) => x.node === node);
   if (s) s.empty = empty;

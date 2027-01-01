@@ -1,21 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// How formula, rollup and relation values show: error cells with the
-// code and the reason on hover or focus, a dash when empty, lists as chips, booleans as a
-// read-only check, relation chips with the related titles.
-
 import { createContext, useContext, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import { fmtDate } from "../query";
 import type { DbField, DbRow } from "../types";
 import { isErr, type ComputeOut, type FValue } from "./engine";
 
-/** What value cells need beyond the row: related titles, engine state. */
 export interface AdvInfo {
   out: ComputeOut | null;
-  /** Title of a related row (`undefined` when that row is not there). */
   title: (f: DbField, id: string) => string | undefined;
-  /** Target database gone (links kept 30 days). */
   gone: (f: DbField) => boolean;
 }
 
@@ -26,7 +19,6 @@ const fmtNum = (n: number) => (Number.isFinite(n) ? n.toLocaleString("en-US", { 
 
 export const Dash = () => <span className="mcdb-dash" aria-label="Empty">—</span>;
 
-/** An error cell: the code; the reason on hover or focus (and to screen readers). */
 export function ErrCell({ code, msg }: { code: string; msg: string }) {
   return (
     <span className="mcdb-ferr" tabIndex={0} data-tip={msg} aria-label={`${code}: ${msg}`} title={msg}>
@@ -35,7 +27,6 @@ export function ErrCell({ code, msg }: { code: string; msg: string }) {
   );
 }
 
-/** The engine's static result type in words. */
 export const TYPE_WORD: Record<string, string> = { number: "Number", text: "Text", boolean: "Yes / no", date: "Date", list: "List", any: "Empty" };
 
 export function computedValue(f: DbField, v: FValue | undefined): ReactNode {
@@ -44,12 +35,10 @@ export function computedValue(f: DbField, v: FValue | undefined): ReactNode {
   if (typeof v === "number") return f.roll?.fn === "percent" ? `${fmtNum(v)}%` : fmtNum(v);
   if (typeof v === "boolean") return <span className={"mcdb-fbool" + (v ? " on" : "")} role="img" aria-label={v ? "Yes" : "No"}>{v ? <Check size={12} strokeWidth={3} /> : null}</span>;
   if (Array.isArray(v)) return v.length ? <>{v.map((x, i) => <span key={i} className="mcdb-pill">{typeof x === "object" ? "" : String(x)}</span>)}</> : <Dash />;
-  // Dates come back as `YYYY-MM-DD` and show like date fields.
   if (typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v)) return fmtDate(v);
   return String(v);
 }
 
-/** Relation chips: related titles. */
 export function RelationChips({ f, v }: { f: DbField; v: unknown }) {
   const adv = useAdv();
   const ids = Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
@@ -68,7 +57,6 @@ export function RelationChips({ f, v }: { f: DbField; v: unknown }) {
   );
 }
 
-/** Footer for a computed number column: the sum, skipping error cells and saying how many. */
 export function computedFoot(f: DbField, rows: DbRow[]): ReactNode {
   let sum = 0, nums = 0, errs = 0;
   for (const r of rows) {

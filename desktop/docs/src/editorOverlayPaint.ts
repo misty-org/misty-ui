@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Overlay painting: checklist markers, the selection highlight, the IME
-// pre-edit, and navigating to an anchor. place stays in main.js. Moved out of
-// `main.js` unchanged; it reaches the rest of the editor only
-// through the context `ed`.
 import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 
 export interface OverlayPaintPosition {
@@ -16,12 +12,10 @@ export interface OverlayPaintSelection {
   focus: OverlayPaintPosition;
 }
 
-/** A page record (`pages[]` in `main.ts`), as far as this module reads it. */
 export interface OverlayPaintPage {
   readonly overlay: HTMLElement | null;
 }
 
-/** One checklist marker, as `doc.checklistMarkers()` lists it. */
 export interface OverlayPaintChecklistMarker {
   page: number;
   x: number;
@@ -47,8 +41,6 @@ export interface EditorOverlayPaintEd {
   scrollCaretIntoView(block?: string): void;
 }
 
-/** Installs this domain on the editor context `ed` and returns what the rest
- *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createOverlayPaint(ed: EditorOverlayPaintEd) {
   function paintChecklistMarkers() {
     if (!ed.doc) return;
@@ -64,30 +56,19 @@ export function createOverlayPaint(ed: EditorOverlayPaintEd) {
       el.setAttribute("aria-label", marker.checked ? "Checked item" : "Unchecked item");
       el.title = marker.checked ? "Checked — click to uncheck" : "Unchecked — click to check";
       el.addEventListener("pointerdown", (event) => {
-        // Own the gesture: toggle the item instead of placing a caret in the gutter.
         event.preventDefault();
         event.stopPropagation();
-        // Put the caret at the item so the mutation path has a selection and typing
-        // continues in that item afterward; then toggle (gated for Viewing/Suggesting).
         ed.selection = {
           anchor: { node: marker.node, offset: 0 },
           focus: { node: marker.node, offset: 0 },
         };
-        // Checklist creation already provisions the symbol fallback that covers
-        // both the checked and unchecked glyphs. Starting another asynchronous
-        // coverage/render pass here races the edit repaint (and, when the edit is
-        // blocked, can erase its read-only feedback), so the toggle uses only the
-        // synchronous dirty-page repaint owned by `runNodeEdit`.
         ed.runNodeEdit(() => ed.doc!.toggleChecklistItem(marker.node));
         ed.focusEditorSurface();
       });
     }
   }
 
-  /** Paints the caret or highlight for `sel` from engine geometry. */
   function paintSelection({ anchor, focus }: OverlayPaintSelection) {
-    // Keep the editable proxy on the caret so an IME candidate window and the iOS
-    // autocorrect bar anchor where the user is actually typing.
     ed.positionEditorTextInput(focus);
     const collapsed = anchor.node === focus.node && anchor.offset === focus.offset;
     if (!collapsed) {
@@ -96,26 +77,13 @@ export function createOverlayPaint(ed: EditorOverlayPaintEd) {
         for (let i = 0; i < rects.length; i += 5) ed.place(rects.slice(i, i + 5), "highlight");
         return;
       }
-      // No visible rects (e.g. a tiny drag within one caret slot) → fall to caret.
     }
-    // The load-time insertion point is real — every Insert command acts on it —
-    // but it is not yet the user's caret, and the editor surface it belongs to
-    // does not have focus, so keystrokes would go nowhere. Painting a blinking
-    // cursor there would be a lie; it appears the moment `#pages` takes focus.
     if (collapsed && ed.caretIsImplicit()) return;
     ed.place(ed.doc!.caretRect(focus.node, focus.offset), "caret");
   }
 
-  /** The live IME composition overlay element, or `null` when no composition
-   *  is in progress. Kept across `compositionupdate` calls so its text can be
-   *  updated in place instead of recreated every keystroke. */
   let imePreeditEl: HTMLElement | null = null;
 
-  /** Shows the IME live-preedit overlay at a caret anchor: the in-progress
-   * composition text the browser has not yet committed. Never touches the
-   * document — `compositionend` still owns the actual insertion
-   * (`commitComposedText`) — this only makes the intermediate state visible
-   * ("IME live preedit"). */
   function showImePreedit(node: string, offset: number, text: string) {
     hideImePreedit();
     const flat = ed.doc?.caretRect(node, offset) ?? [];
@@ -134,19 +102,15 @@ export function createOverlayPaint(ed: EditorOverlayPaintEd) {
     imePreeditEl = el;
   }
 
-  /** Updates the live-preedit overlay's text (a `compositionupdate` tick). */
   function updateImePreedit(text: string) {
     if (imePreeditEl) imePreeditEl.textContent = text;
   }
 
-  /** Removes the live-preedit overlay, if shown. */
   function hideImePreedit() {
     imePreeditEl?.remove();
     imePreeditEl = null;
   }
 
-
-  /** Navigates to an internal-link target and makes the target page/caret visible. */
   function navigateToAnchor(node: string, offset: number, pageNumber?: number) {
     if (!node) return;
     ed.pendingFormat = null;

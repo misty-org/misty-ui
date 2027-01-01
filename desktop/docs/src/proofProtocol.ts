@@ -1,63 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The proofing contract: what crosses the worker boundary, and the whole of
-// what decides a finding.
-//
-// The owner's architecture of 2026-09-28. It shipped as
-// Increment A — stability — and Increment B (installation) added exactly one thing
-// to it: a per-locale SUPPLEMENT tier, which is what an installed language pack's
-// words arrive as. Nothing here knows how a pack is fetched, verified or stored
-// (`proofPacks.mjs`, `proofStore.mjs`) and nothing here knows about a document
-// profile, which is Increment C; the shapes below leave room for it rather than
-// pretending to carry it.
-//
-// ## Why this file is pure, and stays pure
-//
-// It is in `PURE_MODULES`: no DOM, no engine, no `fetch`, no storage, no
-// timers. Three things follow from that, and each is a requirement rather than
-// a nicety:
-//
-//   1. **The worker and the in-process fallback run the SAME function.** A
-//      browser with no `Worker` (or an embed that refuses one) gets identical
-//      findings, because `createProofResponder()` is what both call. Two
-//      implementations of one rule diverge; this repository has paid for that
-//      lesson elsewhere ("prefer one mechanism over two").
-//   2. **the design — proofing is a separate optional package with host-injected
-//      network and storage.** Nothing here may reach a webapp global or assume
-//      the editor's own `fetch`. Dictionary TEXT arrives as a message payload;
-//      who fetched it, and under what host policy, is not this module's
-//      business.
-//   3. It is unit-testable in node with no browser, which is the only reason
-//      the offset and staleness guards can be driven red cheaply.
-//
-// ## The three rules that are load-bearing here
-//
-//   * **A missing or failed word list is UNAVAILABLE, never empty.** An empty
-//     dictionary means "no word is known", which underlines the whole document.
-//     That was a real, measured defect (the CORRECTION) and the
-//     type below makes it unrepresentable: `null` is "not loaded yet",
-//     `UNAVAILABLE` is "asked and refused", and only a parsed pair checks
-//     anything.
-//   * **Spelling and grammar are decided independently, per paragraph.** A
-//     grammar finding never waits on a spelling asset.
-//   * **Offsets on the wire are UTF-16** — JS string indices into
-//     `ProofInput.text` — because the worker operates on JS strings. The
-//     conversion to the engine's UTF-8 byte offsets happens once, in the
-//     document adapter (`spellCheck.mjs`), and nowhere else.
-
 import { findMisspellings, parseDictionary, parseGlossary, suggestionsFor } from "./spelling";
 import { findGrammarIssues, grammarSupports } from "./grammar";
 
-/** A parsed word list: the common tier and everything. */
 export interface ProofDictionary {
   common: Set<string>;
   all: Set<string>;
 }
 
-/** What `dictionaries` holds for one locale. */
 export type ProofDictionaryEntry = ProofDictionary | typeof UNAVAILABLE;
 
-/** One finding on the wire. */
 export interface ProofFinding {
   kind: "spelling" | "grammar";
   ruleId: string;
@@ -72,13 +24,11 @@ export interface ProofFinding {
   packVersion: string;
 }
 
-/** A suggestion answer. */
 export interface ProofSuggestionAnswer {
   suggestions: string[];
   complete: boolean;
 }
 
-/** What `proofParagraph` reads. */
 export interface ProofResources {
   dictionaries: Map<string, ProofDictionaryEntry>;
   supplements?: Map<string, Set<string>>;
@@ -90,7 +40,6 @@ export interface ProofResources {
   suggest(word: string, locale: string, dictionary: ProofDictionary): ProofSuggestionAnswer;
 }
 
-/** The responder's own resources. */
 export interface ProofResponderState extends ProofResources {
   supplements: Map<string, Set<string>>;
   packVersion: string;
@@ -98,7 +47,6 @@ export interface ProofResponderState extends ProofResources {
   deepBudget: number;
 }
 
-/** One paragraph to check. */
 export interface ProofInput {
   text?: unknown;
   locale: string;
@@ -106,7 +54,6 @@ export interface ProofInput {
   grammar: boolean;
 }
 
-/** `proofCacheKey`'s parts. */
 export interface ProofCacheKeyParts {
   documentId: unknown;
   paragraphId: unknown;
@@ -117,7 +64,6 @@ export interface ProofCacheKeyParts {
   profileRevision?: number;
 }
 
-/** One paragraph's answer. */
 export interface ProofResult {
   paragraphId: unknown;
   paragraphRevision: unknown;
@@ -127,7 +73,6 @@ export interface ProofResult {
   findings: ProofFinding[];
 }
 
-/** page → worker: resources. */
 export interface ProofResourcesMessage {
   type: typeof PROOF_MESSAGE.resources;
   dictionaries?: { locale: string; unavailable?: boolean; text?: string }[];
@@ -140,7 +85,6 @@ export interface ProofResourcesMessage {
   settingsRevision?: number;
 }
 
-/** One paragraph of a check. */
 export interface ProofCheckParagraph {
   paragraphId: unknown;
   paragraphRevision: unknown;
@@ -149,7 +93,6 @@ export interface ProofCheckParagraph {
   text: unknown;
 }
 
-/** page → worker: check. */
 export interface ProofCheckMessage {
   type: typeof PROOF_MESSAGE.check;
   requestId?: unknown;
@@ -159,13 +102,11 @@ export interface ProofCheckMessage {
   grammar?: boolean;
 }
 
-/** worker → page: ready. */
 export interface ProofReadyMessage {
   type: typeof PROOF_MESSAGE.ready;
   version: number;
 }
 
-/** worker → page: findings. */
 export interface ProofFindingsMessage {
   type: typeof PROOF_MESSAGE.findings;
   requestId: unknown;
@@ -175,97 +116,30 @@ export interface ProofFindingsMessage {
 
 export type ProofReply = ProofReadyMessage | ProofFindingsMessage;
 
-/** The responder `createProofResponder` returns. */
 export interface ProofResponder {
   handle(message: unknown): ProofReply | null;
   state: ProofResponderState;
 }
 
-/** The protocol's own version. A worker built from a different revision than
- *  the page — which a four-hour asset cache can genuinely produce — announces
- *  its version in `ready`, and a mismatch falls back to in-process rather than
- *  exchanging messages neither side agrees on. */
 export const PROOF_PROTOCOL_VERSION = 1;
 
-/** Message kinds. Namespaced, because a worker's `message` event is shared with
- *  anything else the host may post to it. */
 export const PROOF_MESSAGE = Object.freeze({
-  /** page → worker: resources changed (word list, glossary, an installed
-   *  language pack's supplement, user's words, the session's ignore sets).
-   *  Partial: only the fields present are applied. */
   resources: "proof:resources",
-  /** page → worker: check these paragraphs. */
   check: "proof:check",
-  /** worker → page: I am loaded and this is my protocol version. */
   ready: "proof:ready",
-  /** worker → page: findings for a `check`. */
   findings: "proof:findings",
 } as const);
 
-/** A language whose word list was asked for and refused — offline, a 404, a
- *  parse failure. Distinct from `null` ("not asked yet") and from a parsed
- *  dictionary, because the three mean three different things to a user and
- *  collapsing two of them is what flagged every word in the document. */
 export const UNAVAILABLE = "unavailable" as const;
 
-/** The version of the shipped word lists and rules — the BASIC tier the design
- *  describes, which is the data already in the word lists.
- *
- *  It is one half of the cache key's `activePackVersion`: Increment B's
- *  `proofPacks.mjs` composes this constant, how much of the basic tier has
- *  arrived, and every installed pack's immutable version into the token the key
- *  actually carries (`activePackVersion`). Installing or removing a pack
- *  therefore invalidates results rather than serving the previous data's
- *  answers, which is what §4 asks the key to do. */
 export const BASIC_PACK_VERSION = "basic-1";
 
-/** How many distinct unknown words one `check` may spend the DEEP suggestion
- *  scan on.
- *
- *  Suggestions are computed while checking rather than on right-click, which
- *  reverses the design — see the correction recorded there. The reversal is
- *  only sound because the work is off the main thread, and "off the main thread"
- *  is not the same as "unbounded": a window of 400 paragraphs of gibberish would
- *  otherwise put thousands of dictionary scans in front of the findings the
- *  reader is waiting for. Past this budget a finding still carries whatever the
- *  cheap distance-1 pass found and reports `suggestionsComplete: false`, so the
- *  menu can say "not ready" instead of the lie "there are none". */
 export const DEEP_SUGGESTION_BUDGET = 24;
 
-/** Suggestions offered for one word. Word shows five. */
 export const MAX_SUGGESTIONS = 5;
 
-/** How many words the per-worker suggestion memo holds. Suggestions depend only
- *  on (word, locale, settings revision, active pack version), so the same typo
- *  repeated down a document costs once. */
 const SUGGESTION_MEMO_LIMIT = 500;
 
-/**
- * The cache key for one paragraph's findings.
- *
- * `(documentId, paragraphId, paragraphRevision, locale,
- * activePackVersion, settingsRevision, profileRevision)`. Every part is here
- * because every part changes the ANSWER for the same text:
- *
- *   * `documentId` — a new document reuses node ids from the same counter, so
- *     without it a paragraph in the new document can be served the old one's
- *     findings.
- *   * `paragraphRevision` — the edit generation of that paragraph. The text is
- *     compared as well (the cache stores it), so this is belt and braces; what
- *     it buys is a cheap total order for rejecting a stale worker REPLY, where
- *     comparing text would mean shipping the text back.
- *   * `locale` — `colour` is right in en-GB and wrong in en-US.
- *   * `packVersion` — installing or removing a pack must not serve the previous
- *     pack's answers (Increment B).
- *   * `settingsRevision` — which passes are on, plus the rules and words the
- *     user has switched off. This replaces the `cache.clear()` that used to
- *     follow every Ignore: clearing threw away every OTHER paragraph's work to
- *     express "one word changed".
- *   * `profileRevision` — the document terminology profile of the design.
- *     **Constant until Increment C builds one.** It is in the key's shape now,
- *     and said to be constant here, rather than being added later by somebody
- *     who has to rediscover why the key has to hold it.
- */
 export function proofCacheKey({
   documentId,
   paragraphId,
@@ -286,32 +160,6 @@ export function proofCacheKey({
   ].join("\u0000");
 }
 
-/**
- * Whether a reply still describes the document as it is now.
- *
- * "Before painting or replacing, verify document ID and
- * paragraph revision; discard stale findings." The worker is asynchronous, so
- * every reply is about a past state by construction; this is the one question
- * that decides whether that past is still the present.
- *
- * **The cache key is the test, and that is deliberate.** §4 names the document
- * id and the paragraph revision, and both are IN the key — along with the
- * locale, the pack version and the settings revision, which are the other three
- * ways a past answer can be wrong about the present. A separate id-and-revision
- * comparison beside this one would be a second mechanism that passes while this
- * one is what actually decides, and it would leave neither drivable red.
- *
- * The case that made this necessary is not exotic and is not about editing: a
- * check posted before the word list arrived comes back with grammar findings
- * only — correct when it was asked — and applying it to a paragraph the
- * coordinator is now ready to spell-check writes "no misspellings" into the
- * cache under the key the NEXT check would compute. The document is then never
- * spell-checked at all, in a way no text comparison can see, because the text
- * never changed. The resources did.
- *
- * `expectedKey(paragraphId)` is the key the coordinator would compute for that
- * paragraph right now, or `null` when it is not in the current scan.
- */
 export function isFreshResult(
   result: { key?: unknown; paragraphId?: unknown } | null | undefined,
   { expectedKey }: { expectedKey: (paragraphId: unknown) => string | null },
@@ -321,32 +169,13 @@ export function isFreshResult(
   return wanted !== null && wanted === result.key;
 }
 
-/**
- * Every finding in one paragraph, in document order, with UTF-16 offsets.
- *
- * This is the whole of the decision — the stages the design names, minus the
- * ones no increment has built (confusion candidates and consistency are
- * Increment D and C). It is a plain function of its input and its resources so
- * that a test can hold the resources still and vary one thing.
- *
- * O(paragraph length) for a fixed rule set, plus the suggestion scans, which
- * are budgeted by the caller.
- */
 export function proofParagraph(input: ProofInput, resources: ProofResources): ProofFinding[] {
   const text = String(input.text ?? "");
   const locale = input.locale;
   const findings: ProofFinding[] = [];
   const packVersion = resources.packVersion ?? BASIC_PACK_VERSION;
 
-  // ---- Spelling ------------------------------------------------------------
-  // Decided from the dictionary ALONE. A locale with no list, or one whose list
-  // failed to arrive, contributes no spelling findings — never every word.
   const words = resources.dictionaries.get(locale);
-  // The installed language pack for this locale, if one is active. A FOURTH tier,
-  // never folded into the glossary — `isKnownWord`'s
-  // docstring says why, and it is a difference in lifetime rather than in taste.
-  // Absent is `null`, and `null` accepts nothing extra; there is no "empty pack"
-  // state, for the same reason there is no empty dictionary.
   const supplement = resources.supplements?.get(locale) ?? null;
   const spellable = input.spelling && words && words !== UNAVAILABLE && resources.glossary;
   if (spellable) {
@@ -374,11 +203,6 @@ export function proofParagraph(input: ProofInput, resources: ProofResources): Pr
     }
   }
 
-  // ---- Grammar -------------------------------------------------------------
-  // Independent of every spelling asset, deliberately and by construction: it
-  // reads `text` and nothing else. The owner rated grammar above spelling, and
-  // a grammar mark that waits on a word list it never
-  // consults is the coupling the design asked to be removed.
   if (input.grammar && grammarSupports(locale)) {
     for (const issue of findGrammarIssues(text, { ignored: resources.ignoredRules })) {
       findings.push({
@@ -401,25 +225,9 @@ export function proofParagraph(input: ProofInput, resources: ProofResources): Pr
   return findings;
 }
 
-/**
- * The worker's own state machine, as a plain object.
- *
- * `proofWorker.mjs` is a dozen lines of `self.addEventListener` over this, and
- * `spellCheck.mjs` calls the very same responder when no `Worker` can be
- * built. That is the point: the fallback is a TRANSPORT, not a second
- * implementation.
- *
- * `handle(message)` returns the reply to post back, or `null` for a message
- * that produces none.
- */
 export function createProofResponder(): ProofResponder {
-  /** locale → parsed dictionary, or `UNAVAILABLE`. Never an empty dictionary. */
   const dictionaries = new Map<string, ProofDictionaryEntry>();
-  /** locale → the installed pack's word `Set`. Absent means no pack, which is
-   *  not the same as an empty one and is why a locale with no entry has none
-   *  rather than an empty `Set`. */
   const supplements = new Map<string, Set<string>>();
-  /** word|locale|revision|pack → `{ suggestions, complete }`, bounded LRU. */
   const memo = new Map<string, ProofSuggestionAnswer>();
   const resources: ProofResponderState = {
     dictionaries,
@@ -430,15 +238,8 @@ export function createProofResponder(): ProofResponder {
     ignoredRules: new Set<string>(),
     packVersion: BASIC_PACK_VERSION,
     settingsRevision: 0,
-    /** Deep-scan budget for the check currently running. Reset per `check`. */
     deepBudget: DEEP_SUGGESTION_BUDGET,
     suggest(word: string, locale: string, dictionary: ProofDictionary): ProofSuggestionAnswer {
-      // `packVersion` is in the key because an installed pack CHANGES the answer:
-      // before it arrives `microservics` has no close neighbour, after it does. A
-      // memo keyed only by the word and the settings would serve the pre-install
-      // answer for the life of the worker, which is the same defect the result
-      // cache had — an answer that was correct when it was computed being served
-      // after the resources moved (finding 2).
       const key = `${resources.packVersion}\u0000${locale}\u0000${resources.settingsRevision}\u0000${word}`;
       const hit = memo.get(key);
       if (hit) {
@@ -446,8 +247,6 @@ export function createProofResponder(): ProofResponder {
         memo.set(key, hit);
         return hit;
       }
-      // The cheap pass always runs; only the dictionary scan is budgeted, and
-      // it is the only part that can cost milliseconds.
       const deep = resources.deepBudget > 0;
       const suggestions = suggestionsFor(word, dictionary, {
         limit: MAX_SUGGESTIONS,
@@ -456,9 +255,6 @@ export function createProofResponder(): ProofResponder {
         supplement: supplements.get(locale) ?? null,
         deepScan: deep,
       });
-      // "Complete" means the answer is the one a full search would give. A
-      // shallow pass that found nothing has NOT established that there is
-      // nothing, and the menu must not say so.
       const complete = deep || suggestions.length > 0;
       if (deep) resources.deepBudget -= 1;
       const answer = { suggestions, complete };
@@ -469,10 +265,6 @@ export function createProofResponder(): ProofResponder {
   };
 
   function applyResources(message: ProofResourcesMessage): ProofReadyMessage {
-    // The word list crosses the boundary as TEXT and is parsed HERE. That is
-    // most of the point of the worker: building an ~84,000-entry `Set` is the
-    // single largest piece of main-thread work proofing ever did, and it used
-    // to happen in the middle of whatever the reader was doing.
     if (Array.isArray(message.dictionaries)) {
       for (const entry of message.dictionaries) {
         dictionaries.set(
@@ -481,13 +273,6 @@ export function createProofResponder(): ProofResponder {
         );
       }
     }
-    // An installed pack's words, per locale. They cross the boundary as an ARRAY
-    // and become a `Set` here, for the same reason the dictionary crosses as text
-    // and is parsed here: building the set is the work, and the work belongs off
-    // the main thread. `words: null` REMOVES the locale's supplement, which is
-    // what uninstalling a pack sends — and removal has to be representable, or a
-    // pack could be removed from storage and stay live in the worker for the rest
-    // of the session.
     if (Array.isArray(message.supplements)) {
       for (const entry of message.supplements) {
         if (!entry || typeof entry.locale !== "string") continue;
@@ -505,8 +290,6 @@ export function createProofResponder(): ProofResponder {
     if (message.packVersion) resources.packVersion = message.packVersion;
     if (typeof message.settingsRevision === "number") {
       resources.settingsRevision = message.settingsRevision;
-      // The memo is keyed by the revision, so nothing has to be swept: the old
-      // entries fall out of the bounded map on their own.
     }
     return { type: PROOF_MESSAGE.ready, version: PROOF_PROTOCOL_VERSION };
   }
@@ -520,9 +303,6 @@ export function createProofResponder(): ProofResponder {
         paragraphRevision: paragraph.paragraphRevision,
         locale: paragraph.locale,
         documentId: message.documentId,
-        // Echoed, never interpreted. It is the caller's own identity for the
-        // conditions this answer was computed under, and the caller is the only
-        // one that can say whether they still hold.
         key: paragraph.key,
         findings: proofParagraph(
           {
@@ -551,10 +331,9 @@ export function createProofResponder(): ProofResponder {
       if (typed.type === PROOF_MESSAGE.check) return runCheck(typed as ProofCheckMessage);
       return null;
     },
-    /** Inspection seam for the guards: what the responder currently holds. */
     state: resources,
   };
 }
 
 /** Exported so a guard can assert the tokenizer the protocol uses is the one
- *  `spelling.mjs` defines, rather than a second copy. */
+ *  `spelling.ts` defines, rather than a second copy. */

@@ -52,8 +52,6 @@ const KIND_LABELS: Record<string, string> = {
   cxnSpMk: "Connector",
 };
 
-/* ── Format Shape Pane ──────────────────────────────────────────────────── */
-
 function FormatInputRow({
   label,
   value,
@@ -176,8 +174,6 @@ function FormatShapePane() {
   );
 }
 
-/* ── Selection Pane ─────────────────────────────────────────────────────── */
-
 function SelectionPane() {
   const items = slidesUiSlice.use((s) => s.selectionItems);
   const selectedNodes = slidesUiSlice.use((s) => s.selectedNodes);
@@ -251,8 +247,6 @@ function SelectionPane() {
     </div>
   );
 }
-
-/* ── Comments Pane ──────────────────────────────────────────────────────── */
 
 function relativeTime(iso: string | undefined): string {
   if (!iso) return "";
@@ -405,8 +399,6 @@ function CommentsPane() {
   );
 }
 
-/* ── Animation Pane ─────────────────────────────────────────────────────── */
-
 function AnimationPane() {
   const list = slidesUiSlice.use((s) => s.animations);
   const names = slidesUiSlice.use((s) => s.animationNames);
@@ -476,8 +468,6 @@ function AnimationPane() {
     </div>
   );
 }
-
-/* ── Alt Text Pane ──────────────────────────────────────────────────────── */
 
 function AltTextPane() {
   const target = slidesUiSlice.use((s) => s.altTextTarget);

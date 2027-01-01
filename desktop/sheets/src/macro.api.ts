@@ -1,47 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The Office-compatible Office API a macro sees.
-//
-// A macro written for standard office spreadsheet editor runs here unchanged, so
-// the names, argument order, return types and indexing below follow standard office
-// published reference, not our taste:
-//
-//   the Office macro API specification
-//   (source: the Office macro API,
-//    site/docs/office-api/usage-api/spreadsheet-api/{Api,ApiWorksheet,ApiRange,
-//    ApiColor,ApiFreezePanes}/Methods/*.md)
-//
-// The indexing is standard office and it is mixed, so it is worth stating once:
-//
-//   * `ApiWorksheet.GetRangeByNumber(row, col)`, `SetColumnWidth(col, …)` and
-//     `SetRowHeight(row, …)` are **0-based** (their samples address column A as
-//     0 and walk rows from 0).
-//   * `ApiRange.GetRow()` / `GetCol()` return **1-based** numbers, as a user
-//     reads them off the headers.
-//   * `ApiWorksheet.GetRows(n)`, `ApiRange.GetRows(n)` and `ApiRange.GetCols(n)`
-//     are **1-based** ("starts counting from 1, the 0 value returns an error").
-//   * `ApiWorksheet.GetIndex()` is 0-based.
-//
-// **This module holds no workbook.** It is handed `engine` — the wasm bindings
-// of a private *copy* of the workbook living in the macro's worker — and
-// `record`, which it calls with every mutating engine call it made. Each
-// mutation goes to the copy first, so the macro's own later reads see it
-// (recalculated, by the same engine), and only a call the copy accepted is
-// recorded. The editor then replays the recorded calls against the real
-// workbook as one undo step (`editor.macros.js`). Reads never leave the
-// worker; writes leave it only as that list.
-//
-// **An unimplemented method throws, never no-ops.** Every object is wrapped in
-// a proxy that answers any capitalised name it does not define with a function
-// throwing `NotSupported: ApiRange.SetSort` — a macro that silently skipped a
-// step would report success on a workbook it had not finished changing.
-
 export const MAX_ROWS = 1048576;
 export const MAX_COLS = 16384;
 
-/// The most cells one call may touch. A whole-column format is 1,048,576
-/// cells; the bound is there so `GetRange("A:XFD").SetBold(true)` is refused by
-/// name rather than taking the tab down.
 const MAX_CELLS_PER_CALL = 2_000_000;
 
 export class NotSupported extends Error {
@@ -220,9 +181,6 @@ interface FrozenPanes {
 
 type RangeKind = "cells" | "rows" | "cols";
 
-// ---------------------------------------------------------------------------
-// A1 references.
-
 function colName(c: number): string {
   let s = "";
   let n = c + 1;
@@ -240,7 +198,6 @@ function colIndex(letters: string): number {
   return n - 1;
 }
 
-/// One side of a reference: `A1`, `$B$7`, `C` (a whole column) or `12` (a row).
 function parsePart(s: string): { col: number | null; row: number | null } | null {
   const m = /^\$?([A-Za-z]{1,3})?\$?(\d{1,7})?$/.exec(s.trim());
   if (!m || (!m[1] && !m[2])) return null;
@@ -250,8 +207,6 @@ function parsePart(s: string): { col: number | null; row: number | null } | null
   };
 }
 
-/// `"A1:B2"` (optionally `Sheet!`-qualified) to `{ sheetName, r0, c0, r1, c1 }`,
-/// 0-based and inclusive. `null` when it is not a reference.
 export function parseRef(text: unknown): ParsedRef | null {
   let s = String(text).trim();
   let sheetName: string | null = null;
@@ -265,8 +220,6 @@ export function parseRef(text: unknown): ParsedRef | null {
   const p = parsePart(a);
   const q = b === undefined ? p : parsePart(b);
   if (!p || !q) return null;
-  // A part with only a column or only a row must be paired with its own kind:
-  // `A:C` and `1:4` are references, `A:4` is not.
   if ((p.col === null) !== (q.col === null) || (p.row === null) !== (q.row === null)) return null;
   const c0 = p.col ?? 0, c1 = q.col ?? MAX_COLS - 1;
   const r0 = p.row ?? 0, r1 = q.row ?? MAX_ROWS - 1;
@@ -278,11 +231,6 @@ export function parseRef(text: unknown): ParsedRef | null {
   };
 }
 
-// ---------------------------------------------------------------------------
-
-/// Answer every capitalised name the class does not define with a
-/// `NotSupported` thrower. Lower-case names (`then`, `toString`, `toJSON`) fall
-/// through to ordinary JavaScript, so `await range` and string coercion behave.
 function guarded<T extends object>(obj: T, className: string): T {
   return new Proxy(obj, {
     get(target, prop, receiver) {
@@ -301,8 +249,6 @@ const intArg = (v: unknown, what: string): number => {
   return n;
 };
 
-/// How a JavaScript value is typed into a cell: what `SetValue` hands to the
-/// engine's typed-entry path, the same one the formula bar uses.
 function entryText(v: unknown): string {
   if (v === null || v === undefined) return "";
   if (typeof v === "boolean") return v ? "TRUE" : "FALSE";
@@ -316,18 +262,9 @@ function entryText(v: unknown): string {
   return String(v);
 }
 
-/// Build the `Api` global for one run.
-///
-/// `ctx`: `{ engine, record(fn, args), ui(op), selection: {sheet, r0, c0, r1,
-/// c1, row, col}, maxOps }`. `record` counts and throws `LimitExceeded` past
-/// `maxOps`; this module only calls it.
 export function createApi(ctx: MacroApiContext) {
   const E = ctx.engine;
 
-  /// Call an engine mutation on the private copy, then record it. Order is the
-  /// point: a call the copy refused (a protected sheet, a bad name) throws to
-  /// the macro and is never recorded, so the replay cannot fail where the copy
-  /// succeeded.
   function mutate<K extends MacroMutationName>(
     fn: K,
     ...args: Parameters<MacroEngine[K]>
@@ -340,8 +277,6 @@ export function createApi(ctx: MacroApiContext) {
   const sheetNames = (): string[] => JSON.parse(E.session_sheet_names()) as string[];
   const usedBounds = (sheet: number): UsedBounds => JSON.parse(E.session_used_bounds(sheet)) as UsedBounds;
 
-  // Live worksheet handles, so a sheet deleted mid-macro shifts the indices of
-  // the ones after it rather than leaving them pointing at a neighbour.
   const handles: SheetHandle[] = [];
   function sheetHandle(index: number): SheetHandle {
     let h = handles.find((x) => x.index === index && !x.deleted);
@@ -352,8 +287,6 @@ export function createApi(ctx: MacroApiContext) {
     return h;
   }
 
-  // ---- ApiColor ------------------------------------------------------------
-
   class ApiColor {
     _r: number;
     _g: number;
@@ -362,7 +295,6 @@ export function createApi(ctx: MacroApiContext) {
       this._r = r & 255; this._g = g & 255; this._b = b & 255;
     }
     GetClassType(): string { return "color"; }
-    /// The answer is a number: `(r << 16) | (g << 8) | b`.
     GetRGB(): number { return (this._r << 16) | (this._g << 8) | this._b; }
     GetHex(): string { return "#" + this._hex(); }
     _hex(): string {
@@ -384,8 +316,6 @@ export function createApi(ctx: MacroApiContext) {
     throw new MacroError("TypeError", `${method} expects an ApiColor (Api.CreateColorFromRGB)`);
   };
 
-  // ---- ApiRange ------------------------------------------------------------
-
   class ApiRange {
     _h: SheetHandle;
     _r0: number;
@@ -394,8 +324,6 @@ export function createApi(ctx: MacroApiContext) {
     _c1: number;
     _kind: RangeKind;
 
-    /// `kind` is `"cells"`, `"rows"` or `"cols"` — what `GetRows()` and
-    /// `GetCols()` hand back, which changes what `GetCount()` counts.
     constructor(sheetH: SheetHandle, r0: number, c0: number, r1: number, c1: number, kind: RangeKind = "cells") {
       this._h = sheetH;
       this._r0 = r0; this._c0 = c0; this._r1 = r1; this._c1 = c1;
@@ -412,8 +340,6 @@ export function createApi(ctx: MacroApiContext) {
         throw new MacroError("LimitExceeded", `ApiRange.${method} on ${this._cells()} cells (limit ${MAX_CELLS_PER_CALL})`);
       }
     }
-    /// The part of this range that can hold anything: the rest is empty by
-    /// definition, so reads and clears stop at the used bounds.
     _used(): { r0: number; c0: number; r1: number; c1: number; empty: boolean } {
       const b = usedBounds(this._sheet);
       const r1 = Math.min(this._r1, b.rows - 1), c1 = Math.min(this._c1, b.cols - 1);
@@ -431,8 +357,6 @@ export function createApi(ctx: MacroApiContext) {
 
     GetClassType(): string { return "range"; }
 
-    // -- addressing
-
     GetRow(): number { return this._r0 + 1; }
     GetCol(): number { return this._c0 + 1; }
     GetAddress(rowAbs?: unknown, colAbs?: unknown): string {
@@ -449,7 +373,6 @@ export function createApi(ctx: MacroApiContext) {
     GetRowsCount(): number { return this._r1 - this._r0 + 1; }
     GetColumnsCount(): number { return this._c1 - this._c0 + 1; }
     GetCellsCount(): number { return this._cells(); }
-    /// Rows for a `GetRows()` range, columns for `GetCols()`, cells otherwise.
     GetCount(): number {
       if (this._kind === "rows") return this.GetRowsCount();
       if (this._kind === "cols") return this.GetColumnsCount();
@@ -489,9 +412,6 @@ export function createApi(ctx: MacroApiContext) {
       return this._sub(this._r0, this._c0, r1, c1);
     }
 
-    /// Calls `fCallback` with a one-cell range for each cell, row by row.
-    /// A whole row or column stops at the used bounds — the cells past them
-    /// are empty, and visiting a million of them is a hang, not a loop.
     ForEach(fCallback: unknown): true {
       if (typeof fCallback !== "function") throw new MacroError("TypeError", "ApiRange.ForEach expects a function");
       const cb = fCallback as (cell: ApiRange) => void;
@@ -504,12 +424,8 @@ export function createApi(ctx: MacroApiContext) {
       return true;
     }
 
-    // -- values
-
     _grid<T>(read: (r: number, c: number) => T): T | T[][] {
       if (this._r0 === this._r1 && this._c0 === this._c1) return read(this._r0, this._c0);
-      // The grid a whole row or column reads as is cut at the used bounds; a
-      // 1,048,576-row array of empty strings helps no one.
       const fullAxis = this._r1 === MAX_ROWS - 1 || this._c1 === MAX_COLS - 1;
       const u = fullAxis ? this._used() : { r0: this._r0, c0: this._c0, r1: this._r1, c1: this._c1, empty: false };
       if (u.empty) return [];
@@ -522,14 +438,10 @@ export function createApi(ctx: MacroApiContext) {
       }
       return out;
     }
-    /// The cell's value without its number format, as a string — a formula's
-    /// computed result, a date's serial number, `""` for an empty cell.
     _valueAt(r: number, c: number): string {
       const sheet = this._sheet;
       if (E.session_cell_input(sheet, r, c) === "") return "";
       const shown = E.session_evaluate(sheet, `${colName(c)}${r + 1}`);
-      // `session_evaluate` writes text the way Excel's dialogs show it, in
-      // quotes; a value is wanted, not its display.
       if (shown.length >= 2 && shown.startsWith('"') && shown.endsWith('"')) {
         return shown.slice(1, -1).replace(/""/g, '"');
       }
@@ -548,8 +460,6 @@ export function createApi(ctx: MacroApiContext) {
     get Text(): string | string[][] { return this.GetText(); }
     GetFormula(): string | string[][] { return this._grid((r, c) => E.session_cell_input(this._sheet, r, c)); }
 
-    /// A scalar fills every cell; a 2-D array fills cell by cell from the
-    /// top-left (a 1-D array is one row), stopping at the range's edge.
     SetValue(data: unknown): true {
       const sheet = this._sheet;
       const write = (r: number, c: number, v: unknown): void => mutate("session_set_cell", sheet, r, c, entryText(v));
@@ -571,8 +481,6 @@ export function createApi(ctx: MacroApiContext) {
       return true;
     }
     set Value(v: unknown) { this.SetValue(v); }
-    /// Formula entry and typed entry are one path in the engine, as in the
-    /// formula bar: `=` makes a formula.
     SetFormula(data: unknown): true { return this.SetValue(data); }
 
     Clear(): true {
@@ -589,14 +497,9 @@ export function createApi(ctx: MacroApiContext) {
       if (!u.empty) mutate("session_clear_formats", this._sheet, u.r0, u.c0, u.r1, u.c1);
     }
 
-    // -- formatting
-
     _format(r = this._r0, c = this._c0): CellFormat {
       return JSON.parse(E.session_cell_format(this._sheet, r, c)) as CellFormat;
     }
-    /// Whether every cell carries `flag` in `session_cell_format`. Cells past
-    /// the used bounds carry no style, so a range reaching past them is not
-    /// uniformly anything.
     _all(flag: "b" | "i" | "st" | "u"): boolean {
       const b = usedBounds(this._sheet);
       if (this._r1 >= b.rows || this._c1 >= b.cols) return false;
@@ -605,10 +508,6 @@ export function createApi(ctx: MacroApiContext) {
       }
       return true;
     }
-    /// Set a font flag through the toolbar's toggle, which sets the whole
-    /// range one way and keeps every other property of each cell. A toggle
-    /// sets "on" unless the range is already all on, so "off" over a mixed
-    /// range is on-then-off — both halves inside the run's one undo step.
     _flag(
       fn: "session_toggle_bold" | "session_toggle_italic" | "session_toggle_strike" | "session_toggle_underline",
       flag: "b" | "i" | "st" | "u",
@@ -640,7 +539,6 @@ export function createApi(ctx: MacroApiContext) {
     }
     SetFontColor(oColor: unknown): true { return this._style("session_set_font_color", hexOf(oColor, "SetFontColor"), -1, 0); }
     SetFillColor(oColor: unknown): true { return this._style("session_set_fill", hexOf(oColor, "SetFillColor"), -1, 0); }
-    /// The top-left cell's fill, or the string `'No Fill'`.
     GetFillColor(): ApiColor | "No Fill" {
       const bg = this._format().bg;
       return (bg && colorFromHex(bg)) || "No Fill";
@@ -659,9 +557,6 @@ export function createApi(ctx: MacroApiContext) {
     }
     SetWrap(isWrap: unknown): true { return this._style("session_set_text_overflow", isWrap ? "wrap" : "overflow"); }
     GetWrapText(): boolean { return !!this._format().w; }
-    /// The API's `BordersIndex` and `LineStyle`, mapped to the line styles
-    /// the editor's own border menu applies. A style the model has no exact
-    /// counterpart for is refused rather than approximated.
     SetBorders(bordersIndex: unknown, lineStyle: unknown, oColor: unknown): true {
       const kinds: Record<string, string> = {
         Top: "top", Bottom: "bottom", Left: "left", Right: "right",
@@ -679,8 +574,6 @@ export function createApi(ctx: MacroApiContext) {
       return this._style("session_set_border", kind, style, hexOf(oColor, "SetBorders"));
     }
 
-    // -- structure
-
     Merge(isAcross?: unknown): true {
       if (isAcross) {
         for (let r = this._r0; r <= this._r1; r += 1) mutate("session_merge_cells", this._sheet, r, this._c0, r, this._c1);
@@ -693,21 +586,17 @@ export function createApi(ctx: MacroApiContext) {
       mutate("session_unmerge_cells", this._sheet, this._r0, this._c0, this._r1, this._c1);
       return true;
     }
-    /// Width in the API's unit: characters of the default font, one being
-    /// 7 px, plus the 5 px cell padding Excel adds.
     SetColumnWidth(nWidth: unknown): void {
       const px = Math.max(0, Math.round(Number(nWidth) * 7) + 5);
       for (let c = this._c0; c <= this._c1; c += 1) mutate("session_set_col_width", this._sheet, c, px);
     }
     GetColumnWidth(): number { return Math.max(0, (E.session_col_width(this._sheet, this._c0) - 5) / 7); }
-    /// Points; the engine sizes in px at 96 dpi.
     SetRowHeight(nHeight: unknown): true {
       const px = Math.max(0, Math.round((Number(nHeight) * 96) / 72));
       for (let r = this._r0; r <= this._r1; r += 1) mutate("session_set_row_height", this._sheet, r, px);
       return true;
     }
     GetRowHeight(): number { return (E.session_row_height(this._sheet, this._r0) * 72) / 96; }
-    /// "The specified range must span an entire column or row."
     SetHidden(isHidden: unknown): true {
       const sheet = this._sheet;
       if (this._c0 === 0 && this._c1 === MAX_COLS - 1) {
@@ -727,8 +616,6 @@ export function createApi(ctx: MacroApiContext) {
       return (JSON.parse(E.session_row_px(sheet, this._r0, 1)) as number[])[0] === 0;
     }
 
-    /// The selection is the editor's, not the workbook's: recorded as a UI
-    /// step applied after the batch, never as an edit.
     Select(): true {
       ctx.ui({ op: "select", sheet: this._sheet, r0: this._r0, c0: this._c0, r1: this._r1, c1: this._c1 });
       ctx.selection = { sheet: this._sheet, r0: this._r0, c0: this._c0, r1: this._r1, c1: this._c1, row: this._r0, col: this._c0 };
@@ -738,14 +625,10 @@ export function createApi(ctx: MacroApiContext) {
   const newRange = (h: SheetHandle, r0: number, c0: number, r1: number, c1: number, kind?: RangeKind): ApiRange =>
     guarded(new ApiRange(h, r0, c0, r1, c1, kind), "ApiRange");
 
-  // ---- ApiFreezePanes ------------------------------------------------------
-
   class ApiFreezePanes {
     _h: SheetHandle;
     constructor(h: SheetHandle) { this._h = h; }
     GetClassType(): string { return "freezePanes"; }
-    /// "The range provided corresponds to the cells that will be frozen in the
-    /// top- and left-most pane" — so its far corner is the last frozen cell.
     FreezeAt(frozenRange: unknown): void {
       const rg = typeof frozenRange === "string" ? newSheet(this._h).GetRange(frozenRange) : frozenRange;
       if (!rg || typeof rg !== "object" || !("_r1" in rg) || (rg as ApiRange)._r1 === undefined) {
@@ -767,8 +650,6 @@ export function createApi(ctx: MacroApiContext) {
       return newRange(this._h, 0, 0, Math.max(0, f.rows - 1), Math.max(0, f.cols - 1));
     }
   }
-
-  // ---- ApiWorksheet --------------------------------------------------------
 
   class ApiWorksheet {
     _h: SheetHandle;
@@ -802,8 +683,6 @@ export function createApi(ctx: MacroApiContext) {
       return true;
     }
 
-    /// `GetRange("A1:B2")`, `GetRange("A1", "C3")`, or ranges in place of
-    /// either string.
     GetRange(range1: unknown, range2?: unknown): ApiRange | null {
       const one = (x: unknown): ApiRange | null => {
         if (x && typeof x === "object" && "_r0" in x && (x as ApiRange)._r0 !== undefined) return x as ApiRange;
@@ -829,7 +708,6 @@ export function createApi(ctx: MacroApiContext) {
       if (r < 0 || c < 0 || r >= MAX_ROWS || c >= MAX_COLS) return null;
       return newRange(this._h, r, c, r, c);
     }
-    /// A number is a 1-based row; a string is a row range like `"1:4"`.
     GetRows(value?: unknown): ApiRange | null {
       if (typeof value === "number") {
         const n = intArg(value, "GetRows(value)");
@@ -841,15 +719,12 @@ export function createApi(ctx: MacroApiContext) {
       if (!p) return null;
       return newRange(this._h, p.r0, 0, p.r1, MAX_COLS - 1, "rows");
     }
-    /// Whole columns spanned by a reference such as `"A1:C1"` or `"A:C"`.
     GetCols(sRange?: unknown): ApiRange | null {
       if (sRange === undefined) return newRange(this._h, 0, 0, MAX_ROWS - 1, MAX_COLS - 1, "cols");
       const p = parseRef(sRange);
       if (!p) return null;
       return newRange(this._h, 0, p.c0, MAX_ROWS - 1, p.c1, "cols");
     }
-    /// From A1 to the last used row and column — the shape a macro indexes into
-    /// with `GetRangeByNumber(row, col)` from 0.
     GetUsedRange(): ApiRange {
       const b = usedBounds(this._index);
       return newRange(this._h, 0, 0, Math.max(0, b.rows - 1), Math.max(0, b.cols - 1));
@@ -866,15 +741,12 @@ export function createApi(ctx: MacroApiContext) {
       return newRange(this._h, s.row, s.col, s.row, s.col);
     }
     get ActiveCell(): ApiRange { return this.GetActiveCell(); }
-    /// 0-based column, width in characters (one = 7 px) plus the 5 px padding
-    /// unless `bWithoutPaddings`.
     SetColumnWidth(nColumn: unknown, nWidth: unknown, bWithoutPaddings?: unknown): true {
       const c = intArg(nColumn, "nColumn");
       const px = Math.max(0, Math.round(Number(nWidth) * 7) + (bWithoutPaddings ? 0 : 5));
       mutate("session_set_col_width", this._index, c, px);
       return true;
     }
-    /// 0-based row, height in points.
     SetRowHeight(nRow: unknown, nHeight: unknown): true {
       const r = intArg(nRow, "nRow");
       mutate("session_set_row_height", this._index, r, Math.max(0, Math.round((Number(nHeight) * 96) / 72)));
@@ -888,8 +760,6 @@ export function createApi(ctx: MacroApiContext) {
   }
   const newSheet = (h: SheetHandle): ApiWorksheet => guarded(new ApiWorksheet(h), "ApiWorksheet");
 
-  // ---- Api -----------------------------------------------------------------
-
   const activeIndex = (): number => ctx.selection?.sheet ?? 0;
 
   class ApiRoot {
@@ -897,14 +767,12 @@ export function createApi(ctx: MacroApiContext) {
     get ActiveSheet(): ApiWorksheet { return this.GetActiveSheet(); }
     GetSheets(): ApiWorksheet[] { return sheetNames().map((_, i) => newSheet(sheetHandle(i))); }
     get Sheets(): ApiWorksheet[] { return this.GetSheets(); }
-    /// A name or a 0-based index; `null` when there is no such sheet.
     GetSheet(nameOrIndex: unknown): ApiWorksheet | null {
       const names = sheetNames();
       const i = typeof nameOrIndex === "number" ? nameOrIndex : names.indexOf(String(nameOrIndex));
       if (!Number.isInteger(i) || i < 0 || i >= names.length) return null;
       return newSheet(sheetHandle(i));
     }
-    /// "The new worksheet becomes the active sheet."
     AddSheet(sName?: unknown): ApiWorksheet {
       const i = mutate("session_add_sheet");
       if (sName !== undefined && sName !== null && String(sName) !== sheetNames()[i]) {
@@ -933,9 +801,6 @@ export function createApi(ctx: MacroApiContext) {
   return guarded(new ApiRoot(), "Api");
 }
 
-/// The engine calls a recorded operation may name. The main thread replays
-/// only these: an operation list is data from a sandbox, and a name outside
-/// this set is refused rather than looked up on the engine.
 export const REPLAYABLE: Set<string> = new Set([
   "session_set_cell",
   "session_clear_range",

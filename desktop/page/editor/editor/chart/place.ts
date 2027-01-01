@@ -3,7 +3,6 @@
 // Blocks placed after a database. Loaded on demand.
 import type { Editor, JSONContent } from "@tiptap/core";
 
-/** Inserts `node` right after the first `type` node whose `attr` is `id` (else at the end). */
 function placeAfter(editor: Editor, type: string, attr: string, id: string, node: JSONContent) {
   let pos = -1;
   editor.state.doc.descendants((n, p) => {

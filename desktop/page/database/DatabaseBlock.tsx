@@ -36,12 +36,6 @@ import { countLabel, LARGE_AT, LargeTable } from "./large/LargeTable";
 import { Avatar, CommitInput, dbIcon, Ic, Pop, TYPE_ICON, type Anchor } from "./ui";
 import { inRange, isGridText, isMulti, moveCell, parseTsv, rangeBounds, rangeToHtml, rangeToTsv, type CellPos, type CellRange } from "./grid";
 
-/* ------------------------------------------------------------- store */
-
-/**
- * Subscribe to one database with observeDeep; returns a cached immutable snapshot. A change that
- * only edits cells re-reads those rows (snapshot.ts, DB100K); anything else reads it all.
- */
 function useDb(doc: Y.Doc, dbId: string): DbSnapshot | null {
   const cache = useRef<SnapCache>(newSnapCache());
   const subscribe = useCallback(
@@ -76,7 +70,6 @@ function useDb(doc: Y.Doc, dbId: string): DbSnapshot | null {
     [doc, dbId],
   );
   const get = useCallback(() => currentSnapshot(cache.current, dbId, getDbMap(doc, dbId)), [doc, dbId]);
-  // Reset cache when the target changes.
   const key = useRef("");
   if (key.current !== dbId) {
     key.current = dbId;
@@ -84,8 +77,6 @@ function useDb(doc: Y.Doc, dbId: string): DbSnapshot | null {
   }
   return useSyncExternalStore(subscribe, get, get);
 }
-
-/* ------------------------------------------------------------ helpers */
 
 const VIEWS: [ViewKind, string, LucideIcon][] = [
   ["table", "Table", Table],
@@ -102,8 +93,6 @@ const fmtNum = (n: number) => (Number.isFinite(n) ? n.toLocaleString("en-US", { 
 type People = { resolve: (id: unknown) => CanvasUser | null; pickable: CanvasUser[] };
 
 function usePeople(env: BlockEnv, db: DbSnapshot | null): People {
-  // Only the set of sample people still referenced matters; keying on it keeps `people`
-  // stable across ordinary edits (so memoised rows don't all re-render).
   const demoKey = useMemo(() => {
     const referenced = new Set<string>();
     if (db) for (const f of db.fields) if (f.type === "person") for (const r of db.rows) if (typeof r.v[f.id] === "string" && r.v[f.id]) referenced.add(r.v[f.id] as string);
@@ -115,8 +104,6 @@ function usePeople(env: BlockEnv, db: DbSnapshot | null): People {
     const referenced = new Set(demoKey.split(","));
     for (const d of DEMO_PEOPLE) if (!byId.has(d.id) && referenced.has(d.id)) byId.set(d.id, d);
     const pickable = [...byId.values()];
-    // Any id renders with its current member name when the
-    // editor offers it, so people who lost access show their snapshot label.
     const person = env.person;
     const resolve = (id: unknown): CanvasUser | null => {
       if (!id) return null;
@@ -131,16 +118,12 @@ function usePeople(env: BlockEnv, db: DbSnapshot | null): People {
 
 const firstName = (u: CanvasUser) => u.name.split(/\s+/)[0];
 
-/* ------------------------------------------------------------- values */
-
-/** Text with search matches wrapped in <mark>. */
 function Hl({ text, q }: { text: string; q?: string }): ReactNode {
   if (!q || !q.trim()) return text;
   return highlightParts(text, q).map((p, i) => (p.hit ? <mark key={i} className="mcdb-hl">{p.t}</mark> : p.t));
 }
 
 function Pill({ label, c, st, q }: { label: string; c?: string; st?: boolean; q?: string }) {
-  // The label is its own box so a narrow column ends it with an ellipsis.
   return <span className={`mcdb-pill mcdb-c-${c ?? "gray"}${st ? " st" : ""}`} title={label}><span className="mcdb-pt"><Hl text={label} q={q} /></span></span>;
 }
 
@@ -156,7 +139,6 @@ function Value({ f, v, people, peek, q }: { f: DbField; v: CellValue | undefined
       return Array.isArray(v) && v.length ? <>{v.map((t) => <Pill key={t} label={t} c={optOf(f, t)?.c} q={q} />)}</> : empty;
     case "person": {
       const u = people.resolve(v);
-      // `data-person-id`: the editor's hover card (name, second line, avatar) on hover/focus.
       return u ? (
         <span className={"mcdb-person" + (u.deactivated ? " former" : "")} data-person-id={u.id}>
           <Avatar u={u} />
@@ -197,25 +179,19 @@ function safeUrl(u: string): string {
   return /^(https?:|mailto:)/i.test(u) ? u : "https://" + u.replace(/^\/+/, "");
 }
 
-/* --------------------------------------------------------- pop state */
-
 type PopState =
   | { kind: "cell"; rowId: string; fid: string; anchor: Anchor; key: string }
   | { kind: "header"; fid: string; anchor: Anchor; key: string }
   | { kind: "filter"; fid?: string; at?: number; anchor: Anchor; key: string }
   | { kind: "fields"; anchor: Anchor; key: string }
   | { kind: "sort"; anchor: Anchor; key: string }
-  /** Naming a field (`isNew`: just added, so Escape removes it again). */
   | { kind: "fieldNew"; fid: string; isNew: boolean; anchor: Anchor; key: string }
   | { kind: "describe"; fid: string; anchor: Anchor; key: string }
   | { kind: "more"; anchor: Anchor; key: string }
   | { kind: "settings"; anchor: Anchor; key: string }
   | { kind: "fieldType"; fid: string; anchor: Anchor; key: string }
   | { kind: "options"; fid: string; anchor: Anchor; key: string }
-  /** Formula editor, relation setup, rollup setup. */
   | { kind: "formula" | "relation" | "rollup"; fid: string; anchor: Anchor; key: string };
-
-/* ========================================================== component */
 
 export function DatabaseBlock({ doc, dbId, env }: { doc: Y.Doc; dbId: string; env: BlockEnv }) {
   ensureStyles();
@@ -230,20 +206,15 @@ export function DatabaseBlock({ doc, dbId, env }: { doc: Y.Doc; dbId: string; en
   return <AdvDb doc={doc} db={db} env={env} />;
 }
 
-/** The engine's part of a database view. */
 export interface AdvCtx {
   eng: EngineState;
-  /** Asks for the engine before any field needs it (a new formula or rollup panel opening). */
   request: () => void;
   related: Related;
-  /** Field-level errors (`#CYCLE` on the header, prototype 1d). */
   fieldErr: (fid: string) => { code: string; msg: string } | undefined;
 }
 
-/** Loads the engine when a database needs it and overlays computed values on the rows. */
 function AdvDb({ doc, db, env }: { doc: Y.Doc; db: DbSnapshot; env: BlockEnv }) {
   const needed = needsEngine(db.fields);
-  // A brand-new formula or rollup field has no engine-backed field yet: its panel asks for it.
   const [asked, setAsked] = useState(false);
   const request = useCallback(() => setAsked(true), []);
   const eng = useEngine(needed || asked);
@@ -268,7 +239,6 @@ function AdvDb({ doc, db, env }: { doc: Y.Doc; db: DbSnapshot; env: BlockEnv }) 
     };
   }, [related, out]);
   const adv = useMemo<AdvCtx>(() => ({ eng, request, related, fieldErr: (fid) => out?.fields[fid]?.error }), [eng, request, related, out]);
-  // Prototype 4a: links to a deleted database are kept 30 days, then cleared (editors write it).
   const relKey = db.fields.filter((f) => f.type === "relation").map((f) => f.id + (f.rel?.db ?? "") + (f.rel?.goneAt ?? "") + (related[f.rel?.db ?? ""] ? "1" : "0")).join();
   useEffect(() => {
     if (env.role === "edit" && relKey) sweepGone(doc, db.id, isoDate(new Date()));
@@ -285,13 +255,10 @@ function DbView({ doc, db, env, adv }: { doc: Y.Doc; db: DbSnapshot; env: BlockE
   const compact = env.compact;
   const dbId = db.id;
   const people = usePeople(env, db);
-  // Editors share view + prefs through Yjs. Viewers/commenters cannot write the document,
-  // so their view switch, filter, sort and search stay local to this tab.
   const [localView, setLocalView] = useState<ViewKind | null>(null);
   const [localPrefs, setLocalPrefs] = useState<Record<string, ViewPrefs>>({});
   const view: ViewKind = edit ? db.view : (localView ?? db.view);
   const prefs: ViewPrefs = useMemo(() => (edit ? (db.views[view] ?? {}) : { ...(db.views[view] ?? {}), ...(localPrefs[view] ?? {}) }), [edit, db.views, view, localPrefs]);
-  // Large tables and boards (≥ LARGE_AT rows) sort in a worker; filtering stays here.
   const large = db.rows.length >= LARGE_AT && (view === "table" || view === "board");
   const rows = useMemo(() => visibleRows(db, large ? { ...prefs, sorts: [], sort: null } : prefs, people.pickable), [db, prefs, people, large]);
   const [gotoOpen, setGotoOpen] = useState(false);
@@ -302,18 +269,15 @@ function DbView({ doc, db, env, adv }: { doc: Y.Doc; db: DbSnapshot; env: BlockE
   const [qDraft, setQDraft] = useState<string | null>(null);
   const [focusRow, setFocusRow] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
-  // Range selections index the visible rows; a new sort / filter / search starts afresh.
   const queryKey = JSON.stringify([prefs.sorts ?? prefs.sort, prefs.filters ?? prefs.filter, prefs.q]);
   const gwRef = useRef<HTMLDivElement>(null);
 
-  // Stable so memoised table rows don't re-render when the popover changes.
   const open = useCallback((p: PopState) => setPop((cur) => (cur && cur.key === p.key ? null : p)), []);
   const patchPrefs = (patch: Partial<ViewPrefs>) => {
     if (edit) setPrefs(doc, dbId, view, patch);
     else setLocalPrefs((lp) => ({ ...lp, [view]: { ...(lp[view] ?? {}), ...patch } }));
   };
 
-  /* ---- adding a field: add, scroll to it, flash the column, name it in place ---- */
   const [flash, setFlash] = useState<string | null>(null);
   const flashTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(flashTimer.current), []);
@@ -322,9 +286,7 @@ function DbView({ doc, db, env, adv }: { doc: Y.Doc; db: DbSnapshot; env: BlockE
     setFlash(fid);
     flashTimer.current = setTimeout(() => setFlash(null), FLASH_MS);
   };
-  /** Field whose naming popover opens once its header exists (and the anchor to use otherwise). */
   const pendingNew = useRef<{ fid: string; fallback: Anchor } | null>(null);
-  /** Header to give focus back to after a field popover closes. */
   const headBack = useRef<string | null>(null);
   const addFieldAt = (type: FieldType, fallback: Anchor, at?: { fid: string; side: -1 | 1 }) => {
     if (!edit) return;
@@ -336,7 +298,6 @@ function DbView({ doc, db, env, adv }: { doc: Y.Doc; db: DbSnapshot; env: BlockE
       ids.splice(i < 0 ? ids.length : at.side < 0 ? i : i + 1, 0, fid);
       patchPrefs({ fields: ids });
     }
-    // A field hidden in this view would never show its new column: make sure it isn't.
     if ((prefs.hidden ?? []).includes(fid)) patchPrefs({ hidden: (prefs.hidden ?? []).filter((x) => x !== fid) });
     pendingNew.current = { fid, fallback };
     setPop(null);
@@ -346,7 +307,7 @@ function DbView({ doc, db, env, adv }: { doc: Y.Doc; db: DbSnapshot; env: BlockE
     const p = pendingNew.current;
     if (p) {
       const btn = gwRef.current?.querySelector<HTMLElement>(`th[data-fid="${p.fid}"] .mcdb-hcell`);
-      if (!btn && view === "table" && !db.fields.some((f) => f.id === p.fid)) return; // not in the snapshot yet
+      if (!btn && view === "table" && !db.fields.some((f) => f.id === p.fid)) return;
       pendingNew.current = null;
       btn?.closest("th")?.scrollIntoView?.({ block: "nearest", inline: "nearest", behavior: "smooth" });
       setPop({ kind: "fieldNew", fid: p.fid, isNew: true, anchor: btn ?? p.fallback, key: "fn" + p.fid });
@@ -363,7 +324,6 @@ function DbView({ doc, db, env, adv }: { doc: Y.Doc; db: DbSnapshot; env: BlockE
     if (pop && (pop.kind === "fieldNew" || pop.kind === "describe" || pop.kind === "header")) headBack.current = pop.fid;
     setPop(null);
   };
-  /** Escape while naming a field that was just added removes it again. */
   const discardNew = () => {
     if (pop?.kind !== "fieldNew" || !pop.isNew) return closePop();
     const f = db.fields.find((x) => x.id === pop.fid);
@@ -379,9 +339,6 @@ function DbView({ doc, db, env, adv }: { doc: Y.Doc; db: DbSnapshot; env: BlockE
     if (peek && !db.rows.some((r) => r.id === peek)) setPeek(null);
   }, [db.rows, peek]);
 
-  /* ---- undo: this user's own changes to this database (Cmd/Ctrl+Z, Shift+Cmd+Z, Ctrl+Y) ---- */
-  // With the editor's manager (env.undoManager) database edits join the canvas undo stack;
-  // without one the block keeps its own.
   const shared = env.undoManager;
   const um = useMemo(() => {
     const m = getDbMap(doc, dbId);
@@ -398,10 +355,7 @@ function DbView({ doc, db, env, adv }: { doc: Y.Doc; db: DbSnapshot; env: BlockE
     if (!edit || !um || !(e.metaKey || e.ctrlKey) || e.altKey) return;
     const k = e.key.toLowerCase();
     if (k !== "z" && k !== "y") return;
-    // Text fields keep their own (native) undo while they have focus.
     const t = e.target as HTMLElement;
-    // Only editable elements inside this block count: the block itself lives in the editor's
-    // contenteditable document.
     const ce = t.closest("textarea,[contenteditable='true']");
     if ((ce && e.currentTarget.contains(ce)) || (t instanceof HTMLInputElement && !t.readOnly && t.type !== "checkbox" && t.type !== "range")) return;
     e.preventDefault();
@@ -459,11 +413,9 @@ function DbView({ doc, db, env, adv }: { doc: Y.Doc; db: DbSnapshot; env: BlockE
     else env.toast("Clipboard isn't available here");
   };
 
-  // Search: local draft while typing, shared through view prefs.
   const qValue = qDraft ?? prefs.q ?? "";
   const searchOn = showQ || !!prefs.q;
 
-  /* ---- chips ---- */
   const chips: ReactNode[] = [];
   const filters = filtersOf(db, prefs);
   const rules = rulesOf(db, prefs);
@@ -501,7 +453,6 @@ function DbView({ doc, db, env, adv }: { doc: Y.Doc; db: DbSnapshot; env: BlockE
   const ctx: Ctx = { doc, db, env, edit, compact, people, rows, prefs, open, setPeek, newRow, focusRow, setFocusRow, patchPrefs, view, flash, addFieldAt, onImport: edit ? () => setImportOpen(true) : undefined, adv };
 
   const importCsv = (csv: string) => {
-    // A private origin so the toast's Undo removes exactly this import, whatever happened since.
     const m = getDbMap(doc, dbId);
     const origin = { csvImport: dbId };
     const once = m ? new Y.UndoManager(m, { trackedOrigins: new Set([origin]) }) : null;
@@ -596,7 +547,6 @@ function DbView({ doc, db, env, adv }: { doc: Y.Doc; db: DbSnapshot; env: BlockE
                 setShowQ(false);
               } else {
                 setShowQ(true);
-                // Focus now (inside the click) so typing straight away lands in the field.
                 searchRef.current?.focus();
               }
             }}
@@ -685,11 +635,6 @@ function DbView({ doc, db, env, adv }: { doc: Y.Doc; db: DbSnapshot; env: BlockE
   );
 }
 
-/**
- * The view's whole field order (`prefs.fields`) with `fid` moved to position `to` among the
- * fields the view shows; hidden fields keep their place. Reordering never rewrites the shared
- * `fields` array, so a collaborator's rename at the same moment can't be lost.
- */
 function moveInView(db: DbSnapshot, prefs: ViewPrefs, fid: string, to: number): string[] {
   const all = orderedFields(db, prefs).map((f) => f.id);
   const shown = viewFields(db, prefs).map((f) => f.id);
@@ -750,7 +695,6 @@ interface Ctx {
   newRow: (values?: Record<string, CellValue>, openPeek?: boolean) => void;
   focusRow: string | null;
   setFocusRow: (rid: string | null) => void;
-  /** Field whose column is briefly highlighted after it was added. */
   flash: string | null;
   addFieldAt: (type: FieldType, fallback: Anchor, at?: { fid: string; side: -1 | 1 }) => void;
   patchPrefs: (p: Partial<ViewPrefs>) => void;
@@ -759,20 +703,14 @@ interface Ctx {
   adv: AdvCtx;
 }
 
-/* ============================================================ table */
-
-/** Default row height (40 px cell + 1 px rule); measured from the DOM once rendered. */
 const ROW_H = 41;
-/** Tables longer than this render only the rows near the viewport. */
 export const VIRTUAL_AT = 80;
 const OVERSCAN = 16;
-/** How long a new column stays highlighted. */
 const FLASH_MS = 1200;
 const MIN_W = 70, MAX_W = 900;
 const TITLE_W_PHONE = 132;
 const clampW = (w: number) => Math.round(Math.max(MIN_W, Math.min(MAX_W, w)));
 
-/** What a memoised table row needs. Kept referentially stable between ordinary edits. */
 interface RowCtx {
   doc: Y.Doc;
   dbId: string;
@@ -783,9 +721,7 @@ interface RowCtx {
   focusRow: string | null;
   setFocusRow: Ctx["setFocusRow"];
   q: string;
-  /** Phone layout (prototype PhoneDb): the title is a button that opens the row. */
   compact: boolean;
-  /** Row drag handles are shown (editor, no sort active). */
   grip: boolean;
   act: React.RefObject<{ grip: (e: React.PointerEvent, rid: string) => void; gripKey: (e: React.KeyboardEvent, rid: string) => void }>;
 }
@@ -796,7 +732,6 @@ const isTextInput = (t: EventTarget | null): t is HTMLInputElement =>
 
 function TableView({ ctx, gwRef }: { ctx: Ctx; gwRef: React.RefObject<HTMLDivElement | null> }) {
   const { db, rows, edit, prefs, open, doc, people, env } = ctx;
-  // The view's columns (its order, hidden fields left out). Stable between edits so rows stay memoised.
   const layoutKey = JSON.stringify([prefs.fields ?? null, prefs.hidden ?? null]);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const fields = useMemo(() => viewFields(db, prefs), [db.fields, layoutKey]);
@@ -805,10 +740,8 @@ function TableView({ ctx, gwRef }: { ctx: Ctx; gwRef: React.RefObject<HTMLDivEle
   const [live, setLive] = useState("");
   const [colW, setColW] = useState<{ fid: string; w: number } | null>(null);
   const [dropCol, setDropCol] = useState<number | null>(null);
-  /** Column under the pointer in the header, and the one being dragged (for the column tint / edge). */
   const [hovCol, setHovCol] = useState<string | null>(null);
   const [dragFid, setDragFid] = useState<string | null>(null);
-  /** Overlays drawn over whole columns: the new-field flash, the hover tint, the resize / drag edge. */
   const [marks, setMarks] = useState<{ k: "flash" | "hover" | "edge"; fid: string; left: number; width: number; height: number }[]>([]);
   useLayoutEffect(() => {
     const want: { k: "flash" | "hover" | "edge"; fid: string }[] = [];
@@ -828,7 +761,6 @@ function TableView({ ctx, gwRef }: { ctx: Ctx; gwRef: React.RefObject<HTMLDivEle
   const headRef = useRef<HTMLTableRowElement>(null);
   const suppress = useRef(false);
   const rh = useRef(ROW_H);
-  // Fresh values for document-level listeners.
   const R = useRef({ rows, fields, range, people, edit });
   R.current = { rows, fields, range, people, edit };
   const rangeSet = (g: CellRange | null) => {
@@ -837,11 +769,9 @@ function TableView({ ctx, gwRef }: { ctx: Ctx; gwRef: React.RefObject<HTMLDivEle
   };
 
   const widthOf0 = (f: DbField) => (colW?.fid === f.id ? colW.w : clampW(prefs.widths?.[f.id] ?? W[f.type] ?? 160));
-  // On a phone the sticky title column is at most 132 px.
   const widthOf = (f: DbField) => (ctx.compact && f.type === "title" ? Math.min(TITLE_W_PHONE, widthOf0(f)) : widthOf0(f));
   const total = fields.reduce((t, f) => t + widthOf(f), 0) + (edit ? 44 : 0);
 
-  /* ---- virtual window: only rows near the viewport are in the DOM ---- */
   const virtual = rows.length > VIRTUAL_AT;
   const [win, setWin] = useState<[number, number]>([0, 60]);
   useLayoutEffect(() => {
@@ -877,9 +807,7 @@ function TableView({ ctx, gwRef }: { ctx: Ctx; gwRef: React.RefObject<HTMLDivEle
   const s1 = virtual ? Math.min(win[1], rows.length) : rows.length;
   const s0 = virtual ? Math.min(win[0], s1) : 0;
 
-  /* ---- focus ---- */
   const pendingFocus = useRef<CellPos | null>(null);
-  /** Header to focus after a keyboard column move (the header element moves in the DOM). */
   const headFocus = useRef<string | null>(null);
   useLayoutEffect(() => {
     const fid = headFocus.current;
@@ -896,7 +824,6 @@ function TableView({ ctx, gwRef }: { ctx: Ctx; gwRef: React.RefObject<HTMLDivEle
   const focusCell = (p: CellPos) => {
     const el = cellEl(p);
     if (el) return focusIn(el);
-    // Not rendered (virtualised): scroll its row into view; focus it once it renders.
     pendingFocus.current = p;
     const tb = tbodyRef.current;
     if (!tb) return;
@@ -914,9 +841,7 @@ function TableView({ ctx, gwRef }: { ctx: Ctx; gwRef: React.RefObject<HTMLDivEle
     }
   });
 
-  /* ---- rows: keyboard + pointer reorder ---- */
   const placeBefore = (idx: number): string | null => {
-    // Row id that should follow a row moved to visible index `idx` (end of the visible rows when idx === rows.length).
     if (idx < rows.length) return rows[idx].id;
     const last = rows[rows.length - 1];
     const at = db.rows.findIndex((r) => r.id === last?.id);
@@ -989,7 +914,6 @@ function TableView({ ctx, gwRef }: { ctx: Ctx; gwRef: React.RefObject<HTMLDivEle
     window.addEventListener("pointercancel", up);
   };
 
-  /* ---- keyboard: spreadsheet navigation ---- */
   const onKeyDown = (e: React.KeyboardEvent) => {
     const t = e.target as HTMLElement;
     const td = t.closest<HTMLElement>("td[data-r]");
@@ -1004,7 +928,6 @@ function TableView({ ctx, gwRef }: { ctx: Ctx; gwRef: React.RefObject<HTMLDivEle
     }
     if (e.altKey) return;
     if (e.key === "Enter" && text && !e.shiftKey && !mod) {
-      // The input committed and blurred itself; carry on down the column like a spreadsheet.
       if (p.r + 1 < rows.length) requestAnimationFrame(() => focusCell({ r: p.r + 1, c: p.c }));
       return;
     }
@@ -1033,7 +956,6 @@ function TableView({ ctx, gwRef }: { ctx: Ctx; gwRef: React.RefObject<HTMLDivEle
     if (text) {
       const el = t as HTMLInputElement;
       if ((e.key === "Home" || e.key === "End") && !mod) {
-        // Caret to the start / end on every platform (macOS would scroll the page instead).
         e.preventDefault();
         const at = e.key === "Home" ? 0 : el.value.length;
         if (e.shiftKey) el.setSelectionRange(Math.min(at, el.selectionStart ?? 0), Math.max(at, el.selectionEnd ?? 0), e.key === "Home" ? "backward" : "forward");
@@ -1042,7 +964,7 @@ function TableView({ ctx, gwRef }: { ctx: Ctx; gwRef: React.RefObject<HTMLDivEle
       }
       const collapsed = el.selectionStart === el.selectionEnd;
       const horiz = e.key === "ArrowLeft" || e.key === "ArrowRight" || ((e.key === "Home" || e.key === "End") && !mod);
-      if (horiz && e.shiftKey) return; // extending a text selection
+      if (horiz && e.shiftKey) return;
       if (e.key === "ArrowLeft" && !(collapsed && el.selectionStart === 0)) return;
       if (e.key === "ArrowRight" && !(collapsed && el.selectionEnd === el.value.length)) return;
       if ((e.key === "Home" || e.key === "End") && !mod) return;
@@ -1069,7 +991,6 @@ function TableView({ ctx, gwRef }: { ctx: Ctx; gwRef: React.RefObject<HTMLDivEle
     if (!R.current.range || !inRange(R.current.range, p.r, p.c)) rangeSet({ a: p, f: p });
   };
 
-  /* ---- pointer: click-drag or Shift+click selects a range ---- */
   const onPointerDown = (e: React.PointerEvent) => {
     const t = e.target as HTMLElement;
     const td = t.closest<HTMLElement>("td[data-r]");
@@ -1103,7 +1024,6 @@ function TableView({ ctx, gwRef }: { ctx: Ctx; gwRef: React.RefObject<HTMLDivEle
     window.addEventListener("pointerup", up);
   };
 
-  /* ---- clipboard: copy / cut / paste ranges as TSV (Excel, Sheets) ---- */
   useEffect(() => {
     const active = () => {
       const a = document.activeElement as HTMLElement | null;
@@ -1114,7 +1034,7 @@ function TableView({ ctx, gwRef }: { ctx: Ctx; gwRef: React.RefObject<HTMLDivEle
       const td = a?.closest("td[data-r]");
       if (!a || !td || !e.clipboardData) return;
       const { range: g, rows: rs, fields: fs, people: pp, edit: ed } = R.current;
-      if (isTextInput(a) && !isMulti(g) && a.selectionStart !== a.selectionEnd) return; // copy the selected text
+      if (isTextInput(a) && !isMulti(g) && a.selectionStart !== a.selectionEnd) return;
       const p = posOf(td);
       const rg = g && inRange(g, p.r, p.c) ? g : { a: p, f: p };
       e.preventDefault();
@@ -1135,14 +1055,13 @@ function TableView({ ctx, gwRef }: { ctx: Ctx; gwRef: React.RefObject<HTMLDivEle
       const text = e.clipboardData.getData("text/plain");
       if (!text) return;
       const grid = isGridText(text);
-      if (isTextInput(a) && !grid && !isMulti(g)) return; // ordinary paste into the input
+      if (isTextInput(a) && !grid && !isMulti(g)) return;
       e.preventDefault();
       const p = posOf(td);
       const inside = g && inRange(g, p.r, p.c) ? rangeBounds(g) : null;
       const start: CellPos = inside ? { r: inside.r0, c: inside.c0 } : p;
       let block = parseTsv(text);
       if (!grid && inside) {
-        // One value into a selected range fills the range.
         block = Array.from({ length: inside.r1 - inside.r0 + 1 }, () => Array.from({ length: inside.c1 - inside.c0 + 1 }, () => text.replace(/\r?\n$/, "")));
       }
       const width = Math.min(Math.max(...block.map((l) => l.length)), fs.length - start.c);
@@ -1166,7 +1085,6 @@ function TableView({ ctx, gwRef }: { ctx: Ctx; gwRef: React.RefObject<HTMLDivEle
     };
   }, [doc, db.id]);
 
-  /* ---- columns: resize (pointer + keyboard) and reorder (pointer + Alt+Shift+arrows) ---- */
   const setWidth = (f: DbField, w: number | null) => {
     const next = { ...(prefs.widths ?? {}) };
     if (w === null) delete next[f.id];
@@ -1407,7 +1325,6 @@ function TableView({ ctx, gwRef }: { ctx: Ctx; gwRef: React.RefObject<HTMLDivEle
 
 function footCell(f: DbField, i: number, rows: DbRow[]): ReactNode {
   if (i === 0) return <div className="mcdb-cin">Count<b>{rows.length}</b></div>;
-  // Computed numbers: the sum skips error cells and says how many.
   if (f.type === "formula" || (f.type === "rollup" && (f.roll?.fn === "sum" || f.roll?.fn === "count"))) return computedFoot(f, rows);
   if (f.type === "number") {
     const s = rows.reduce((t, r) => t + (Number(r.v[f.id]) || 0), 0);
@@ -1440,7 +1357,6 @@ function Cell({ rc, f, r, ri, ci, inSel }: { rc: RowCtx; f: DbField; r: DbRow; r
   const hit = !!q && (f.type === "title" || f.type === "text" || f.type === "number") && String(v ?? "").toLowerCase().includes(q.toLowerCase());
   const tdProps = { "data-r": ri, "data-c": ci, tabIndex: -1, className: (inSel ? "sel" : "") + (hit ? " hit" : "") || undefined };
   if (COMPUTED_TYPES.includes(f.type)) {
-    // Nobody types into a formula or rollup cell; numbers align right.
     return (
       <td {...tdProps}>
         <div className={"mcdb-comp" + (typeof v === "number" ? " num" : "")}>{computedValue(f, v as FValue | undefined)}</div>
@@ -1540,7 +1456,6 @@ function Cell({ rc, f, r, ri, ci, inSel }: { rc: RowCtx; f: DbField; r: DbRow; r
           open({ kind: "cell", rowId: r.id, fid: f.id, anchor: e.currentTarget, key: `c${r.id}${f.id}` });
         }}
         onKeyDown={(e) => {
-          // Typing on a closed option / person / date cell opens its editor (like a spreadsheet).
           if (!edit || e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1 || e.key === " ") return;
           e.preventDefault();
           open({ kind: "cell", rowId: r.id, fid: f.id, anchor: e.currentTarget, key: `c${r.id}${f.id}` });
@@ -1559,8 +1474,6 @@ function parseNum(x: string): number | null {
   return Number.isFinite(n) ? n : null;
 }
 
-/* ========================================================== kanban */
-
 function cardMeta(ctx: Ctx, r: DbRow, skip?: string): ReactNode[] {
   const { db, people } = ctx;
   return viewFields(db, ctx.prefs)
@@ -1578,19 +1491,15 @@ function cardMeta(ctx: Ctx, r: DbRow, skip?: string): ReactNode[] {
     });
 }
 
-/** Long-press delay before a touch drag picks a card up. */
 export const LONG_PRESS_MS = 250;
 
 interface KDrag {
   id: string;
-  /** pointer position (client px) */
   x: number;
   y: number;
-  /** grab offset inside the card, and its size */
   ox: number;
   oy: number;
   w: number;
-  /** drop target: group value + card to insert before (null = end of column) */
   to: string;
   before: string | null;
 }
@@ -1612,7 +1521,6 @@ function KanbanView({ ctx }: { ctx: Ctx }) {
     dragRef.current = d;
     setDragState(d);
   };
-  /** Keyboard pick-up: the card being moved and where it came from (for Escape). */
   const [kb, setKb] = useState<{ id: string; v: CellValue; next: string | null } | null>(null);
   const [live, setLive] = useState("");
   const kanRef = useRef<HTMLDivElement>(null);
@@ -1620,7 +1528,6 @@ function KanbanView({ ctx }: { ctx: Ctx }) {
   const gesture = useRef<(() => void) | null>(null);
   useEffect(() => () => gesture.current?.(), []);
 
-  // Keep focus on a keyboard-moved card (it remounts when it changes column).
   useLayoutEffect(() => {
     if (!kb) return;
     const el = kanRef.current?.querySelector<HTMLElement>(`[data-kcard="${kb.id}"]`);
@@ -1640,7 +1547,6 @@ function KanbanView({ ctx }: { ctx: Ctx }) {
   const titleOf = (rid: string) => String(db.rows.find((r) => r.id === rid)?.v[tf.id] ?? "") || "Untitled";
   const colName = (gv: string) => gv || `No ${g.name.toLowerCase()}`;
 
-  /** Put `rid` into column `gv`, before `before` (null = after the column's last card). */
   const place = (rid: string, gv: string, before: string | null) => {
     const col = cols.find((c) => c.gv === gv);
     const others = (col?.items ?? []).filter((r) => r.id !== rid);
@@ -1657,7 +1563,6 @@ function KanbanView({ ctx }: { ctx: Ctx }) {
     }, DB_ORIGIN);
   };
 
-  /* ---- pointer drag (mouse: move 4px; touch/pen: long-press) ---- */
   const hitTest = (x: number, y: number, d: KDrag): Pick<KDrag, "to" | "before"> => {
     const hit = typeof document.elementFromPoint === "function" ? document.elementFromPoint(x, y) : null;
     const colEl = hit?.closest<HTMLElement>("[data-kcol]");
@@ -1690,7 +1595,7 @@ function KanbanView({ ctx }: { ctx: Ctx }) {
 
     const begin = () => {
       started = true;
-      try { navigator.vibrate?.(8); } catch { /* not allowed */ }
+      try { navigator.vibrate?.(8); } catch { }
       const d: KDrag = { id: r.id, x: px, y: py, ox: sx - rect.left, oy: sy - rect.top, w: rect.width, to: groupOf(r), before: null };
       Object.assign(d, hitTest(px, py, d));
       setDrag(d);
@@ -1725,7 +1630,7 @@ function KanbanView({ ctx }: { ctx: Ctx }) {
       if (!started) {
         const dist = Math.hypot(px - sx, py - sy);
         if (touch) {
-          if (dist > 8) end(); // it's a scroll, not a long-press
+          if (dist > 8) end();
         } else if (dist > 4) begin();
         return;
       }
@@ -1745,7 +1650,6 @@ function KanbanView({ ctx }: { ctx: Ctx }) {
       }
       end();
     };
-    // While dragging by touch, stop the page from scrolling under the finger.
     const touchMove = (ev: TouchEvent) => {
       if (started) ev.preventDefault();
     };
@@ -1772,7 +1676,6 @@ function KanbanView({ ctx }: { ctx: Ctx }) {
     if (touch) timer = setTimeout(begin, LONG_PRESS_MS);
   };
 
-  /* ---- keyboard: Space picks up, arrows move, Space/Enter drops, Escape cancels ---- */
   const onCardKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, r: DbRow) => {
     if (!edit) return;
     const picked = kb?.id === r.id;
@@ -1897,8 +1800,6 @@ function KanbanView({ ctx }: { ctx: Ctx }) {
   );
 }
 
-/* ======================================================== calendar */
-
 interface CDrag {
   id: string;
   x: number;
@@ -1906,7 +1807,6 @@ interface CDrag {
   ox: number;
   oy: number;
   w: number;
-  /** Day under the pointer (`YYYY-MM-DD`), "" over the unscheduled tray, null elsewhere. */
   to: string | null;
 }
 
@@ -1915,16 +1815,9 @@ const shiftIso = (iso: string, n: number) => {
   return isoDate(new Date(y, m - 1, d + n));
 };
 
-/**
- * Month grid (agenda list when compact). Items move by drag (mouse; long-press on touch), by
- * Alt+arrows while focused (a day; up / down a week), or from the row's peek. Rows without a date
- * sit in a tray beside the grid: drag them onto a day, or focus one and press Alt+an arrow to
- * put it on today (or the month's first day). Double-click a day to add an item on it.
- */
 function CalendarView({ ctx }: { ctx: Ctx }) {
   const { db, rows, compact, setPeek, edit, newRow, people, doc } = ctx;
   const df = dateField(db, ctx.prefs);
-  // The shown month lives in the view prefs (`views.calendar.cal`) so collaborators see the same month.
   const month = ctx.prefs.cal && /^\d{4}-\d{2}$/.test(ctx.prefs.cal) ? ctx.prefs.cal : defaultMonth(db, undefined, ctx.prefs);
   const setMonth = (m: string) => m !== month && ctx.patchPrefs({ cal: m });
   const [drag, setDragState] = useState<CDrag | null>(null);
@@ -1940,7 +1833,6 @@ function CalendarView({ ctx }: { ctx: Ctx }) {
   const suppressClick = useRef(false);
   const gesture = useRef<(() => void) | null>(null);
   useEffect(() => () => gesture.current?.(), []);
-  // Keep focus on an item moved from the keyboard: it remounts in its new day.
   useLayoutEffect(() => {
     const id = focusItem.current;
     if (!id) return;
@@ -1963,7 +1855,6 @@ function CalendarView({ ctx }: { ctx: Ctx }) {
   const undated = rows.filter((r) => !dated(r));
   const titleOf = (rid: string) => title(db.rows.find((r) => r.id === rid) ?? { id: rid, v: {} });
 
-  /** Put a row on `day` (null unschedules it), following it to its month. */
   const schedule = (rid: string, day: string | null, keepFocus: boolean) => {
     setCell(doc, db.id, rid, df.id, day);
     if (day && !day.startsWith(month)) setMonth(day.slice(0, 7));
@@ -1971,7 +1862,6 @@ function CalendarView({ ctx }: { ctx: Ctx }) {
     setLive(day ? `${titleOf(rid)} moved to ${new Date(day + "T12:00").toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}` : `${titleOf(rid)} has no date now`);
   };
 
-  /* ---- keyboard: Alt+arrows move a focused item; Alt+Backspace unschedules ---- */
   const onItemKey = (e: React.KeyboardEvent, r: DbRow) => {
     if (!edit || !e.altKey || e.metaKey || e.ctrlKey) return;
     const cur = dated(r) ? (r.v[df.id] as string) : null;
@@ -1988,7 +1878,6 @@ function CalendarView({ ctx }: { ctx: Ctx }) {
     schedule(r.id, cur ? shiftIso(cur, step) : today.startsWith(month) ? today : month + "-01", true);
   };
 
-  /* ---- pointer: drag to a day or the tray (mouse: move 4 px; touch / pen: long-press) ---- */
   const hitTest = (x: number, y: number): string | null => {
     const hit = typeof document.elementFromPoint === "function" ? document.elementFromPoint(x, y) : null;
     const el = hit?.closest<HTMLElement>("[data-day],.mcdb-tray");
@@ -2007,7 +1896,7 @@ function CalendarView({ ctx }: { ctx: Ctx }) {
     let timer: ReturnType<typeof setTimeout> | undefined;
     const begin = () => {
       started = true;
-      try { navigator.vibrate?.(8); } catch { /* not allowed */ }
+      try { navigator.vibrate?.(8); } catch { }
       setDrag({ id: r.id, x: px, y: py, ox: sx - rect.left, oy: sy - rect.top, w: Math.max(120, rect.width), to: hitTest(px, py) });
     };
     const move = (ev: PointerEvent) => {
@@ -2017,7 +1906,7 @@ function CalendarView({ ctx }: { ctx: Ctx }) {
       if (!started) {
         const dist = Math.hypot(px - sx, py - sy);
         if (touch) {
-          if (dist > 8) end(); // a scroll, not a long-press
+          if (dist > 8) end();
         } else if (dist > 4) begin();
         return;
       }
@@ -2236,8 +2125,6 @@ function CalendarView({ ctx }: { ctx: Ctx }) {
   );
 }
 
-/* ========================================================= gallery */
-
 const IMG_URL = /^https?:\/\/\S+\.(png|jpe?g|gif|webp|avif|svg)(\?\S*)?$/i;
 
 function GalleryView({ ctx }: { ctx: Ctx }) {
@@ -2276,7 +2163,6 @@ function GalleryView({ ctx }: { ctx: Ctx }) {
   );
 }
 
-/** Empty state for a view that needs a field the database doesn't have, with a one-click fix. */
 function NeedField({ ctx, type, text }: { ctx: Ctx; type: FieldType; text: string }) {
   const { doc, db, edit, env } = ctx;
   return (
@@ -2300,8 +2186,6 @@ function NeedField({ ctx, type, text }: { ctx: Ctx; type: FieldType; text: strin
     </div>
   );
 }
-
-/* ====================================================== popover bodies */
 
 interface PopBodyProps {
   pop: PopState;
@@ -2329,7 +2213,6 @@ function PopBody({ pop, ctx, close, setPop, onImport, onExport, onCopyMd, gwRef 
       const shown = viewFields(db, prefs);
       const j = shown.indexOf(f);
       const sortBy = (dir: 1 | -1) => {
-        // Like a spreadsheet header: this column becomes the sort. More keys live in the Sort menu.
         patchPrefs(sortPatch([{ f: f.id, dir }]));
         close();
       };
@@ -2405,7 +2288,6 @@ function PopBody({ pop, ctx, close, setPop, onImport, onExport, onCopyMd, gwRef 
                 className="mcdb-mi danger"
                 onClick={() => {
                   close();
-                  // One side of a two-way relation: the other side stays, as one-way.
                   if (f.type === "relation") unpairBack(doc, f);
                   const b = deleteField(doc, db.id, f.id);
                   const p: Partial<ViewPrefs> = {};
@@ -2555,14 +2437,12 @@ function PopBody({ pop, ctx, close, setPop, onImport, onExport, onCopyMd, gwRef 
   }
 }
 
-/** Asks for the engine when a panel that uses it opens (the rollup preview). */
 function AskEngine({ adv }: { adv: AdvCtx }) {
   const { request } = adv;
   useEffect(() => request(), [request]);
   return null;
 }
 
-/** Shown while the formula engine loads for a panel; opening the panel asks for it. */
 function EngineWait({ adv }: { adv: AdvCtx }) {
   const { request } = adv;
   useEffect(() => request(), [request]);
@@ -2580,7 +2460,6 @@ function EngineWait({ adv }: { adv: AdvCtx }) {
 const TONES: Tone[] = ["gray", "blue", "green", "amber", "red", "purple", "pink"];
 const TONE_NAME: Record<Tone, string> = { gray: "Gray", blue: "Blue", green: "Green", amber: "Amber", red: "Red", purple: "Purple", pink: "Pink" };
 
-/** Several sort keys: change direction, reorder (buttons, no drag needed), remove, add. */
 function SortBody({ ctx, close }: { ctx: Ctx; close: () => void }) {
   const { db, prefs, patchPrefs } = ctx;
   const sorts = sortsOf(db, prefs);
@@ -2634,10 +2513,6 @@ function swap<T>(a: T[], i: number, j: number): T[] {
   return n;
 }
 
-/**
- * Text input that shows its own draft while focused and reports every change, so a value that
- * is stored converted (numbers) doesn't fight the typing ("4." stays "4." until blur).
- */
 function LiveInput({ value, onValue, ...rest }: { value: string; onValue: (v: string) => void } & Omit<React.InputHTMLAttributes<HTMLInputElement>, "value" | "onChange">) {
   const [draft, setDraft] = useState<string | null>(null);
   return (
@@ -2667,11 +2542,6 @@ const numIn = (s: string): number | null => {
   return Number.isFinite(n) ? n : null;
 };
 
-/**
- * Filter editor: one row per rule (field, condition, value), all of which must match. Text,
- * number and date fields take a typed condition; option-like fields and checkboxes pick values.
- * Rules are stored in the view settings (shared), unfinished ones included, and show as chips.
- */
 function FilterBody({ ctx, fid, at, close }: { ctx: Ctx; fid?: string; at?: number; close: () => void }) {
   const { db, prefs, patchPrefs, people, env } = ctx;
   const rules = rulesOf(db, prefs);
@@ -2687,7 +2557,6 @@ function FilterBody({ ctx, fid, at, close }: { ctx: Ctx; fid?: string; at?: numb
     set([...rules, newRule(f)]);
     setFocusAt(rules.length);
   };
-  // "Filter by <field>" from a column menu: edit that field's rule, adding one when it has none.
   useEffect(() => {
     if (!fid || at !== undefined || added.current) return;
     added.current = true;
@@ -2795,7 +2664,6 @@ function FilterBody({ ctx, fid, at, close }: { ctx: Ctx; fid?: string; at?: numb
                   value={opValue}
                   onChange={(e) => {
                     const op = e.target.value as FilterOp;
-                    // Keep a value that still makes sense for the new condition; dates and day counts don't mix.
                     const keepV = f.type !== "date" || (op === "next" || op === "past") === (r.op === "next" || r.op === "past");
                     patch(i, { op, v: keepV ? r.v : undefined, v2: op === "between" ? r.v2 : undefined });
                   }}
@@ -2836,10 +2704,6 @@ function FilterBody({ ctx, fid, at, close }: { ctx: Ctx; fid?: string; at?: numb
   );
 }
 
-/**
- * Naming a field that was just added: the name is selected, the type picker sits under it.
- * Enter (or Done, or a click outside) keeps it; Escape removes the new field again (DbView).
- */
 function NewFieldBody({ ctx, fid, isNew, done, onAdvanced }: { ctx: Ctx; fid: string; isNew: boolean; done: () => void; onAdvanced?: (t: FieldType) => void }) {
   const { doc, db, people } = ctx;
   const f = db.fields.find((x) => x.id === fid);
@@ -2851,7 +2715,6 @@ function NewFieldBody({ ctx, fid, isNew, done, onAdvanced }: { ctx: Ctx; fid: st
     inputRef.current?.focus({ preventScroll: true });
     inputRef.current?.select();
   }, []);
-  // However the popover closes, the name is kept (renaming a removed field does nothing).
   useEffect(
     () => () => {
       const { name: n, doc: d, dbId, fid: id } = live.current;
@@ -2864,17 +2727,14 @@ function NewFieldBody({ ctx, fid, isNew, done, onAdvanced }: { ctx: Ctx; fid: st
   if (!f) return null;
   const types = [...FIELD_TYPES.filter((t) => t !== "title"), ...(onAdvanced ? ADV_TYPES : [])];
   const pick = (t: FieldType) => {
-    // Formula, relation and rollup fields are set up in their own panel.
     if (ADV_TYPES.includes(t)) {
       const next = name.trim() && name.trim() !== FIELD_LABEL[f.type] ? name.trim() : FIELD_LABEL[t];
       renameField(doc, db.id, fid, next);
-      // This panel unmounts next and keeps its name on the way out: make that the new name.
       live.current.name = next;
       return onAdvanced?.(t);
     }
     if (t !== f.type) {
       setFieldType(doc, db.id, fid, t, people.pickable);
-      // A name nobody typed follows the type ("Text" becomes "Date").
       if (!name.trim() || name.trim() === FIELD_LABEL[f.type]) setName(FIELD_LABEL[t]);
     }
   };
@@ -2929,7 +2789,6 @@ function NewFieldBody({ ctx, fid, isNew, done, onAdvanced }: { ctx: Ctx; fid: st
   );
 }
 
-/** A field's description: a short multi-line note shown in its header tooltip and the row peek. */
 function DescribeBody({ ctx, fid, done }: { ctx: Ctx; fid: string; done: () => void }) {
   const { doc, db } = ctx;
   const f = db.fields.find((x) => x.id === fid);
@@ -2942,7 +2801,6 @@ function DescribeBody({ ctx, fid, done }: { ctx: Ctx; fid: string; done: () => v
     el?.focus({ preventScroll: true });
     el?.setSelectionRange(el.value.length, el.value.length);
   }, []);
-  // Saved when the popover closes (Save, Ctrl+Enter, a click outside); Escape cancels.
   useEffect(() => {
     const onEsc = (e: KeyboardEvent) => {
       if (e.key === "Escape") live.current.cancelled = true;
@@ -2983,10 +2841,6 @@ function DescribeBody({ ctx, fid, done }: { ctx: Ctx; fid: string; done: () => v
   );
 }
 
-/**
- * Fields shown in this view and their order: a switch per field (the title can't be hidden),
- * drag the grip or use its arrow keys, or the up / down buttons (single-pointer alternative).
- */
 function FieldsBody({ ctx }: { ctx: Ctx }) {
   const { db, prefs, patchPrefs } = ctx;
   const all = orderedFields(db, prefs);
@@ -3089,7 +2943,6 @@ function FieldsBody({ ctx }: { ctx: Ctx }) {
   );
 }
 
-/** Per-view settings: board group-by, calendar date field, gallery cover. */
 function SettingsBody({ ctx }: { ctx: Ctx }) {
   const { db, prefs, patchPrefs, view, edit, doc, env } = ctx;
   const radio = (on: boolean, label: ReactNode, icon: LucideIcon, pick: () => void, key: string) => (
@@ -3140,10 +2993,6 @@ function SettingsBody({ ctx }: { ctx: Ctx }) {
   );
 }
 
-/**
- * Options of a status / select / tags field: rename (cells follow), recolour, reorder with
- * buttons (a keyboard and single-pointer alternative to dragging), delete and add.
- */
 function OptionsEditor({ ctx, f }: { ctx: Ctx; f: DbField }) {
   const { doc, db } = ctx;
   const opts = f.options ?? [];
@@ -3239,8 +3088,6 @@ function OptionsEditor({ ctx, f }: { ctx: Ctx; f: DbField }) {
     </div>
   );
 }
-
-/* ------------------------------------------------------- cell editor */
 
 function CellEditor({ ctx, f, r, close }: { ctx: Ctx; f: DbField; r: DbRow; close: () => void }) {
   const { doc, db, people, env, compact } = ctx;
@@ -3431,21 +3278,17 @@ function ProgressEditor({ value, onCommit }: { value: number; onCommit: (n: numb
   );
 }
 
-/* ============================================================ peek */
-
 function Peek({ ctx, rowId, onClose, onDelete }: { ctx: Ctx; rowId: string; onClose: () => void; onDelete: (rid: string) => void }) {
   const { db, doc, edit, compact, people, open } = ctx;
   const r = db.rows.find((x) => x.id === rowId);
   const ref = useRef<HTMLElement>(null);
   const closeRef = useRef(onClose);
   closeRef.current = onClose;
-  // Previous / next follow the current view's order (filters, search and sorts applied).
   const list = ctx.rows;
   const idx = list.findIndex((x) => x.id === rowId);
   const go = (d: -1 | 1) => {
     const n = list[idx + d];
     if (!n) return;
-    // Commit any open draft first (the fields remount for the next row).
     const a = document.activeElement as HTMLElement | null;
     if (a && ref.current?.contains(a) && a.matches("input,textarea")) a.blur();
     ctx.setPeek(n.id);
@@ -3454,7 +3297,6 @@ function Peek({ ctx, rowId, onClose, onDelete }: { ctx: Ctx; rowId: string; onCl
   const goRef = useRef(go);
   goRef.current = go;
   useEffect(() => {
-    // Remember what opened the panel and give focus back to it on close.
     const opener = document.activeElement as HTMLElement | null;
     if (!ref.current?.contains(document.activeElement)) ref.current?.focus({ preventScroll: true });
     const onKey = (e: KeyboardEvent) => {
@@ -3594,7 +3436,6 @@ function PeekProp({ ctx, f, r, open, people }: { ctx: Ctx; f: DbField; r: DbRow;
   );
 }
 
-/** Auto-growing textarea with draft-while-focused semantics (see CommitInput). */
 function CommitArea({
   value, onCommit, readOnly, placeholder, className, ariaLabel, singleLine, autoFocus,
 }: { value: string; onCommit: (v: string) => void; readOnly?: boolean; placeholder?: string; className?: string; ariaLabel?: string; singleLine?: boolean; autoFocus?: boolean }) {

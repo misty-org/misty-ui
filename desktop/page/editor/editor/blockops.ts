@@ -1,8 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Block operations shared by the block menu, the gutter, the phone bar and the
-// keyboard (⌘D duplicate, ⌘⇧↑/↓ move, ⌘/ block menu). No React here: this sits
-// in the initial bundle; the menu UI (blockmenu.tsx) loads on first use.
 import type { Editor } from "@tiptap/core";
 import type { Node as PMNode } from "@tiptap/pm/model";
 import { TextSelection, type EditorState } from "@tiptap/pm/state";
@@ -17,7 +14,6 @@ export interface BlockMenuState {
 }
 export const blockMenuStore = createStore<BlockMenuState | null>(null);
 
-/** The top-level block containing `pos`: its node, start position and index in the doc. */
 export function topBlockAt(state: EditorState, pos: number): { node: PMNode; pos: number; index: number } | null {
   const doc = state.doc;
   if (!doc.childCount) return null;
@@ -28,7 +24,6 @@ export function topBlockAt(state: EditorState, pos: number): { node: PMNode; pos
   return { node: doc.child(index), pos: start, index };
 }
 
-/** Index of the top-level block that starts at `pos`, or -1 when `pos` is not a top-level block. */
 export function indexAt(doc: PMNode, pos: number): number {
   let found = -1;
   doc.forEach((_n, off, j) => {
@@ -37,14 +32,12 @@ export function indexAt(doc: PMNode, pos: number): number {
   return found;
 }
 
-/** Duplicated database / board blocks get their own copy of the data (not a second view of the same one). */
 export function cloneEmbeddedData(json: Record<string, unknown>): Record<string, unknown> {
   const walk = (n: Record<string, unknown>) => {
     const attrs = n.attrs as Record<string, unknown> | undefined;
-    if (attrs && "blockId" in attrs) attrs.blockId = null; // ids are unique per document
+    if (attrs && "blockId" in attrs) attrs.blockId = null;
     if (n.type === "database" && attrs?.dbId) {
       const root = bridge.doc.getMap("databases");
-      // The copy is a new block in the main document (the next split makes it a part).
       const src = blockMap(bridge.doc, "databases", String(attrs.dbId));
       if (src) {
         const id = "db_" + Math.random().toString(36).slice(2, 10);
@@ -59,12 +52,10 @@ export function cloneEmbeddedData(json: Record<string, unknown>): Record<string,
 }
 
 export function duplicateBlock(editor: Editor, pos: number, node: PMNode): boolean {
-  // A deep copy: toJSON() shares the node's own attrs object, which must never be mutated.
   const json = cloneEmbeddedData(JSON.parse(JSON.stringify(node.toJSON())) as Record<string, unknown>);
   return editor.chain().focus().insertContentAt(pos + node.nodeSize, json).run();
 }
 
-/** Moves the top-level block at `pos` one place up or down. Keeps the caret inside it. */
 export function moveBlock(editor: Editor, pos: number, node: PMNode, dir: -1 | 1): boolean {
   const doc = editor.state.doc;
   const idx = indexAt(doc, pos);
@@ -90,7 +81,6 @@ export function deleteBlock(editor: Editor, pos: number, node: PMNode): boolean 
   return editor.chain().focus().deleteRange({ from: pos, to: pos + node.nodeSize }).run();
 }
 
-/** Opens the block menu for the block at the caret (⌘/), anchored to that block. */
 export function openBlockMenuAtCaret(editor: Editor): boolean {
   const b = topBlockAt(editor.state, editor.state.selection.from);
   if (!b) return false;
@@ -100,11 +90,6 @@ export function openBlockMenuAtCaret(editor: Editor): boolean {
   return true;
 }
 
-/**
- * "+" (gutter and phone bar): open the slash menu on a fresh line below the
- * block, or in the block itself when it is an empty paragraph. Never types "/"
- * into the middle of existing text.
- */
 export function insertBelow(editor: Editor, pos: number, node: PMNode): boolean {
   if (node.type.name === "paragraph" && node.content.size === 0) {
     return editor.chain().focus().setTextSelection(pos + 1).insertContent("/").run();
@@ -113,10 +98,8 @@ export function insertBelow(editor: Editor, pos: number, node: PMNode): boolean 
   return editor.chain().focus().insertContentAt(at, { type: "paragraph", content: [{ type: "text", text: "/" }] }).setTextSelection(at + 2).run();
 }
 
-/** Phone "+": like the gutter's, for the block that holds the caret. */
 export function insertBelowCaret(editor: Editor): boolean {
   const { $from, empty } = editor.state.selection;
-  // Already in an empty paragraph at any depth (list item, column, toggle): type "/" right there.
   if (empty && $from.parent.type.name === "paragraph" && $from.parent.content.size === 0) return editor.chain().focus().insertContent("/").run();
   const b = topBlockAt(editor.state, editor.state.selection.from);
   if (!b) return editor.chain().focus().insertContent("/").run();

@@ -1,11 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Link popover state (kept tiny: it is in the initial bundle; the popover UI
-// itself, linkpop.tsx, loads the first time someone opens it).
-//
-//  - "edit": a URL field for the selection (⌘K, the toolbar's link button, the
-//    phone bar), or for an existing link.
-//  - "view": shown when an editor clicks a link: open, edit, copy, remove.
 import { getMarkRange, type Editor } from "@tiptap/core";
 import { createStore } from "../lib/store";
 import { isAllowedUri } from "./link";
@@ -15,13 +9,11 @@ export interface LinkEdit {
   from: number;
   to: number;
   href: string;
-  /** Viewport rect the popover anchors to. */
   rect: { left: number; right: number; top: number; bottom: number };
 }
 
 export const linkStore = createStore<LinkEdit | null>(null);
 
-/** Turns what someone typed into a link target: adds https://, mailto: for emails. */
 export function normalizeHref(raw: string): string | null {
   const v = raw.trim();
   if (!v) return null;
@@ -45,7 +37,6 @@ function rectFor(editor: Editor, from: number, to: number) {
   return { left: Math.min(a.left, b.left), right: Math.max(a.right, b.right), top: Math.min(a.top, b.top), bottom: Math.max(a.bottom, b.bottom) };
 }
 
-/** The link mark's range around `pos`, if there is one. */
 export function linkAt(editor: Editor, pos: number): { from: number; to: number; href: string } | null {
   const type = editor.schema.marks.link;
   if (!type) return null;
@@ -60,7 +51,6 @@ export function linkAt(editor: Editor, pos: number): { from: number; to: number;
   return { ...range, href };
 }
 
-/** ⌘K / toolbar / phone bar: edit the link under the selection, or link the selected text. */
 export function openLinkEditor(editor: Editor): boolean {
   if (!editor.isEditable) return false;
   const { from, to, empty, $from } = editor.state.selection;
@@ -74,7 +64,6 @@ export function openLinkEditor(editor: Editor): boolean {
   return true;
 }
 
-/** Click on a link in an editable canvas: show its actions instead of doing nothing. */
 export function openLinkActions(editor: Editor, pos: number): boolean {
   const l = linkAt(editor, pos);
   if (!l) return false;
@@ -82,7 +71,6 @@ export function openLinkActions(editor: Editor, pos: number): boolean {
   return true;
 }
 
-/** Applies `href` to the range (or inserts it as text when nothing was selected). */
 export function applyLink(editor: Editor, e: Pick<LinkEdit, "from" | "to" | "href">, raw: string): boolean {
   const href = normalizeHref(raw);
   if (!href) return false;

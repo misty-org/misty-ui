@@ -1,13 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Coordinates and hit-testing — cell to pixel and back, and what sits
-// under a point.
-//
-// Split out of the single `editor.js`. The shared state
-// stays in `editor.js` and is imported here as a live binding: every
-// function below only *reads* it, which is what made the move safe to do
-// without touching a single body.
-
 import {
   AUTOSCROLL_EDGE,
   COL_W,
@@ -127,8 +119,6 @@ export function anchoredRect(o: AnchoredObject): PixelRect {
 }
 
 export function selRect(): CellRange {
-  // While Enter/Tab are walking a block, the block is the selection — deriving
-  // it from anchor+sel would shrink it as the active cell moves inside.
   if (navBlock) return { ...navBlock };
   return {
     r0: Math.min(state.anchor.row, state.sel.row),
@@ -155,53 +145,19 @@ export function rowOffsetPx(row: number): number {
 export function rowAtPx(px: number): number {
   syncGrowth();
   const want = Math.max(0, Math.round(px));
-  // With nothing grown there is nothing to correct for, and every extra engine
-  // call rebuilds the sheet's geometry from scratch. This stays one call a
-  // frame on the ordinary sheet.
   if (!growthTotal) return wasm.session_row_at_px(state.sheet, want);
 
-  // **A search over the growth segments, not a fixed-point iteration.**
-  //
-  // This used to iterate `session_row_at_px(px - growthBefore(guess))` four
-  // times, on the stated reasoning that "growth is monotonic, so it converges
-  // in a couple of steps". It does not converge: for a guess *above* the answer
-  // it subtracts the growth of every grown row above it, which drives the
-  // argument negative, the engine clamps that to row 0, and the next step lands
-  // back on the original guess. A 2-cycle, and it returned whichever end of it
-  // the loop happened to stop on.
-  //
-  // Measured on a reported file: `rowAtPx(200)` answered row 10, whose top edge
-  // is at 896px. At a scroll of 800 it answered a row past the last one, so the
-  // frame contained no rows at all and the grid painted blank — reported as
-  // "upper rows become empty and flicker", the flicker being that every scroll
-  // step landed somewhere different.
-  //
-  // `growthBefore` is a step function, constant between consecutive grown rows,
-  // so within one segment the inverse *is* exactly the engine's own — one call,
-  // with a fixed offset subtracted. Which segment is a monotone predicate, so
-  // it is a binary search over `growthRows` and costs log2(grown rows) engine
-  // calls rather than an unbounded guess.
   const n = growthRows.length;
   let lo = 0, hi = n;
   while (lo < hi) {
     const mid = (lo + hi) >> 1;
-    // Rows in this segment carry `growthPrefix[mid]` of growth above them; the
-    // segment ends at `growthRows[mid]`, the mid'th grown row itself.
     const top = wasm.session_row_offset_px(state.sheet, growthRows[mid]) + growthPrefix[mid];
     if (top <= want) lo = mid + 1; else hi = mid;
   }
-  // `lo` is the count of grown rows whose rendered top edge is at or *below*
-  // `want` — the loop advances while `top <= want`. Every row at the answer
-  // therefore has exactly those `lo` grown rows above it, so it carries
-  // `growthPrefix[lo]` of growth and the engine can be asked the rest directly.
   const answer = wasm.session_row_at_px(
     state.sheet,
     Math.max(0, want - growthPrefix[lo]),
   );
-  // The engine's answer can only be one segment out at the boundary, where a
-  // grown row's own band spans the pixel. Clamp into the segment rather than
-  // trusting it: the segment bound is exact and the engine does not know about
-  // growth at all.
   const floor = lo > 0 ? growthRows[lo - 1] : 0;
   return Math.max(floor, answer);
 }
@@ -250,8 +206,8 @@ export function boundaryAt(px: number, py: number): { axis: "col" | "row"; index
 
 export function spanX(c0: number, c1: number, v: ViewportSize): { x: number; w: number } {
   const f = state.freeze || { fc: 0, fr: 0, bodyX0: HW, bodyY0: HH };
-  const lo = c0 < f.fc ? HW : f.bodyX0;  // left edge of c0's pane
-  const hi = c1 < f.fc ? f.bodyX0 : v.w; // right edge of c1's pane
+  const lo = c0 < f.fc ? HW : f.bodyX0;
+  const hi = c1 < f.fc ? f.bodyX0 : v.w;
   const first = c0 < f.fc ? firstDrawnCol() : firstBodyCol();
   const xa = colXAt(c0), xb = colXAt(c1);
   const left = xa !== undefined ? xa : c0 < first ? lo : hi;
@@ -318,23 +274,11 @@ export function ensureVisible(row = state.sel.row, col = state.sel.col): void {
   if (!wasm) return;
   const rect = wrap.getBoundingClientRect();
   const f = state.freeze || { fc: 0, fr: 0, bodyX0: HW, bodyY0: HH };
-  // The scrolling viewport is what remains right of / below the frozen bands —
-  // **in grid units**, which is why the rect is divided by the zoom first.
-  //
-  // `getBoundingClientRect` is CSS pixels; `bodyX0`, the column offsets and
-  // `state.scrollX` are all grid units, and the canvas is what applies the
-  // magnification between them. Subtracting one from the other without
-  // converting made the viewport look `zoom` times larger than it is, so at
-  // 200% every scroll-into-view believed it had twice the room and overshot —
-  // the cell arrived on screen, which is why this went unnoticed, but at the
-  // wrong end of a jump that moved further than it needed to. Every pointer
-  // path in this file already divides; this one did not.
   const z = state.zoom || 1;
   const viewW = rect.width / z - f.bodyX0;
   const viewH = rect.height / z - f.bodyY0;
   const frozenW = fzOffset(col, true, f.fc);
   const frozenH = fzOffset(row, false, f.fr);
-  // Frozen cells are always visible; only scroll for cells in the body region.
   if (col >= f.fc) {
     const cL = wasm.session_col_offset_px(state.sheet, col) - frozenW;
     const cW = (JSON.parse(wasm.session_col_px(state.sheet, col, 1)) as number[])[0] || COL_W;
@@ -359,30 +303,17 @@ export function edgeVelocity(): { sx: number; sy: number; cx: number; cy: number
   const lo_x = f.bodyX0 + AUTOSCROLL_EDGE, hi_x = r.width - AUTOSCROLL_EDGE;
   const lo_y = f.bodyY0 + AUTOSCROLL_EDGE, hi_y = r.height - AUTOSCROLL_EDGE;
   let sx = 0, sy = 0;
-  // A column-header drag only extends columns, so it never auto-scrolls
-  // vertically (and vice versa for a row-header drag) — otherwise crossing
-  // the top/bottom edge while picking columns would scroll rows too.
   if (state.headerDrag !== "row") {
     if (px > hi_x) sx = px - hi_x; else if (px < lo_x) sx = px - lo_x;
   }
   if (state.headerDrag !== "col") {
     if (py > hi_y) sy = py - hi_y; else if (py < lo_y) sy = py - lo_y;
   }
-  // The cell to extend to: pointer clamped into the body region.
   const cx = Math.min(Math.max(px, f.bodyX0 + 1), r.width - 2);
   const cy = Math.min(Math.max(py, f.bodyY0 + 1), r.height - 2);
   return { sx, sy, cx, cy };
 }
 
-/// Where a fill-handle or reference drag is pointing, for `cellAt`.
-///
-/// The edge clamp in `edgeVelocity` maps a pointer over a header, or past the
-/// grid, to the nearest *scrolling* cell — which is what extending into a
-/// scrolling body wants. A pointer over a frozen row or column is already over
-/// a cell, and clamping it below or right of the frozen band moved the target
-/// to a cell the user never reached: a fill from A1 to A2 over three frozen
-/// rows overwrote A3:A4, and with the body scrolled it filled to the first
-/// visible body row. So inside a frozen band the pointer is taken as it is.
 export function dragTargetXY(): { cx: number; cy: number } {
   const { cx, cy } = edgeVelocity();
   if (!dragPos) return { cx, cy };
@@ -401,19 +332,6 @@ export function fzOffset(_line: number, columns: boolean, count: number): number
     : rowOffsetPx(count);
 }
 
-// **The used range, asked once per document state**.
-//
-// The engine answers `session_used_bounds` by walking every stored cell, and
-// the frame asked on every draw — the scrollbars size their thumbs from it and
-// the grid's ARIA counts from it — so a scroll over an unchanged sheet paid a
-// whole-sheet scan per frame.
-//
-// Keyed on the sheet and on the session's *generation*, not on the edit
-// counter: the generation moves on every mutable access to the session (an
-// edit, an undo, a remote operation, an F9 that spills, a new document), while
-// the edit counter misses a recalculation and restarts at zero in a new book —
-// either of which would hand back the previous answer. An engine without the
-// export never caches.
 let boundsKey: string | null = null;
 let boundsValue: UsedBounds | null = null;
 let boundsScans = 0;
@@ -421,7 +339,7 @@ export function usedBounds(): UsedBounds {
   let key: string | null = null;
   try {
     if (typeof wasm.session_generation === "function") key = `${state.sheet}|${wasm.session_generation()}`;
-  } catch { /* no session yet */ }
+  } catch { }
   if (key !== null && key === boundsKey && boundsValue !== null) return { ...boundsValue };
   boundsScans += 1;
   const b = JSON.parse(wasm.session_used_bounds(state.sheet)) as UsedBounds;
@@ -487,10 +405,6 @@ export function filterButtonAt(px: number, py: number) {
 }
 
 export function anchorPoint(px: number, py: number): { row: number; col: number; dx: number; dy: number } {
-  // Clamped once and used for both halves: taking the cell from a clamped
-  // coordinate and the offset from an unclamped one puts the two out of step,
-  // and an edge dragged past the frozen headers lands in the wrong cell by the
-  // amount it overshot.
   const x = Math.max(HW, px), y = Math.max(HH, py);
   const row = rowAtY(y), col = colAtX(x);
   return { row, col, dx: x - fscreenX(col), dy: y - fscreenY(row) };
@@ -515,7 +429,6 @@ export function updateResize(px: number, py: number): void {
   if (!state.resize) return;
   const f = state.freeze || { fc: 0, fr: 0 };
   if (state.resize.axis === "col") {
-    // A frozen column's left edge ignores the scroll offset (mirror fscreenX).
     const off = wasm.session_col_offset_px(state.sheet, state.resize.index);
     const left = HW + off - (state.resize.index < f.fc ? 0 : state.scrollX);
     state.resize.previewPx = Math.max(MIN_LINE, Math.round(px - left));
@@ -524,14 +437,6 @@ export function updateResize(px: number, py: number): void {
     const top = HH + off - (state.resize.index < f.fr ? 0 : state.scrollY);
     state.resize.previewPx = Math.max(MIN_LINE, Math.round(py - top));
   }
-  // Tell the *engine* the provisional size too, not just our own geometry.
-  // Overriding `geo` alone moved the column edge while the text stayed where it
-  // was, so content only re-wrapped on release. The engine supplies the display
-  // text, so it has to know the width for the text to reflow with the drag.
-  //
-  // Unrecorded on purpose — a drag is not an edit until it is let go. Only the
-  // single-line case: `all` and `band` scopes would mean writing every line on
-  // every mouse move, which is a different cost question.
   if (state.resize.scope === "one") {
     try {
       wasm.session_preview_line_size(
@@ -541,7 +446,7 @@ export function updateResize(px: number, py: number): void {
         state.resize.axis === "col",
       );
       invalidateGrowth();
-    } catch { /* a protected sheet refuses; the drag simply shows nothing */ }
+    } catch { }
   }
   draw();
 }

@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+
 export const APPLE_PLATFORM = "apple";
 export const STANDARD_PLATFORM = "standard";
 
@@ -54,11 +55,6 @@ export interface NavigationShortcutRow {
   standardSecond?: KeyboardChord;
 }
 
-/** Normalizes browser platform hints into the two editor keymaps.
- *
- * `navigator.userAgentData.platform` is preferred when present; `platform` and
- * `userAgent` keep this deterministic in older browsers and in tests.
- */
 export function keyboardPlatform(source: string | KeyboardPlatformSource | null | undefined = globalThis.navigator as KeyboardPlatformSource): KeyboardPlatform {
   const hint =
     typeof source === "string"
@@ -77,12 +73,6 @@ function hasUnsupportedModifier(event: KeyboardChord, platform: string): boolean
     : event.metaKey || event.altKey;
 }
 
-/** Maps a physical keyboard event to an engine navigation intent.
- *
- * Shift is deliberately ignored here: the caller applies it as selection
- * extension. Unsupported platform-modifier combinations return `null` so the
- * browser/OS keeps its native shortcut.
- */
 export function navigationDirection(event: KeyboardChord, platform: string = keyboardPlatform()): NavigationDirection | null {
   const apple = platform === APPLE_PLATFORM;
   switch (event.key) {
@@ -100,13 +90,8 @@ export function navigationDirection(event: KeyboardChord, platform: string = key
       return "right";
     case "ArrowUp":
       if (hasUnsupportedModifier(event, platform)) return null;
-      // macOS Option+Up/Down move by paragraph (the macOS text system, Pages and
-      // Google Docs on Mac); with Shift the caller extends by paragraph.
       if (apple && event.altKey && !event.metaKey) return "paragraphUp";
       if (event.altKey) return null;
-      // Cmd+Up/Down stay paragraph motion, Word for Mac's binding. The macOS text
-      // system and Docs bind them to document start/end instead; that divergence
-      // is an open owner decision, deliberately not changed here.
       if ((apple && event.metaKey) || (!apple && event.ctrlKey))
         return "paragraphUp";
       return "up";
@@ -136,7 +121,6 @@ export function navigationDirection(event: KeyboardChord, platform: string = key
   }
 }
 
-/** Returns the semantic word-deletion direction for a collapsed caret. */
 export function wordDeletionDirection(event: KeyboardChord, platform: string = keyboardPlatform()): "backward" | "forward" | null {
   if (event.key !== "Backspace" && event.key !== "Delete") return null;
   const apple = platform === APPLE_PLATFORM;
@@ -147,14 +131,6 @@ export function wordDeletionDirection(event: KeyboardChord, platform: string = k
   return event.key === "Backspace" ? "backward" : "forward";
 }
 
-/** Returns the semantic line-deletion direction for a collapsed caret.
- *
- * This is a macOS-only convention: ⌘Backspace deletes from the caret to the
- * start of the line, and ⌘Delete (fn+Delete) to the end of the line. Windows
- * and Linux have no ⌘-key equivalent, so the standard keymap always returns
- * `null` and leaves ⌘/Ctrl combinations to the browser. Word deletion (Option
- * on macOS, Ctrl elsewhere) is handled separately by `wordDeletionDirection`.
- */
 export function lineDeletionDirection(event: KeyboardChord, platform: string = keyboardPlatform()): "backward" | "forward" | null {
   if (platform !== APPLE_PLATFORM) return null;
   if (event.key !== "Backspace" && event.key !== "Delete") return null;
@@ -163,11 +139,6 @@ export function lineDeletionDirection(event: KeyboardChord, platform: string = k
   return event.key === "Backspace" ? "backward" : "forward";
 }
 
-// Every shortcut in this editor is DECLARED in Apple glyphs — "⌘⇧P" — because
-// that is what the ribbon tooltips and the palette were first written against.
-// On Windows and Linux those glyphs name keys that are not on the keyboard, so
-// the shortcut column was telling a large share of users to press a key they do
-// not have.
 const SHORTCUT_GLYPHS = new Map<string, string>([
   ["⌘", "Ctrl"],
   ["⌃", "Ctrl"],
@@ -178,24 +149,12 @@ const SHORTCUT_GLYPHS = new Map<string, string>([
   ["⌦", "Delete"],
   ["⎋", "Esc"],
   ["⇥", "Tab"],
-  // Arrow glyphs, so an Alt+Shift+Arrow chord is declarable in the one keymap
-  // rather than hand-branched in a keydown listener.
   ["→", "Right"],
   ["←", "Left"],
   ["↑", "Up"],
   ["↓", "Down"],
 ]);
 
-/** The named keys a spec can end in, and the `KeyboardEvent.key` each means.
- *
- *  Deliberately the same glyph vocabulary `SHORTCUT_GLYPHS` renders, because
- *  `matchesShortcut` below is the PARSE twin of `formatShortcut` above and the
- *  two must agree about every character or a chord will be advertised in one
- *  spelling and bound in another — which is two defects in one
- *  sentence. `⌘` is the platform's command modifier, `⌃` is a literal Control
- *  even on Apple: the label table collapses both to "Ctrl" because that is what
- *  a Windows keyboard calls them, but they are different physical keys.
- */
 const NAMED_KEYS = new Map<string, string>([
   ["⏎", "Enter"],
   ["⌫", "Backspace"],
@@ -209,12 +168,6 @@ const NAMED_KEYS = new Map<string, string>([
 ]);
 const MODIFIER_GLYPHS = new Set<string>(["⌘", "⌃", "⌥", "⇧"]);
 
-/** Splits a declared shortcut into the modifiers it asks for and its key.
- *
- *  Exported for the guard, which walks the whole keymap and checks that every
- *  spec parses to something a keyboard can actually produce — an unparseable
- *  spec would otherwise be a binding that silently never fires.
- */
 export function parseShortcut(spec: string | null | undefined): ParsedShortcut | null {
   if (!spec) return null;
   const wanted = { mod: false, control: false, alt: false, shift: false };
@@ -231,45 +184,19 @@ export function parseShortcut(spec: string | null | undefined): ParsedShortcut |
   }
   const named = NAMED_KEYS.get(rest);
   if (named) return { ...wanted, key: named };
-  // "Space" is spelled out rather than given a glyph: the key it means is " ",
-  // and a spec ending in a literal space renders as a label with nothing visible
-  // after the modifier — "⌃" and "Ctrl+ " were what the palette actually showed
-  // before this case existed.
   if (rest === "Space") return { ...wanted, key: " " };
-  // A single printable character, or a named key the browser spells out (F5).
   if ([...rest].length === 1 || /^F\d{1,2}$/.test(rest)) return { ...wanted, key: rest };
   return null;
 }
 
-/** Whether `event` is the keystroke `spec` declares, on this platform.
- *
- * The point of this function is that it reads the SAME string `formatShortcut`
- * renders, so the label in the palette and the binding in the dispatcher are one
- * declaration rather than two tables that drift. Before
- * it, 25 `shortcut:` labels and four hand-written `keydown` if-chains were
- * unrelated, and the editor both advertised chords it had never bound and bound
- * one (⌘⇧E) it advertised nowhere.
- *
- * `⌘` resolves to Command on Apple and Control elsewhere, which is why one spec
- * covers both platforms.
- *
- * Every modifier is matched EXACTLY: `⌘B` does not fire on ⌘⇧B, or Bold would
- * steal the chord a future Bold-variant wants and the user would get an edit
- * they did not ask for.
- */
 export function matchesShortcut(spec: string | null | undefined, event: KeyboardChord | null | undefined, platform: string = keyboardPlatform()): boolean {
   const wanted = parseShortcut(spec);
   if (!wanted || !event) return false;
   const apple = platform === APPLE_PLATFORM;
   if (apple) {
-    // Command and Control are different physical keys here, so ⌘B must not be
-    // satisfied by Ctrl+B and ⌃Space must not be satisfied by ⌘Space.
     if ((event.metaKey === true) !== wanted.mod) return false;
     if ((event.ctrlKey === true) !== wanted.control) return false;
   } else {
-    // Everywhere else they are the SAME key: `⌘` and `⌃` both mean Control, so a
-    // spec asking for either is satisfied by Control and by nothing else. The
-    // Windows/Super key is not a chord modifier in this editor.
     if ((event.ctrlKey === true) !== (wanted.mod || wanted.control)) return false;
     if (event.metaKey === true) return false;
   }
@@ -278,33 +205,16 @@ export function matchesShortcut(spec: string | null | undefined, event: Keyboard
   const key = event.key ?? "";
   if (key.length === 1 && wanted.key.length === 1) {
     if (key.toLowerCase() === wanted.key.toLowerCase()) return true;
-    // On Apple, Option REWRITES the character a key produces — ⌥1 is "¡", ⌥M is
-    // "µ" — so a ⌘⌥ chord arrives with an `event.key` that is not the key it was
-    // declared with, and matching on `key` alone made every ⌘⌥ chord (the heading
-    // styles, ⌘⌥M, ⌘⌥D) dead on a Mac. The physical key is still `event.code`.
-    // Apple ONLY, and only with ⌘ held: no character input on a Mac uses ⌘, so
-    // this cannot steal a typed character. Elsewhere Ctrl+Alt is AltGr on many
-    // layouts (German AltGr+0 is "}"), where the character must keep winning —
-    // there `key` is the only honest signal and the chord simply does not fire.
     return apple && wanted.mod && wanted.alt && physicalKey(event.code) === wanted.key.toLowerCase();
   }
   return key === wanted.key;
 }
 
-/** `"Digit1"` → `"1"`, `"KeyM"` → `"m"`, anything else → `""`. The layout-free
- *  name of a letter or digit key, for the one case `matchesShortcut` needs it. */
 function physicalKey(code: string | undefined): string {
   const match = /^(?:Digit(\d)|Key([A-Z]))$/.exec(code ?? "");
   return match ? (match[1] ?? match[2]!.toLowerCase()) : "";
 }
 
-/** Renders a declared shortcut for the keyboard in front of the user.
- *
- * Apple keeps the glyphs, which is the platform convention and is what the
- * strings already are. Everywhere else each glyph becomes its key name joined by
- * "+", so "⌘⇧P" reads "Ctrl+Shift+P". A string with no glyphs at all is
- * returned untouched, so a plain "F5" survives both platforms.
- */
 export function formatShortcut(shortcut: string | null | undefined, platform: string = keyboardPlatform()): string {
   if (!shortcut) return "";
   if (platform === APPLE_PLATFORM) return shortcut;
@@ -326,13 +236,6 @@ export function formatShortcut(shortcut: string | null | undefined, platform: st
   return parts.join("+");
 }
 
-// Caret movement is the one part of the keymap with no command behind it — it
-// is handled straight out of `navigationDirection` — so it appears in no menu,
-// no palette and, before this table existed, in no reference either. Declared
-// here beside the function it describes, with the modifier genuinely differing
-// per platform (Apple moves by word on Option, everyone else on Control), and
-// `keyboard.test.mjs` drives each row through `navigationDirection` so a row
-// that stops being true turns red instead of quietly lying in the dialog.
 export const NAVIGATION_SHORTCUTS: NavigationShortcutRow[] = [
   { apple: "←  →", standard: "←  →", label: "Move by character", direction: ["left", "right"], event: { key: "ArrowLeft" }, second: { key: "ArrowRight" } },
   { apple: "⌥←  ⌥→", standard: "Ctrl+←  Ctrl+→", label: "Move by word", direction: ["wordLeft", "wordRight"], event: { key: "ArrowLeft", altKey: true }, second: { key: "ArrowRight", altKey: true }, standardEvent: { key: "ArrowLeft", ctrlKey: true }, standardSecond: { key: "ArrowRight", ctrlKey: true } },
@@ -343,7 +246,6 @@ export const NAVIGATION_SHORTCUTS: NavigationShortcutRow[] = [
   { apple: "⇞  ⇟", standard: "PgUp  PgDn", label: "Move by screen", direction: ["pageUp", "pageDown"], event: { key: "PageUp" }, second: { key: "PageDown" } },
 ];
 
-/** The caret-movement rows as the platform in front of the user sees them. */
 export function navigationShortcuts(platform: string = keyboardPlatform()): { keys: string; label: string }[] {
   return NAVIGATION_SHORTCUTS.map((row) => ({
     keys: platform === APPLE_PLATFORM ? row.apple : row.standard,

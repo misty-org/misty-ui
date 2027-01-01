@@ -1,26 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-// The chart's data, as Word edits it: a sheet in its own window.
-//
-// Word's Chart Design ▸ Edit Data opens a data sheet, a grid of rows
-// (categories) and columns (series) that the chart follows. This module is that
-// window — a modal Chart Data dialog — plus the grid arithmetic it runs on. The
-// chart's TYPE, elements, style and axes are not here: they are the Chart tab's
-// and the settings panel's (`chartPanel.mjs`), all reading one command tree
-// (`chartCommands.mjs`).
-//
-// | Word | Here |
-// | --- | --- |
-// | Insert ▸ Chart opens the data straight away | the dialog opens on the new chart, first value focused |
-// | row 1 series names, column A categories, the body numbers | the same grid |
-// | edits reach the chart as they are made | each committed cell is one undoable write; the chart repaints behind the dialog |
-// | paste a block from a spreadsheet | a tab-separated paste fills from the cell it lands in and grows the grid |
-//
-// A chart the engine will not let anyone change (one using constructs this
-// build cannot rewrite, or a combination chart) opens READ-ONLY with the reason
-// above the grid — a control that vanishes cannot be told from a bug.
-//
-// Cost: every read and write is O(series × rows) in the one chart; nothing
-// walks the document.
 
 import type { ClipboardEvent as ReactClipboardEvent, KeyboardEvent as ReactKeyboardEvent } from "react";
 import { defineModal } from "./modal";
@@ -46,8 +24,6 @@ export interface ChartGridNames {
   series: (n: number) => string;
 }
 
-/** Legend positions in standard office Chart Elements ▸ Legend order, each with
- *  its catalogue key. Spelled out so the locale extractor sees every key. */
 export const LEGEND_LABEL_KEYS: Readonly<Record<string, string>> = Object.freeze({
   none: "chart.legend.none",
   top: "chart.legend.top",
@@ -57,47 +33,23 @@ export const LEGEND_LABEL_KEYS: Readonly<Record<string, string>> = Object.freeze
   topRight: "chart.legend.topRight",
 });
 
-/** A number as the engine accepts one: Rust's `f64` grammar, finite. Checked
- *  here only so the refusal can name the cell in the reader's language before
- *  the round trip; the engine stays the authority and checks again.
- *
- *  O(text length). */
 const NUMBER = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/;
 export function isChartNumber(text: unknown): boolean {
   const trimmed = String(text ?? "").trim();
   return trimmed === "" || (NUMBER.test(trimmed) && Number.isFinite(Number(trimmed)));
 }
 
-/** A pasted cell as the number it means, when the spreadsheet formatted it.
- *
- *  Excel and Sheets copy a cell's DISPLAYED text, so a value shown as `1,234`
- *  arrives with its grouping commas. Only the unambiguous English grouping shape
- *  is undone — `1,234` and `-12,345.6` — because `1,5` is a decimal in half the
- *  world and guessing would silently change a number. Anything else is kept as
- *  typed and the engine says whether it is a number.
- *
- *  O(text length). */
 export function normalisePastedNumber(text: unknown): string {
   const trimmed = String(text ?? "").trim();
   return /^[+-]?\d{1,3}(,\d{3})+(\.\d+)?$/.test(trimmed) ? trimmed.replaceAll(",", "") : trimmed;
 }
 
-/** Splits clipboard text into rows of cells.
- *
- *  Spreadsheets put tab-separated rows on the clipboard, one per line, with a
- *  trailing newline; that trailing empty line is not a row. A single value with
- *  no tab and no newline is one cell, which is what a plain paste into one cell
- *  is.
- *
- *  O(text length). */
 export function parseClipboardGrid(text: unknown): string[][] {
   const lines = String(text ?? "").replace(/\r\n?/g, "\n").split("\n");
   while (lines.length > 1 && lines.at(-1) === "") lines.pop();
   return lines.map((line) => line.split("\t"));
 }
 
-/** A copy of `patch` with nothing shared, so an edit to the draft can never
- *  reach the view it was read from. O(cells). */
 function clonePatch(patch: ChartPatch): ChartPatch {
   return {
     kind: patch.kind,
@@ -109,8 +61,6 @@ function clonePatch(patch: ChartPatch): ChartPatch {
   };
 }
 
-/** The write payload a view describes — the six grid fields `setChartData`
- *  reads. Formatting is sent separately, as `format`, only when it changes. */
 export function patchFromView(view: ChartPatch): ChartPatch {
   return clonePatch({
     kind: view.kind,
@@ -122,8 +72,6 @@ export function patchFromView(view: ChartPatch): ChartPatch {
   });
 }
 
-/** Adds a row after `at` (or at the end). The new row's cells are blank — a
- *  value the model has — never zero, which would plot a point nobody typed. */
 export function insertRow(patch: ChartPatch, at: number = patch.labels.length - 1, label = ""): ChartPatch {
   const next = clonePatch(patch);
   const index = Math.min(Math.max(at + 1, 0), next.labels.length);
@@ -132,8 +80,6 @@ export function insertRow(patch: ChartPatch, at: number = patch.labels.length - 
   return next;
 }
 
-/** Removes row `at`. The last row is never removed: a chart with no data is
- *  refused by the engine, and the button for it is disabled with that reason. */
 export function removeRow(patch: ChartPatch, at: number): ChartPatch {
   if (patch.labels.length <= 1) return clonePatch(patch);
   const next = clonePatch(patch);
@@ -142,7 +88,6 @@ export function removeRow(patch: ChartPatch, at: number): ChartPatch {
   return next;
 }
 
-/** Adds a series (a column) after `at` (or at the end). */
 export function insertSeries(patch: ChartPatch, at: number = patch.series.length - 1, name = ""): ChartPatch {
   const next = clonePatch(patch);
   const index = Math.min(Math.max(at + 1, 0), next.series.length);
@@ -151,7 +96,6 @@ export function insertSeries(patch: ChartPatch, at: number = patch.series.length
   return next;
 }
 
-/** Removes series `at`; never the last one, for the same reason as rows. */
 export function removeSeries(patch: ChartPatch, at: number): ChartPatch {
   if (patch.series.length <= 1) return clonePatch(patch);
   const next = clonePatch(patch);
@@ -160,16 +104,6 @@ export function removeSeries(patch: ChartPatch, at: number): ChartPatch {
   return next;
 }
 
-/** Writes a pasted block into `patch` with its top-left at (`row`, `column`).
- *
- *  Grid coordinates: row -1 is the series-name header, column -1 is the label
- *  column, so a block copied WITH its headers from a spreadsheet and pasted on
- *  the corner lands exactly where the reader expects. The grid grows to fit,
- *  up to the engine's ceilings — what does not fit is reported as a count
- *  rather than dropped silently, and the new rows and series are named the way
- *  Word names them until the reader types better names.
- *
- *  O(pasted cells + grid cells). */
 export function pasteBlock(
   patch: ChartPatch,
   row: number,
@@ -196,7 +130,7 @@ export function pasteBlock(
         clipped += 1;
         return;
       }
-      if (r === -1 && c === -1) return; // the corner names nothing
+      if (r === -1 && c === -1) return;
       if (r === -1) next.series[c] = raw.trim();
       else if (c === -1) next.labels[r] = raw.trim();
       else next.cells[r][c] = normalisePastedNumber(raw);
@@ -231,7 +165,6 @@ interface ChartDataFocus {
   keepCaret?: boolean;
 }
 
-/** One series' head in the grid: its name field's label and its remove button. */
 export interface ChartGridHeadView {
   label: string;
   removeLabel: string;
@@ -239,7 +172,6 @@ export interface ChartGridHeadView {
   removeDisabled: boolean;
 }
 
-/** One row of the grid: its name field's label, each value's label, and its remove button. */
 export interface ChartGridRowView {
   label: string;
   cells: string[];
@@ -248,7 +180,6 @@ export interface ChartGridRowView {
   removeDisabled: boolean;
 }
 
-/** The grid as the document holds it, in words. */
 export interface ChartGridView {
   corner: string;
   editable: boolean;
@@ -258,14 +189,12 @@ export interface ChartGridView {
   rows: ChartGridRowView[];
 }
 
-/** What is in the grid's fields: the document's values, then whatever is typed. */
 export interface ChartGridValues {
   series: string[];
   labels: string[];
   cells: string[][];
 }
 
-/** What the Chart Data dialog renders (`ui/ChartDataDialog.tsx`). */
 export const chartDataSlice = defineSlice("chartData", () => ({
   note: "",
   noteError: false,
@@ -280,7 +209,6 @@ export const chartDataSlice = defineSlice("chartData", () => ({
   addSeriesTitle: "",
 }));
 
-/** The grid's and the dialog's handlers, as its fields and buttons call them. */
 export interface ChartDataHandlers {
   keyDown(event: ReactKeyboardEvent<HTMLInputElement>, r: number, c: number): void;
   change(r: number, c: number, value: string): void;
@@ -296,27 +224,17 @@ export interface ChartDataHandlers {
 
 const chartDataLocal = defineLocal("chartData", () => ({ handlers: null as ChartDataHandlers | null }));
 
-/** The dialog's handlers for `scope`, once its module has booted. */
 export function chartDataHandlers(scope: DocsScope): ChartDataHandlers | null {
   return chartDataLocal(scope).handlers;
 }
 
-/** The name a grid field's element is handed over under. */
 export const chartCellRef = (r: number, c: number) => `chartCell:${r}:${c}`;
 
-/** The Chart Data dialog.
- *
- *  @param {object} io
- *  @param {ReturnType<import("./chartCommands").createChartBridge>} io.bridge
- *  @param {(key: string, params?: object) => string} io.t
- *  @param {() => void} [io.fallbackFocus]
- */
 export function createChartDataDialog(io: ChartDataDialogIo) {
   const t = io.t;
   const scope = currentScope();
   let node: string | null = null;
   let view: ChartView | null = null;
-  /** The field the keyboard is in, and whether it was typed in since it took focus. */
   let focused: { r: number; c: number } | null = null;
   let dirty = false;
 
@@ -331,8 +249,6 @@ export function createChartDataDialog(io: ChartDataDialogIo) {
 
   const cell = (_r: number, _c: number): HTMLInputElement | null => null;
 
-  /** The grid as a write payload, read from the fields so a value typed and not
-   *  yet committed is part of the next write. O(cells). */
   function draft(): ChartPatch | null {
     if (!view) return null;
     const patch = patchFromView(view);
@@ -351,7 +267,6 @@ export function createChartDataDialog(io: ChartDataDialogIo) {
     return patch;
   }
 
-  /** The first cell whose text is not a number, as a localised sentence. */
   function invalidCell(patch: ChartPatch): { sentence: string; r: number; c: number } | null {
     const check = (text: string, r: number, series: string) =>
       isChartNumber(text) ? "" : t("chart.notANumber", { value: String(text).trim(), row: r + 1, series });
@@ -370,8 +285,6 @@ export function createChartDataDialog(io: ChartDataDialogIo) {
     return null;
   }
 
-  /** Writes `patch` and redraws from what the engine NOW holds — never from the
-   *  patch, so the grid can only show data the document has. */
   async function commit(patch: ChartPatch, focus: ChartDataFocus | null = null): Promise<boolean> {
     if (!node || !view?.editable) return false;
     const bad = invalidCell(patch);
@@ -393,7 +306,6 @@ export function createChartDataDialog(io: ChartDataDialogIo) {
     return changed;
   }
 
-  /** The grid's words, from the view the document holds. */
   function gridView(shown: ChartView): ChartGridView {
     const rows = shown.labels.length;
     const columns = shown.series.length;
@@ -427,8 +339,6 @@ export function createChartDataDialog(io: ChartDataDialogIo) {
 
   function render(focus: ChartDataFocus | null = null) {
     if (!node) return;
-    // A redraw replaces every value, so without this the cell being typed in
-    // loses its caret. The cell keeps focus unless told otherwise.
     if (!focus && focused) {
       focus = { row: focused.r, col: focused.c, keepCaret: true };
     }
@@ -473,8 +383,6 @@ export function createChartDataDialog(io: ChartDataDialogIo) {
     if (!focus.keepCaret) target?.select();
   }
 
-  /** Abandons the entry in the focused cell, if it differs from the document's
-   *  value or was refused. True when there was one to abandon. */
   function revertPendingCell(): boolean {
     if (!focused || !view) return false;
     const { r, c } = focused;
@@ -489,9 +397,6 @@ export function createChartDataDialog(io: ChartDataDialogIo) {
     return true;
   }
 
-  /** Spreadsheet keys: Enter commits and moves down (adding a row on the last),
-   *  Tab across, arrows at the edge of the text. Escape is the modal's, which
-   *  asks `revertPendingCell` first. */
   function onGridKey(event: ReactKeyboardEvent<HTMLInputElement>, r: number, c: number) {
     const input = event.currentTarget;
     let to: { row: number; col: number } | null = null;
@@ -519,7 +424,6 @@ export function createChartDataDialog(io: ChartDataDialogIo) {
     else cell(to.row, to.col)?.focus();
   }
 
-  /** What a field's `change` did: a value typed and left is committed. */
   function onGridChange() {
     const patch = draft();
     if (patch) void commit(patch);
@@ -578,13 +482,9 @@ export function createChartDataDialog(io: ChartDataDialogIo) {
   };
 
   const modal = defineModal("chartData", {
-    // The spreadsheet's two-step Escape: the first abandons a pending entry,
-    // the next one closes the window.
     escape: () => revertPendingCell(),
     fallbackFocus: () => void io.fallbackFocus?.(),
     onClose: () => {
-      // A value typed and not yet committed is committed on the way out —
-      // closing the window is how a spreadsheet user says "done".
       const patch = draft();
       if (patch && JSON.stringify(patch) !== JSON.stringify(patchFromView(view!)) && !invalidCell(patch)) {
         void io.bridge.write(node, () => patch);
@@ -595,7 +495,6 @@ export function createChartDataDialog(io: ChartDataDialogIo) {
     },
   }, scope);
 
-  /** Opens the dialog on the chart at `target`. False when it is not a chart. */
   function open(target: string): boolean {
     if (!io.bridge.view(target)) return false;
     node = target;
@@ -612,8 +511,6 @@ export function createChartDataDialog(io: ChartDataDialogIo) {
     if (modal.isOpen) modal.close("done");
   }
 
-  /** Redraws after an undo or redo changed the data underneath an open dialog,
-   *  unless a cell is being typed in. */
   function sync() {
     if (!modal.isOpen || !node) return;
     const current = io.bridge.view(node);
@@ -629,7 +526,6 @@ export function createChartDataDialog(io: ChartDataDialogIo) {
   return { open, close, sync, isOpen: () => modal.isOpen, node: () => node };
 }
 
-/** The text in the grid field at (`r`, `c`): row -1 is the series names, column -1 the row names. */
 export function valueAt(values: ChartGridValues, r: number, c: number): string {
   if (r === -1) return values.series[c] ?? "";
   if (c === -1) return values.labels[r] ?? "";

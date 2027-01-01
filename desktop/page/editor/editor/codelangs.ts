@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Languages offered by the code block's picker. The ids are highlight.js names
-// (lowlight `common`); the `language` attr stores them as-is.
-// "" means auto-detect. Kept apart from highlight.ts so the picker renders
-// before the grammars load.
 export const CODE_LANGS: [id: string, label: string][] = [
   ["", "Auto-detect"],
   ["plaintext", "Plain text"],
@@ -45,7 +41,6 @@ const ALIASES: Record<string, string> = {
   "c#": "csharp", cs: "csharp", kt: "kotlin", golang: "go", text: "plaintext", txt: "plaintext", plain: "plaintext",
 };
 
-/** Picker id for a stored language attr (aliases folded, case-insensitive). */
 export function canonicalLang(lang: string): string {
   const l = lang.trim().toLowerCase();
   return ALIASES[l] ?? l;

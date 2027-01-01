@@ -1,12 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Simple tables with the editing machinery loaded on demand.
-//
-// The schema (node names `table/tableRow/tableHeader/tableCell` and their
-// attrs) is defined up front so any document parses and renders at once.
-// prosemirror-tables (cell selection, column resizing, Tab between cells,
-// fixing ragged tables) is ~40 KB and only matters once someone works in a
-// table, so it is registered as plugins after the editor starts.
 import { Node, callOrReturn, getExtensionField, mergeAttributes, type Editor, type JSONContent } from "@tiptap/core";
 import { TableRow } from "@tiptap/extension-table/row";
 import { TableCell } from "@tiptap/extension-table/cell";
@@ -22,7 +15,6 @@ const CELL_MIN = 80;
 async function install(editor: Editor) {
   const t = await loadTables();
   if (editor.isDestroyed) return;
-  // columnResizing must come before tableEditing (prosemirror-tables docs).
   editor.registerPlugin(t.columnResizing({ handleWidth: 5, cellMinWidth: CELL_MIN, defaultCellMinWidth: CELL_MIN, View: t.TableView, lastColumnResizable: true }));
   editor.registerPlugin(t.tableEditing({ allowTableNodeSelection: false }));
 }
@@ -48,7 +40,6 @@ export const CanvasTable = Node.create({
     };
     return { Tab: go(1), "Shift-Tab": go(-1) };
   },
-  // Same as @tiptap/extension-table: rows and cells read `tableRole` into their spec.
   extendNodeSchema(extension) {
     const context = { name: extension.name, options: extension.options, storage: extension.storage };
     return { tableRole: callOrReturn(getExtensionField(extension, "tableRole", context)) };
@@ -57,7 +48,6 @@ export const CanvasTable = Node.create({
 
 export const TableNodes = [CanvasTable, TableRow, TableHeader, TableCell];
 
-/** A rows × cols table with a header row, as Tiptap JSON. */
 export function tableJSON(rows: number, cols: number): JSONContent {
   const cell = (type: string) => ({ type, content: [{ type: "paragraph" }] });
   return {

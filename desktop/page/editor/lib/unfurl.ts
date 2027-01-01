@@ -1,12 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Link-card previews. The app fetches the page. Only cards a person inserted in this tab are
-// unfurled (agent-inserted links stay inert until a person acts); the result is
-// written into the card's attributes once, so every viewer and every export sees it.
-
 import { hostOf } from "./embeds";
 
-/** An embedding app's link previews. */
 export interface Unfurler {
   preview(url: string): Promise<Preview | null>;
 }
@@ -31,7 +26,6 @@ export interface Preview {
 const pending = new Set<string>();
 const inflight = new Map<string, Promise<Preview | null>>();
 
-/** A person just inserted a card for `url`: its node view may unfurl it. */
 export function markPending(url: string) {
   pending.add(url);
 }
@@ -39,13 +33,11 @@ export function markPending(url: string) {
 const str = (v: unknown, max: number) => (typeof v === "string" ? v.slice(0, max) : "");
 const httpUrl = (v: unknown) => (typeof v === "string" && v.length <= 2048 && /^https?:\/\//i.test(v) ? v : "");
 
-/** Asks the app for `url`'s preview; `null` on any failure (the card keeps the hostname). */
 async function fetchPreview(url: string): Promise<Preview | null> {
   const p = await unfurler?.preview(url).catch(() => null);
   return p ? { title: str(p.title, 200), description: str(p.description, 500), siteName: str(p.siteName, 100), image: pictureUrl(p.image) } : null;
 }
 
-/** The preview for a card a person inserted, once per URL (shared by re-mounts); otherwise null. */
 export function unfurlFor(url: string): Promise<Preview | null> | null {
   const running = inflight.get(url);
   if (running) return running;
@@ -56,7 +48,6 @@ export function unfurlFor(url: string): Promise<Preview | null> | null {
   return p;
 }
 
-/** The card attributes for a preview, falling back to the hostname. */
 export function previewAttrs(url: string, p: Preview) {
   const site = hostOf(url);
   return { title: p.title || site, description: p.description, site: p.siteName || site, image: p.image };

@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// BlockEnv.dbActions for editors. Tiny on purpose (it is in
-// the editor's initial JS); the work lives in ./place, loaded when an entry is used.
 import type { Editor } from "@tiptap/core";
 import type * as Y from "yjs";
 import type { BlockEnv, CanvasUser } from "../../../ui/index";

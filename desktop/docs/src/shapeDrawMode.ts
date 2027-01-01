@@ -1,23 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Drawing a shape on the page: the MODE, and its preview.
-//
-// The arithmetic is `shapeDraw.mjs` and the catalogue is
-// `shapeCatalogue.mjs`; this is the state machine that sits between a gallery
-// pick and an `insertShape`. Word's sequence exactly: pick a preset, the
-// pointer becomes a crosshair, drag to draw the shape at the size you want,
-// release to place it; a bare click places it at the default size; Escape
-// leaves the mode without placing anything.
-//
-// The preview is a real outline of the preset being drawn, not a plain
-// rectangle, because the rectangle is what the crop dialog was — a generic
-// stand-in where the competitor shows you the thing. It is drawn from the SAME
-// catalogue entry the gallery cell used, so the preview cannot disagree with
-// the cell you pressed.
-//
-// PERFORMANCE. The gesture reads nothing from the document while it runs. The
-// page's size is captured once at press; every pointermove writes four numbers
-// into one SVG node's attributes. O(1) per move, in a document of any size.
 import { clampToPage, committedRect, drawnRect } from "./shapeDraw";
 import type { DrawPoint, DrawRect } from "./shapeDraw";
 import { shapePreviewShape } from "./shapeCatalogue";
@@ -65,20 +47,8 @@ export interface ShapeDrawMode {
   finish(): boolean;
 }
 
-/**
- * @param {{
- *   pointToTwip: (page: object, event: PointerEvent) => {x: number, y: number},
- *   scaleOf: (page: object) => {sx: number, sy: number},
- *   outlineFor: (token: string) => object|null,
- *   insert: (token: string, rect: object) => void,
- *   setStatus: (text: string, kind?: string) => void,
- *   t: (key: string) => string,
- * }} io
- */
 export function createShapeDrawMode(io: ShapeDrawModeIo): ShapeDrawMode {
-  /** The preset the pointer is armed with, or null. */
   let armed: string | null = null;
-  /** The live gesture, or null. */
   let drag: ShapeDrawGesture | null = null;
 
   function paint() {
@@ -96,8 +66,6 @@ export function createShapeDrawMode(io: ShapeDrawModeIo): ShapeDrawMode {
     box.style.height = `${Math.max(1, rect.height * sy)}px`;
   }
 
-  /** The preset's own outline, sized to the preview box by `viewBox` alone so a
-   *  move costs no path arithmetic. */
   function previewNode(token: string): SVGSVGElement {
     const outline = io.outlineFor(token);
     const svg = document.createElementNS(SVG_NS, "svg");
@@ -113,16 +81,12 @@ export function createShapeDrawMode(io: ShapeDrawModeIo): ShapeDrawMode {
   }
 
   return {
-    /** Arms the pointer with a preset. The mode is reflected onto `<body>` so
-     *  the crosshair is a CSS concern and a test can see the mode exists. */
     arm(token: string) {
       armed = token;
       drag = null;
       setRootData("body", "shapeDraw", token);
       io.setStatus(io.t("shape.drawHint"));
     },
-    /** Leaves the mode. `announce` false for the silent disarm after a
-     *  successful placement, which has its own message. */
     disarm(announce = false) {
       armed = null;
       if (drag) {
@@ -135,8 +99,6 @@ export function createShapeDrawMode(io: ShapeDrawModeIo): ShapeDrawMode {
     armedToken: () => armed,
     dragging: () => !!drag,
 
-    /** Begins the gesture. Returns false when the pointer is not armed, so the
-     *  caller falls through to ordinary selection. */
     tryBeginDraw(page: ShapeDrawPage, event: PointerEvent) {
       if (!armed || event.button !== 0) return false;
       const start = io.pointToTwip(page, event);
@@ -148,14 +110,10 @@ export function createShapeDrawMode(io: ShapeDrawModeIo): ShapeDrawMode {
       drag = { page, start, current: start, square: event.shiftKey, box, rect: null };
       paint();
       event.preventDefault();
-      // The overlay takes the pointer so a drag that leaves the sheet — or a
-      // touch drag the browser would otherwise turn into a scroll — still
-      // finishes as a draw.
       page.overlay?.setPointerCapture?.(event.pointerId);
       return true;
     },
 
-    /** Tracks the pointer. Four style writes; no document access. */
     update(event: PointerEvent) {
       if (!drag) return;
       drag.current = io.pointToTwip(drag.page, event);
@@ -163,9 +121,6 @@ export function createShapeDrawMode(io: ShapeDrawModeIo): ShapeDrawMode {
       paint();
     },
 
-    /** Finishes the gesture and asks the caller to insert. A press-and-release
-     *  that never moved is a CLICK, and a click places the default size — which
-     *  is what makes the gallery usable without knowing about the drag. */
     finish() {
       if (!drag) return false;
       const { page, rect } = drag;

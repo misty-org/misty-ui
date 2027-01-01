@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The linked chart block. Plain SVG, loaded on demand (not in the editor's
-// initial JS). It reads a sheet range (values computed by the sheet engine) or a database grouped
-// by a field, and redraws when either changes, here or from someone else. The data table under
-// it is the accessible fallback (always there for screen readers; shown with the table button).
 import { useEffect, useMemo, useReducer, useState, type ReactNode } from "react";
 import type * as Y from "yjs";
 import { ChartArea, ChartColumn, ChartLine, ChartPie, ChartScatter, Donut, Pencil, Table2, type LucideIcon } from "lucide-react";
@@ -41,7 +37,6 @@ function useMods(): Mods | null {
   return m;
 }
 
-/** Redraws (once per frame) when the databases change. */
 function useLive(doc: Y.Doc) {
   const [v, bump] = useReducer((n: number) => n + 1, 0);
   useEffect(() => {
@@ -62,7 +57,6 @@ function useLive(doc: Y.Doc) {
 
 interface Read {
   data: ChartData | null;
-  /** Why there is nothing to draw. */
   why?: string;
   fields?: DbMod.DbField[];
   dbName?: string;
@@ -84,7 +78,6 @@ function readDbData(m: Mods, doc: Y.Doc, a: ChartAttrs, users: BlockEnv["users"]
   return { data: { ...data, catLabel: g.name }, fields: db.fields, dbName: db.name };
 }
 
-/** The title shown (and exported): the chart's own, else "Total by Category", else the database. */
 export function autoTitle(a: ChartAttrs, r: Read): string {
   if (a.title.trim()) return a.title.trim();
   const d = r.data;
@@ -105,7 +98,6 @@ export function ChartBlock({ attrs: a, set, doc, env }: Props) {
     return { data: null, why: canEdit ? "Choose a database to chart." : "This chart has no data yet." };
   }, [mods, v, a, doc, env.me, env.users, canEdit]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // A database chart starts grouped by its first status or select field (else its title).
   useEffect(() => {
     if (!canEdit || a.src !== "db" || a.groupBy || !read.fields?.length) return;
     const f = read.fields.find((x) => x.type === "status" || x.type === "select") ?? read.fields.find((x) => x.type === "title") ?? read.fields[0];
@@ -158,15 +150,12 @@ export function ChartBlock({ attrs: a, set, doc, env }: Props) {
   );
 }
 
-/* ------------------------------------------------------------------ drawing */
-
 const W = 560;
 const H = 260;
 
 function Plot({ d, a }: { d: ChartData; a: ChartAttrs }) {
   if (a.kind === "pie" || a.kind === "donut") return <Pie d={d} donut={a.kind === "donut"} />;
   const scatter = a.kind === "scatter";
-  // Scatter: categories that are numbers are x; numbered rows with 2+ series use the first as x.
   const indexCats = d.categories.every((c, i) => c === String(i + 1));
   const xs = scatter ? (indexCats && d.series.length > 1 ? d.series[0].values : d.categories.map((c, i) => parseNum(c) ?? i + 1)) : null;
   const ys = scatter && indexCats && d.series.length > 1 ? d.series.slice(1) : d.series;
@@ -291,8 +280,6 @@ function Legend({ d, a }: { d: ChartData; a: ChartAttrs }) {
     </ul>
   );
 }
-
-/* ------------------------------------------------------------------ side panel */
 
 function Panel({ a, set, read, doc, mods, done }: { a: ChartAttrs; set: (p: Partial<ChartAttrs>) => void; read: Read; doc: Y.Doc; mods: Mods | null; done: () => void }) {
   const sources = useMemo(() => {

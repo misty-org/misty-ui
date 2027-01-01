@@ -1,30 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-// Moving an in-line object to a new place in the text.
-//
-// The competitive standard, which this follows rather than reinterprets. In
-// Word and Google Docs a picture that sits in the line of text is picked up and
-// dragged: a drop caret follows the pointer through the words, and on release
-// the picture is cut from where it was and inserted at the caret as ONE undo
-// step. Ctrl-drag (Option-drag on a Mac) leaves the original and drops a copy.
-// Esc cancels, and dropping it back where it came from does nothing. Word's
-// keyboard twin is F2: the status bar asks "Move to where?", you put the
-// insertion point somewhere, and Enter moves it there — Shift+F2 copies.
-// Before this, the drag here only said why it would not move.
-//
-// What lives where. The EDIT is the engine's `moveInlineObject` — one
-// transaction built from the RemoveInlineObject/InsertInlineObject pair that
-// already exist as each other's inverse, so the object travels as itself with
-// every property it has. This module is the GESTURE: the threshold that tells
-// a drag from the click that selected the object, the drop caret, the edge
-// scroll, the copy key, and the keyboard mode. It has no hit test of its own —
-// the drop point is whatever `hitTest`, the click's own hit test, answers for
-// the pointer — and no geometry of its own: the drop caret is the engine's
-// `caretRect` for that point. A second hit test is how a drop would come to
-// land somewhere a click would not.
-//
-// Complexity: per pointer move, one `hitTest` and one `caretRect`, each bounded
-// by the lines on one page — what a drag-selection already pays — and nothing
-// that walks the document. The commit is one engine call per gesture.
 
 import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { APPLE_PLATFORM } from "./keyboard";
@@ -93,39 +67,16 @@ interface CommitMoveRequest {
   reselect?: boolean;
 }
 
-/** How far the pointer must travel, in CSS pixels, before a press on a selected
- *  object counts as a DRAG rather than the click that selected it. The same
- *  allowance the refused drag gives (`objectRefusal.mjs`). */
 export const DRAG_THRESHOLD_PX = 6;
 
-/**
- * Whether the copy key is held: Ctrl in Word for Windows and in Docs, Option in
- * Word for Mac (where Ctrl-click is a right-click). Read on every move, so the
- * drop caret can show which it will be, and again on release, which decides.
- *
- * O(1).
- *
- * @param {{ctrlKey?: boolean, altKey?: boolean}} event
- * @param {string} platform `keyboardPlatform()`'s answer
- */
 export function copyKeyHeld(event: { ctrlKey?: boolean; altKey?: boolean }, platform: string): boolean {
   return platform === APPLE_PLATFORM ? event.altKey === true : event.ctrlKey === true;
 }
 
-/** The copy key's name for the status line: never spelled with a Mac glyph on
- *  another platform. */
 export function copyKeyLabel(platform: string): string {
   return platform === APPLE_PLATFORM ? "⌥" : "Ctrl";
 }
 
-/**
- * Runs the engine move and says what happened. Shared by the drag and the
- * keyboard mode, so the two cannot report one gesture two ways.
- *
- * The placed copy, when there is one, becomes the selection — Word selects the
- * copy it dropped. A move keeps its id, so the object the user was holding is
- * still the selection without anything being re-selected here.
- */
 async function commitMove(io: ObjectTextDragIo, { node, selection, target, copy, reselect }: CommitMoveRequest): Promise<boolean> {
   let placed = "";
   let changed = false;
@@ -133,8 +84,6 @@ async function commitMove(io: ObjectTextDragIo, { node, selection, target, copy,
     () => {
       const result = io.doc().moveInlineObject(node, target.node, target.offset, copy);
       placed = result.placedObject ?? "";
-      // Dropped back where it came from: the engine reports the document
-      // unchanged, and so does this.
       changed = (result.dirtyPages?.length ?? 0) > 0;
       return result;
     },
@@ -147,38 +96,11 @@ async function commitMove(io: ObjectTextDragIo, { node, selection, target, copy,
   return changed;
 }
 
-/**
- * The pointer drag of a selected in-line object.
- *
- * `io` is its whole contact with the application:
- *
- *   `doc()`                  the engine document
- *   `pageAt(x, y)`           the page record under a client point, or null
- *   `pageByNumber(n)`        the page record for 1-based page `n`
- *   `pointToTwip(page, ev)`  a client point → that page's twips
- *   `scaleOf(page)`          `{sx, sy}` twip → CSS px
- *   `blocked()`              true (having said why) when the mode forbids edits
- *   `platform`               `keyboardPlatform()`'s answer
- *   `runEdit(thunk, opts)`   the gated edit path; resolves to whether it landed
- *   `select(node, sel)`      select `node` with `sel`'s kind and capabilities
- *   `setStatus(text, kind)`  the status line
- *   `t(key, params)`         the catalogue
- *   `viewport()`             the scrolling element
- *
- * The pointer's shape is not set here: the hover router owns it, and reads
- * `dragging()` as the move gesture it already draws a `move` cursor for. The
- * drop caret says which of move and copy the release will be.
- *
- * @param {object} io
- */
 export function createObjectTextDrag(io: ObjectTextDragIo) {
   let drag: TextDragState | null = null;
-  // Injectable, so a unit test drives the gesture without a frame loop that
-  // outlives a failed assertion; the browser's own scheduler otherwise.
   const frame = io.frame ?? ((fn: FrameRequestCallback) => requestAnimationFrame(fn));
   const cancelFrame = io.cancelFrame ?? ((id: number) => cancelAnimationFrame(id));
 
-  /** Removes the drop caret and stops the scroll loop. */
   function clear(held: TextDragState) {
     held.caret?.remove();
     held.caret = null;
@@ -186,8 +108,6 @@ export function createObjectTextDrag(io: ObjectTextDragIo) {
     held.scrollFrame = 0;
   }
 
-  /** Hit-tests the last pointer position and moves the drop caret there. One
-   *  `hitTest` and one `caretRect`, nothing else. */
   function retarget(held: TextDragState, clientX: number, clientY: number) {
     const page = io.pageAt(clientX, clientY);
     if (!page) return;
@@ -197,13 +117,10 @@ export function createObjectTextDrag(io: ObjectTextDragIo) {
     const target = { node: hit.node, offset: hit.offset };
     hit.free?.();
     held.target = target;
-    const rect = io.doc().caretRect(target.node, target.offset); // [page, x, y, w, h]
+    const rect = io.doc().caretRect(target.node, target.offset);
     const caretPage = rect.length >= 5 ? io.pageByNumber(rect[0] ?? 0) : null;
     if (!caretPage?.overlay) return;
     const { sx, sy } = io.scaleOf(caretPage);
-    // Re-placed rather than moved: an overlay repaint (an edge scroll that
-    // materialises a page) clears its children, and a caret that silently
-    // disappeared mid-drag would leave the user dropping blind.
     let caret = held.caret;
     if (!caret || caret.parentNode !== caretPage.overlay) {
       caret?.remove();
@@ -218,9 +135,6 @@ export function createObjectTextDrag(io: ObjectTextDragIo) {
     caret.dataset.copy = String(held.copy);
   }
 
-  /** While the drag is held near a viewport edge, scrolls towards it and
-   *  re-targets, once per frame (`edgeScroll.mjs` — the drag-selection's own
-   *  rule). Stops itself the moment the drag ends. */
   function scrollLoop(held: TextDragState) {
     held.scrollFrame = frame(() => {
       held.scrollFrame = 0;
@@ -240,11 +154,6 @@ export function createObjectTextDrag(io: ObjectTextDragIo) {
   }
 
   return {
-    /**
-     * Watches a press on the selected object, which becomes a drag once it
-     * travels past the threshold. Returns whether it is watching — false for an
-     * object that cannot move in the text, so the caller explains why instead.
-     */
     arm(event: PointerEvent, page: { overlay?: HTMLElement | null }, selection: TextMoveSelection | null | undefined): boolean {
       if (!selection?.canMoveInText) return false;
       drag = {
@@ -265,8 +174,6 @@ export function createObjectTextDrag(io: ObjectTextDragIo) {
       return true;
     },
 
-    /** Follows the pointer. Returns whether a press is being watched, so the
-     *  caller's other pointer handlers stand down. */
     move(event: PointerEvent): boolean {
       const held = drag;
       if (!held) return false;
@@ -282,21 +189,14 @@ export function createObjectTextDrag(io: ObjectTextDragIo) {
           Math.abs(event.clientX - held.startX) + Math.abs(event.clientY - held.startY) >=
           DRAG_THRESHOLD_PX;
         if (!far) return true;
-        // Viewing or Suggesting: the reason is said once, by the mode's own
-        // sentence, and the press goes back to being the click that selected.
         if (io.blocked()) {
           drag = null;
           return true;
         }
         held.started = true;
-        // The drag takes the pointer, the way the float move does, so it is not
-        // lost the moment it leaves the sheet it started on. Only once it IS a
-        // drag: the click that merely selected must not hold the pointer, or
-        // the capture's release lands on whatever gesture the next press began.
         try {
           held.overlay?.setPointerCapture?.(held.pointerId);
         } catch {
-          // The pointer is already gone; the release will find nothing to do.
         }
         io.setStatus(io.t("object.dragInText.hint", { key: copyKeyLabel(io.platform) }));
         scrollLoop(held);
@@ -307,9 +207,6 @@ export function createObjectTextDrag(io: ObjectTextDragIo) {
       return true;
     },
 
-    /** Drops on release. Returns whether a press was being watched. A press
-     *  that never became a drag was the click that selected, and commits
-     *  nothing. */
     finish(event: PointerEvent): boolean {
       const held = drag;
       if (!held) return false;
@@ -323,8 +220,6 @@ export function createObjectTextDrag(io: ObjectTextDragIo) {
       return true;
     },
 
-    /** Esc, a lost pointer, a blurred window: nothing moves. Returns whether a
-     *  drag was cancelled. */
     cancel(): boolean {
       const held = drag;
       if (!held) return false;
@@ -334,17 +229,12 @@ export function createObjectTextDrag(io: ObjectTextDragIo) {
       return held.started;
     },
 
-    /** Whether a press on an in-line object is being watched. */
     active: (): boolean => drag !== null,
 
-    /** Whether that press has become a drag — what the hover router reads as
-     *  the object-move gesture. */
     dragging: (): boolean => drag?.started === true,
   };
 }
 
-/** The keys that move the insertion point and so leave a "Move to where?"
- *  waiting: Word lets you navigate there, by keyboard or by clicking. */
 const NAVIGATION_KEYS: ReadonlySet<string> = new Set([
   "ArrowLeft",
   "ArrowRight",
@@ -360,31 +250,9 @@ const NAVIGATION_KEYS: ReadonlySet<string> = new Set([
   "Meta",
 ]);
 
-/**
- * Word's F2 ("Move to where?") and Shift+F2 ("Copy to where?"): the keyboard
- * surface for the same move, and the only one a screen-reader user has.
- *
- * F2 on a selected in-line object leaves the object for a caret beside it and
- * asks where; the arrows, Home/End, Page Up/Down — or a click — put the
- * insertion point; Enter moves it there and selects it again; Esc cancels.
- * Typing anything else abandons the move and lets the key do what it does, as
- * in Word.
- *
- * `io` is the drag's, plus:
- *
- *   `selection()`            the object selection, or null
- *   `caret()`                the current insertion point `{node, offset}`
- *   `leaveObject()`          drop the object selection for a caret beside it
- *   `refusal(sel)`           the sentence for a selected object that cannot move
- *
- * O(1) per key.
- *
- * @param {object} io
- */
 export function createKeyboardObjectMove(io: KeyboardObjectMoveIo) {
   let pending: { node: string; selection: TextMoveSelection; copy: boolean } | null = null;
 
-  /** Starts the mode on the selected object; says why when it cannot. */
   function begin(copy: boolean): boolean {
     const selection = io.selection();
     if (!selection) return false;
@@ -402,8 +270,6 @@ export function createKeyboardObjectMove(io: KeyboardObjectMoveIo) {
   return {
     begin,
 
-    /** Handles a key while the mode is open, or F2 on a selected object.
-     *  Returns whether the key was consumed. */
     onKey(event: KeyboardEvent): boolean {
       const bare = !event.ctrlKey && !event.metaKey && !event.altKey;
       if (!pending) {
@@ -428,17 +294,13 @@ export function createKeyboardObjectMove(io: KeyboardObjectMoveIo) {
         return true;
       }
       if (NAVIGATION_KEYS.has(event.key)) return false;
-      // Anything else abandons the move and does what it does.
       pending = null;
       io.setStatus("");
       return false;
     },
 
-    /** Whether a "Move to where?" is waiting. */
     pending: (): boolean => pending !== null,
 
-    /** Abandons a waiting move without a word — for paths (a new document) that
-     *  make it meaningless. */
     reset() {
       pending = null;
     },

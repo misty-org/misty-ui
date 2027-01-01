@@ -1,12 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Chart selection and the chart panel.
-//
-// Split out of the single `editor.js`. The shared state
-// stays in `editor.js` and is imported here as a live binding: every
-// function below only *reads* it, which is what made the move safe to do
-// without touching a single body.
-
 import { setSheetsUi } from "./sheetsUiStore";
 import {
   activePanel,
@@ -45,7 +38,6 @@ export function chartDragRect(): ChartFrameRect | null {
   if (!f) return null;
   const dx = drag.px - drag.x0, dy = drag.py - drag.y0;
   if (drag.handle === null) return { x: f.x + dx, y: f.y + dy, w: f.w, h: f.h };
-  // Which edges the grabbed handle moves. A mid-edge handle moves one.
   const [hx, hy] = chartHandlePoints(f)[drag.handle];
   const left = Math.abs(hx - f.x) < 1, right = Math.abs(hx - (f.x + f.w)) < 1;
   const top = Math.abs(hy - f.y) < 1, bottom = Math.abs(hy - (f.y + f.h)) < 1;

@@ -1,15 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// People on this canvas. The mention list is the people with
-// access to this canvas, from the app. The list is the same for every viewer, everyone sees real
-// names, and e-mail is never read or shown. A mentioned id that is no longer a member keeps its
-// snapshot label and is marked "No longer has access".
 import type * as Y from "yjs";
 import { USER_PALETTE, duplicateNames, foldName, initialsById, type CanvasUser } from "../../ui/index";
 import { createStore, type Store } from "./store";
 
 export interface PeopleConfig {
-  /** The app's member lookup (`""` lists everyone). */
   members?: (q: string) => Promise<CanvasUser[] | null>;
   me: CanvasUser;
 }
@@ -24,7 +19,6 @@ export function colorOf(id: string): string {
 
 const str = (v: unknown) => (typeof v === "string" && v ? v : undefined);
 
-/** A user object from the app or the `people` root. Any e-mail is dropped. */
 export function toUser(v: Record<string, unknown>): CanvasUser | null {
   const id = str(v.id);
   if (!id) return null;
@@ -39,9 +33,7 @@ export function toUser(v: Record<string, unknown>): CanvasUser | null {
 }
 
 export class People {
-  /** Bumped on every change, for `useSyncExternalStore` and node views. */
   readonly version: Store<number> = createStore(0);
-  /** The member list arrived (until then nobody is marked "No longer has access"). */
   loaded: boolean;
   private members = new Map<string, CanvasUser>();
   private docPeople = new Map<string, CanvasUser>();
@@ -79,7 +71,6 @@ export class People {
     }
   }
 
-  /** The canvas's members, once per open. */
   private async load() {
     const list = await this.fetchMembers("");
     if (list) {
@@ -91,7 +82,6 @@ export class People {
     this.changed();
   }
 
-  /** The document's `people` root (who opened the file). */
   private watchDoc(doc: Y.Doc) {
     const map = doc.getMap<Record<string, unknown>>("people");
     const read = () => {
@@ -107,7 +97,6 @@ export class People {
     this.off = () => map.unobserve(read);
   }
 
-  /** Presence: someone here right now has access. */
   setPeers(list: CanvasUser[]) {
     const next = new Map(list.map((u) => [u.id, u]));
     const key = (m: Map<string, CanvasUser>) => JSON.stringify([...m.values()].map((u) => [u.id, u.name, u.detail, u.avatar, u.color]));
@@ -116,15 +105,10 @@ export class People {
     this.changed();
   }
 
-  /** Whether `id` has access to this canvas. */
   isMember(id: string): boolean {
     return this.members.has(id) || this.peers.has(id);
   }
 
-  /**
-   * `id` as shown: the member's current name; else (no longer a member) the `snapshot` label
-   * stored with the mention or comment, marked `deactivated` ("No longer has access").
-   */
   get(id: string, snapshot?: string | null): CanvasUser {
     if (id === this.cfg.me.id) return this.members.get(id) ?? this.cfg.me;
     const m = this.members.get(id) ?? this.peers.get(id);
@@ -147,7 +131,6 @@ export class People {
     return this.derived;
   }
 
-  /** Folded names that two or more known people share. */
   dupes(): Set<string> {
     return this.derive().dupes;
   }
@@ -156,13 +139,10 @@ export class People {
     return this.derive().dupes.has(foldName(name));
   }
 
-  /** Initials with a subscript when they collide ("AR", "AR₂"). */
   initialsOf(id: string, name: string): string {
     return this.derive().initials.get(id) ?? initialsFallback(name);
   }
 
-  /** The canvas's members (who can be mentioned or assigned). Before the list arrives:
-   *  everyone who opened the canvas and everyone here. */
   pickable(): CanvasUser[] {
     const out = new Map<string, CanvasUser>();
     if (!this.loaded) for (const id of this.docPeople.keys()) out.set(id, this.get(id));
@@ -170,8 +150,6 @@ export class People {
     return [...out.values()].filter((u) => !u.deactivated);
   }
 
-  /** The mention picker: members matched case- and accent-insensitively on the name or second
-   *  line (plus the host's members search for big lists), same-name rows together. */
   async search(q: string): Promise<CanvasUser[]> {
     const fq = foldName(q);
     const out = new Map<string, CanvasUser>();
@@ -197,7 +175,6 @@ function initialsFallback(name: string): string {
   return ((p[0]?.[0] ?? "") + (p.length > 1 ? p[p.length - 1][0] : "")).toUpperCase();
 }
 
-/** The page's people (one canvas per page), for node views and plugins outside React. */
 export const peopleRef: { current: People | null } = { current: null };
 export const peopleChanged = createStore(0);
 

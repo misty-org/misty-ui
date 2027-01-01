@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Telling people apart ("Telling people apart"). Pure helpers shared by the editor and
-// the block packages: case- and accent-insensitive name matching, the second line, initials
-// with subscripts on collision, and the "No longer has access" note. Never an e-mail.
-
 export interface PersonLike {
   id: string;
   name: string;
@@ -12,12 +8,10 @@ export interface PersonLike {
   lastSeen?: number;
 }
 
-/** Case- and accent-insensitive comparison key: "Ásha  RAO" → "asha rao". */
 export function foldName(s: string): string {
   return s.normalize("NFD").replace(/\p{M}/gu, "").toLocaleLowerCase().replace(/\s+/g, " ").trim();
 }
 
-/** Folded names that two or more different known people share. */
 export function duplicateNames(people: Iterable<PersonLike>): Set<string> {
   const ids = new Map<string, Set<string>>();
   for (const p of people) {
@@ -30,7 +24,6 @@ export function duplicateNames(people: Iterable<PersonLike>): Set<string> {
   return new Set([...ids].filter(([, s]) => s.size > 1).map(([k]) => k));
 }
 
-/** "just now", "5 minutes ago", "3 days ago". */
 export function timeAgo(ms: number, now = Date.now()): string {
   const s = Math.max(0, Math.round((now - ms) / 1000));
   const unit = (n: number, w: string) => `${n} ${w}${n === 1 ? "" : "s"} ago`;
@@ -41,23 +34,17 @@ export function timeAgo(ms: number, now = Date.now()): string {
   return unit(Math.floor(s / (86400 * 30)), "month");
 }
 
-/**
- * The muted second line under a name: the host's `detail`; else "Last here 3 days ago"; else
- * the last 4 characters of the id ("ID …x7Q2"). Never an e-mail.
- */
 export function secondLine(p: PersonLike, opts: { now?: number } = {}): string {
   if (p.detail) return p.detail;
   if (p.lastSeen) return `Last here ${timeAgo(p.lastSeen, opts.now)}`;
   return `ID …${p.id.slice(-4)}`;
 }
 
-/** "Asha Rao · Design" when the name is shared (or `always`), else just the name. */
 export function nameWithDetail(p: PersonLike, dupes: Set<string>, always = false): string {
   if (!p.detail) return p.name;
   return always || dupes.has(foldName(p.name)) ? `${p.name} · ${p.detail}` : p.name;
 }
 
-/** "No longer has access" for someone who is not a member of this canvas any more. */
 export function accessNote(p: PersonLike): string | null {
   return p.deactivated ? "No longer has access" : null;
 }
@@ -70,10 +57,6 @@ export function initials(name: string): string {
 const SUB = "₀₁₂₃₄₅₆₇₈₉";
 const subscript = (n: number) => String(n).replace(/\d/g, (d) => SUB[Number(d)]);
 
-/**
- * Initials per id, with a subscript when two people's initials collide ("AR", "AR₂"). Ids are
- * ordered so everyone sees the same suffixes.
- */
 export function initialsById(people: Iterable<PersonLike>): Map<string, string> {
   const byIni = new Map<string, string[]>();
   for (const p of people) {

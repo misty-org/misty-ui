@@ -1,16 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Sorting a large view in a worker: the old order stays usable (mapped onto the
-// current rows) until the new one is ready; nothing shows under 300 ms, then a chip with the
-// percent and a thin bar.
-
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { CanvasUser } from "../../ui/index";
 import { cellToText } from "../model";
 import type { DbField, DbRow, SortRule } from "../types";
 import { sortOrder, type KeyCol, type SortJob } from "./sortcore";
 
-/** Nothing is shown for sorts faster than this (small tables never flicker). */
 export const BUSY_AFTER_MS = 300;
 
 const NUMERIC = new Set(["number", "progress", "formula", "rollup"]);
@@ -34,7 +29,6 @@ export function keyColumn(rows: DbRow[], f: DbField, users: CanvasUser[]): KeyCo
   const col: string[] = new Array(n);
   for (let i = 0; i < n; i++) {
     const v = rows[i].v[f.id];
-    // Options sort in their defined order (Not started < In progress < Done), like the board.
     if (opts && typeof v === "string" && opts.includes(v)) col[i] = String.fromCharCode(0x21 + opts.indexOf(v));
     else col[i] = cellToText(f, v as never, users).toLowerCase();
   }
@@ -106,7 +100,6 @@ export function useSorted(rows: DbRow[], fields: DbField[], sorts: SortRule[], u
   }, [rows, sig, users]);
   const out = useMemo(() => {
     if (!active.length || !state.ids) return rows;
-    // The last finished order, mapped onto the current rows; new rows go at the end.
     const byId = new Map(rows.map((r) => [r.id, r]));
     const seen = new Set<string>();
     const res: DbRow[] = [];

@@ -370,7 +370,6 @@ button.n-icon:hover {
   pointer-events: none;
 }
 
-/* Words */
 .n-page ::selection {
   background: var(
     --n-selection,
@@ -517,7 +516,6 @@ button.n-icon:hover {
 .n-root[data-touch] .n-handles {
   display: none;
 }
-/* The bar over the keyboard */
 .n-touch {
   position: absolute;
   inset: auto 0 0;
@@ -580,7 +578,6 @@ button.n-math-face:hover {
   margin: 6px 0;
 }
 
-/* A thread in the comments panel */
 .n-thread {
   display: flex;
   flex-direction: column;

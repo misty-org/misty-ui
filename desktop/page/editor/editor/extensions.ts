@@ -32,8 +32,6 @@ import { openLinkActions, openLinkEditor } from "./linkstate";
 import { Bookmark, Callout, CanvasCodeBlock, CanvasImage, Chart, Column, Columns, CommentMark, Database, Embed, FileAttachment, Toggle, ToggleContent, ToggleSummary } from "./nodes";
 import { TableNodes } from "./table";
 
-/** Carets only for awareness states that have a real ProseMirror selection: y-tiptap would throw on
- *  a cursor with no anchor or head. */
 function caretFilter(myClientId: number, clientId: number, state: Record<string, unknown> | undefined): boolean {
   if (myClientId === clientId) return false;
   const c = state?.cursor as { anchor?: unknown; head?: unknown } | null | undefined;
@@ -48,8 +46,6 @@ const CollaborationCaret = CollaborationCaretBase.extend({
       ...(listener ? [listener] : []),
       yCursorPlugin(o.provider.awareness, {
         awarenessStateFilter: caretFilter,
-        // The design (owner, 2026-11-26): no "· in <canvas>" label; the caret shows the name
-        // only.
         cursorBuilder: (u) => o.render(u as Record<string, string>),
         selectionBuilder: (u) => o.selectionRender(u as Record<string, string>),
       }),
@@ -58,15 +54,11 @@ const CollaborationCaret = CollaborationCaretBase.extend({
   },
 });
 
-
-/** A cursor label: "Asha Rao · Design" when the name is shared, as the viewer sees it. */
 export function caretCaption(u: { id?: string; name?: string; detail?: string }): string {
   const name = u.name ?? "";
   const people = peopleRef.current;
   return !people || !u.detail ? name : nameWithDetail({ id: u.id ?? "", name, detail: u.detail }, people.dupes());
 }
-
-// ---------- paste a URL → offer link / card / embed ----------
 
 export interface PasteOffer {
   url: string;
@@ -101,8 +93,6 @@ const PasteUrl = Extension.create({
   },
 });
 
-// ---------- paste / drop files → upload ----------
-
 const FileDrop = Extension.create({
   name: "fileDrop",
   addProseMirrorPlugins() {
@@ -122,7 +112,6 @@ const FileDrop = Extension.create({
             event.preventDefault();
             let pos = view.posAtCoords({ left: event.clientX, top: event.clientY })?.pos;
             if (pos !== undefined) {
-              // Drop between blocks, not inside a word.
               const $p = view.state.doc.resolve(pos);
               if ($p.depth > 0) pos = $p.after(1);
             }
@@ -133,8 +122,6 @@ const FileDrop = Extension.create({
     ];
   },
 });
-
-// ---------- keyboard: ⌘K link, ⌘/ block menu, ⌘D duplicate, ⌘⇧↑/↓ move; clicks on links ----------
 
 const EditorKeys = Extension.create({
   name: "mistyCanvasKeys",
@@ -169,13 +156,11 @@ const EditorKeys = Extension.create({
             const a = t?.closest?.("a[href]");
             if (!a || !view.dom.contains(a)) return false;
             const href = a.getAttribute("href") ?? "";
-            // Read-only: the browser follows the link (target=_blank).
             if (!editor.isEditable) return false;
             if (event.metaKey || event.ctrlKey) {
               window.open(href, "_blank", "noopener,noreferrer");
               return true;
             }
-            // Let the caret land first, then offer open / edit / copy / remove.
             window.setTimeout(() => openLinkActions(editor, pos), 0);
             return false;
           },

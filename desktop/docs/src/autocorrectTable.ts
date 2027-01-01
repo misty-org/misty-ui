@@ -1,33 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
-/** The editable AutoCorrect lists, per language: the replace-as-you-type table
- *  and the first-letter exceptions.
- *
- *  THE SHAPE. Word keeps one replace/with table per language and a first-letter
- *  exceptions list beside it (AutoCorrect ▸ Exceptions). Both lists here store
- *  only the user's DIFFERENCE from the built-in list — what was added and what
- *  was removed — so a later release that improves the built-in list reaches
- *  users who customised it, and Reset is "forget the difference".
- *
- *  A language is its PRIMARY subtag (`en-GB` and `en-US` share `en`): what to
- *  replace and which abbreviations end no sentence are properties of the
- *  language, not of the region, and a table per region would make a British
- *  user's corrections vanish in a document tagged `en-US`.
- *
- *  Pure apart from the injected `readPref`/`writePref`; no DOM, no engine.
- *  Every read is O(size of one list).
- */
 
 import { ABBREVIATIONS, SYMBOLS, TYPOS } from "./inputRules";
 
-/** The built-in replace tables. Symbols for every language; the English typo
- *  list for English only, because "teh" is a typo in English and a word in
- *  German. */
 const BUILT_IN_REPLACEMENTS: Readonly<Record<string, readonly (readonly [string, string])[]>> = Object.freeze({
   en: Object.freeze([...SYMBOLS, ...TYPOS]),
 });
 
-/** The built-in first-letter exceptions: abbreviations whose full stop does not
- *  end a sentence. Lowercase, each ending in its full stop. */
 const BUILT_IN_EXCEPTIONS: Readonly<Record<string, readonly string[]>> = Object.freeze({
   en: ABBREVIATIONS,
   de: Object.freeze(["z.b.", "usw.", "bzw.", "ca.", "evtl.", "ggf.", "vgl.", "nr.", "dr.", "str.", "abs.", "bzgl."]),
@@ -36,20 +14,15 @@ const BUILT_IN_EXCEPTIONS: Readonly<Record<string, readonly string[]>> = Object.
   ru: Object.freeze(["т.е.", "т.д.", "т.п.", "др.", "г.", "ул.", "стр.", "см."]),
 });
 
-/** The languages offered in the dialog before the user has customised any. */
 export const BUILT_IN_LANGUAGES = Object.freeze(["en", "de", "fr", "es", "ru"]);
 
-/** The longest entry either list accepts, in characters. Word's own limit for
- *  a replace entry is 255; a bound keeps one stored preference small. */
 export const MAX_ENTRY = 255;
-/** The most entries one stored difference holds. */
 export const MAX_ENTRIES = 1000;
 
 const LANGUAGES_PREF = "misty-docs.autocorrect.languages";
 const replacePref = (language: string) => `misty-docs.autocorrect.replace.${language}`;
 const exceptionsPref = (language: string) => `misty-docs.autocorrect.exceptions.${language}`;
 
-/** `en-GB` → `en`; anything unusable → `en`, the editor's own fallback. */
 export function languageKey(tag: unknown): string {
   const primary = String(tag ?? "").trim().split(/[-_]/)[0].toLowerCase();
   return /^[a-z]{2,8}$/.test(primary) ? primary : "en";
@@ -70,8 +43,6 @@ function readJson<T>(io: AutoCorrectTablesIo, key: string, fallback: T): T {
   }
 }
 
-/** Whether `text` may be stored as an entry: non-empty after trimming, within
- *  the bound, no line break (an entry is typed on one line). */
 export function admissibleEntry(text: unknown): boolean {
   const value = String(text ?? "");
   return value.trim().length > 0 && value.length <= MAX_ENTRY && !/[\r\n]/.test(value);
@@ -104,13 +75,7 @@ export interface AutoCorrectTables {
   customised(tag: unknown): boolean;
 }
 
-/**
- * The per-language lists over a preference store.
- *
- * @param {{readPref: (key: string) => string | null, writePref: (key: string, value: string | null) => void}} io
- */
 export function createAutoCorrectTables(io: AutoCorrectTablesIo): AutoCorrectTables {
-  /** language → { replace: Map, exceptions: Set }, rebuilt on change. */
   const cache = new Map<string, LanguageLists>();
 
   function difference<T>(key: string): Difference<T> {
@@ -157,16 +122,11 @@ export function createAutoCorrectTables(io: AutoCorrectTablesIo): AutoCorrectTab
   }
 
   return {
-    /** The replace table in force for `tag`, as a `Map` (read-only by contract). */
     replacements: (tag) => lists(tag).replace,
-    /** The first-letter exceptions in force for `tag`, lowercase. */
     exceptions: (tag) => lists(tag).exceptions,
-    /** The languages the dialog offers: the built-in ones and every language the
-     *  user has customised. */
     languages() {
       return [...new Set<string>([...BUILT_IN_LANGUAGES, ...readJson<string[]>(io, LANGUAGES_PREF, [])])].filter((l) => /^[a-z]{2,8}$/.test(l));
     },
-    /** Adds or replaces the entry `from` → `to`. Returns whether it was stored. */
     setReplacement(tag, from, to) {
       if (!admissibleEntry(from) || String(to ?? "").length > MAX_ENTRY || /[\r\n]/.test(String(to ?? ""))) return false;
       const language = languageKey(tag);
@@ -177,7 +137,6 @@ export function createAutoCorrectTables(io: AutoCorrectTablesIo): AutoCorrectTab
       store(replacePref(language), language, diff);
       return true;
     },
-    /** Deletes the entry `from`, built in or added. */
     deleteReplacement(tag, from) {
       const language = languageKey(tag);
       const diff = difference<[string, string]>(replacePref(language));
@@ -186,7 +145,6 @@ export function createAutoCorrectTables(io: AutoCorrectTablesIo): AutoCorrectTab
       if (builtIn.has(from) && !diff.remove.includes(from)) diff.remove.push(from);
       store(replacePref(language), language, diff);
     },
-    /** Adds a first-letter exception (stored lowercase). Returns whether it was stored. */
     addException(tag, word) {
       if (!admissibleEntry(word) || /\s/.test(String(word).trim())) return false;
       const value = String(word).trim().toLowerCase();
@@ -197,7 +155,6 @@ export function createAutoCorrectTables(io: AutoCorrectTablesIo): AutoCorrectTab
       store(exceptionsPref(language), language, diff);
       return true;
     },
-    /** Removes a first-letter exception, built in or added. */
     deleteException(tag, word) {
       const value = String(word).toLowerCase();
       const language = languageKey(tag);
@@ -206,14 +163,12 @@ export function createAutoCorrectTables(io: AutoCorrectTablesIo): AutoCorrectTab
       if ((BUILT_IN_EXCEPTIONS[language] ?? []).includes(value) && !diff.remove.includes(value)) diff.remove.push(value);
       store(exceptionsPref(language), language, diff);
     },
-    /** Forgets the user's difference for both of `tag`'s lists. */
     reset(tag) {
       const language = languageKey(tag);
       io.writePref(replacePref(language), "");
       io.writePref(exceptionsPref(language), "");
       cache.delete(language);
     },
-    /** Whether `tag`'s lists differ from the built-in ones (Reset is offered). */
     customised(tag) {
       const language = languageKey(tag);
       const r = difference<unknown>(replacePref(language));

@@ -1,13 +1,10 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The text colour swatches and the date picker: only opened from the selection
-// toolbar and a date chip, so off the first screen.
 import { useState } from "react";
 import { Ic } from "../icons";
 import { Popover, type Anchor } from "../components/overlay";
 import { addDays, COLOR_NAME, ISO, isoDate, TEXT_COLORS, type TextColor } from "./inline";
 
-/** Swatches for the selection toolbar. */
 export function ColorPicker({ current, onPick }: { current: string | null; onPick(c: TextColor | null): void }) {
   return (
     <div className="tcpick" role="group" aria-label="Text colour">
@@ -69,7 +66,6 @@ export function DatePicker({ value, onPick, onRemove }: { value: string; onPick(
   );
 }
 
-/** A date chip's picker in its popover. */
 export function DatePopover({ anchor, onClose, ...p }: { anchor: Anchor; onClose(): void; value: string; onPick(d: string): void; onRemove?(): void }) {
   return (
     <Popover anchor={anchor} onClose={onClose} title="Date" kind="dialog" minWidth={240}>

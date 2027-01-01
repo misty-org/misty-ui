@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The linked chart block's data. A chart reads a sheet range (the computed
-// values, as the grid shows them) or a database grouped by one field with an aggregate. These
-// rules are mirrored in Rust for exports (crates/misty-canvas-model/src/chart.rs); keep them equal.
-
 export type ChartKind = "bar" | "line" | "area" | "pie" | "donut" | "scatter";
 export const CHART_KINDS: ChartKind[] = ["bar", "line", "area", "pie", "donut", "scatter"];
 export const KIND_LABEL: Record<ChartKind, string> = { bar: "Column", line: "Line", area: "Area", pie: "Pie", donut: "Donut", scatter: "Scatter" };
@@ -17,17 +13,14 @@ export interface Series {
   values: (number | null)[];
 }
 export interface ChartData {
-  /** The category column's header ("" when the range has none). */
   catLabel: string;
   categories: string[];
   series: Series[];
 }
 
-/** The node's attributes (all flat strings, so they sync and validate simply). */
 export interface ChartAttrs {
   kind: ChartKind;
   title: string;
-  /** "sheet" | "db" | "" (not set up yet). */
   src: string;
   sheetId: string;
   sheet: string;
@@ -46,7 +39,6 @@ export interface ChartAttrs {
 
 const NUM = /^[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?$/i;
 
-/** A display text as a number: currency signs, spaces, thousands commas and % are ignored; (n) is negative. */
 export function parseNum(text: string): number | null {
   let t = (text ?? "").trim();
   if (!t) return null;
@@ -63,12 +55,6 @@ export function parseNum(text: string): number | null {
 
 const isText = (t: string | undefined) => !!t && t.trim() !== "" && parseNum(t) === null;
 
-/**
- * A range's display texts as chart data. Row 0 is a header when it has text and no numbers; the
- * first column holds categories when it has text below the header (and there is another column);
- * otherwise rows are numbered and every column is a series. Rows with no category and no value
- * are left out.
- */
 export function fromGrid(g: string[][]): ChartData {
   const rows = g.filter((r) => r.length);
   const w = Math.max(0, ...rows.map((r) => r.length));
@@ -90,7 +76,6 @@ export function fromGrid(g: string[][]): ChartData {
   return { catLabel: header && catCol ? (r0[0] ?? "").trim() : "", categories, series };
 }
 
-/** Records grouped by a key (first-seen order, "" as "(empty)") with one aggregate per group. */
 export function fromGroups(items: { key: string; value: number | null }[], agg: Agg, fieldName: string): ChartData {
   const groups = new Map<string, (number | null)[]>();
   for (const it of items) {
@@ -110,15 +95,12 @@ export function fromGroups(items: { key: string; value: number | null }[], agg: 
   return { catLabel: "", categories: [...groups.keys()], series: [{ name, values }] };
 }
 
-/** A value as the data table and exports write it. */
 export const fmtNum = (v: number | null) => (v === null ? "" : String(Number.isInteger(v) ? v : Math.round(v * 1e10) / 1e10));
 
-/** Header + rows: the accessible data table and the exports' table. */
 export function toTable(d: ChartData): string[][] {
   return [[d.catLabel || "Category", ...d.series.map((s) => s.name)], ...d.categories.map((c, i) => [c, ...d.series.map((s) => fmtNum(s.values[i]))])];
 }
 
-/** A1 ("B2:C10", "AA1") as 0-based indices, corners in any order. */
 export function a1Range(t: string): { r0: number; c0: number; r1: number; c1: number } | null {
   const m = /^\s*\$?([A-Za-z]{1,3})\$?(\d{1,7})(?:\s*:\s*\$?([A-Za-z]{1,3})\$?(\d{1,7}))?\s*$/.exec(t);
   if (!m) return null;
@@ -136,7 +118,6 @@ export function colName(i: number): string {
 }
 export const rangeA1 = (r0: number, c0: number, r1: number, c1: number) => `${colName(c0)}${r0 + 1}${r0 === r1 && c0 === c1 ? "" : `:${colName(c1)}${r1 + 1}`}`;
 
-/** About five round ticks covering [min, max], always including 0's side. */
 export function niceTicks(min: number, max: number, n = 5): number[] {
   let lo = Math.min(0, min);
   let hi = Math.max(0, max);
@@ -152,7 +133,6 @@ export function niceTicks(min: number, max: number, n = 5): number[] {
   return out;
 }
 
-/** A compact label: 6.6k, 1.3M. */
 export function short(v: number): string {
   const a = Math.abs(v);
   const f = (x: number, u: string) => x.toFixed(1).replace(/\.0$/, "") + u;

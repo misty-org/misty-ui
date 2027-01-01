@@ -1,64 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-// Insert ▸ Picture ▸ From URL: the fetch, and the host's say over it.
-//
-// Word's Insert ▸ Pictures ▸ Online Pictures and Google Docs' Insert ▸ Image ▸
-// By URL both take an address and put the picture in the document. A document
-// could then keep a LINK to it; this editor never does: the bytes are
-// downloaded once and EMBEDDED (they go into the media table through the same
-// `insertImage` op as a picked file), so the document opens the same offline, a
-// year later, after the site has moved. Local-first is the reason, and a
-// document that silently phones a third party every time it is opened is the
-// reason it matters.
-//
-// THE HOST DECIDES WHETHER THE EDITOR TALKS TO THE NETWORK (the same seam
-// `spellCheck.mjs`'s `fetchText` gives proofing, and the consent shape
-// `avatars="fetch"` gives participants' pictures).
-// The editor's own address carries the decision as `?remoteImages=`, which the
-// `<misty-docs-editor>` element writes from its `remote-images` attribute:
-//
-//   (absent) | "direct"  the browser fetches the address itself, with
-//                        `credentials: "omit"` and no referrer, so no cookie
-//                        or session of the editor's origin is sent and the
-//                        site learns nothing about the document. The default,
-//                        because a standalone, serverless editor has nobody
-//                        else to ask — and unlike an avatar, this fetch is one
-//                        the person typed and asked for.
-//   "deny"               the command refuses, saying the host does not allow
-//                        it. For a host whose network policy forbids it.
-//   "<url with {url}>"   PROXY: the request goes to the host's own endpoint,
-//                        with the picture's address percent-encoded in place of
-//                        `{url}` — e.g. `https://host.example/fetch?u={url}`.
-//                        Sent with `credentials: "same-origin"`, so a proxy on
-//                        the editor's origin can authorise it. The host applies
-//                        whatever policy it has there (allow-list, malware scan,
-//                        size cap, no CORS problem at all).
-//
-// Anything else is unreadable and fails CLOSED, as "deny": a host that tried to
-// restrict the network and misspelled it must not get the open default.
-//
-// WHAT IS ACCEPTED, whichever route fetched it. An http(s) address without
-// embedded credentials; a response the server says is an image
-// (`Content-Type: image/*`), AND whose first bytes are one of the six formats
-// the engine places (`INSERTABLE_IMAGE_TYPES`, the same list Insert ▸ Picture
-// and Change Picture use). Both, because either alone is a lie somebody can
-// tell: a server can label an HTML error page `image/png`, and a byte sniff
-// alone would accept a picture the server said was something else. A redirect
-// is followed, and the FINAL response is what is checked, so a redirect from a
-// picture to a login page is refused like the login page. SVG is refused: the
-// engine paints no SVG of its own, and a picture it cannot paint is not one to
-// put in a document. Bodies are read as a stream and abandoned the moment they
-// pass `MAX_PICTURE_URL_BYTES`, so a lying or absent `Content-Length` cannot
-// make the editor buffer an unbounded download.
-//
-// Pure: no DOM, no engine, no `t()`. Failures are `PictureUrlError`s with a
-// `code`; the dialog turns a code into a sentence (`pictureUrl.error.<code>`).
+
 import { INSERTABLE_IMAGE_TYPES } from "./pictureReplace";
 
-/** The largest picture fetched, in bytes. Larger than any photo a document
- *  needs at print resolution; small enough that the read cannot exhaust a tab. */
 export const MAX_PICTURE_URL_BYTES = 20 * 1024 * 1024;
 
-/** The longest address accepted: what every browser handles, and no more. */
 export const MAX_PICTURE_URL_LENGTH = 2048;
 
 export interface PictureUrlErrorDetail {
@@ -68,7 +13,6 @@ export interface PictureUrlErrorDetail {
 export class PictureUrlError extends Error {
   code: string;
   detail: PictureUrlErrorDetail;
-  /** @param {string} code one of `PICTURE_URL_ERRORS` @param {object} [detail] */
   constructor(code: string, detail: PictureUrlErrorDetail = {}) {
     super(code);
     this.name = "PictureUrlError";
@@ -77,12 +21,6 @@ export class PictureUrlError extends Error {
   }
 }
 
-/**
- * Reads the host's decision. O(1).
- *
- * @param {string|null|undefined} value the `remoteImages` parameter
- * @returns {{mode: "direct"} | {mode: "deny", invalid?: boolean} | {mode: "proxy", template: string}}
- */
 export type RemoteImagePolicy =
   | { mode: "direct" }
   | { mode: "deny"; invalid?: boolean }
@@ -105,17 +43,9 @@ export function resolveRemoteImagePolicy(value: string | null | undefined): Remo
       return { mode: "proxy", template: text };
     }
   }
-  // Unreadable: fail closed (see the header).
   return { mode: "deny", invalid: true };
 }
 
-/**
- * Validates what the person typed. Accepts a bare `example.com/a.png` as
- * https, as every browser's address bar does. O(address).
- *
- * @param {string} text
- * @returns {{ok: true, url: string} | {ok: false, code: string}}
- */
 export type PictureUrlCheck = { ok: true; url: string } | { ok: false; code: string };
 
 export function validatePictureUrl(text: string | null | undefined): PictureUrlCheck {
@@ -134,15 +64,6 @@ export function validatePictureUrl(text: string | null | undefined): PictureUrlC
   return { ok: true, url: url.href };
 }
 
-/**
- * The image format `bytes` really are, from their signature, or null. Only the
- * six formats the engine places are recognised; SVG is reported as
- * `image/svg+xml` so the refusal can say "unsupported" rather than "not an
- * image". O(1) — at most the first 512 bytes are read.
- *
- * @param {Uint8Array} bytes
- * @returns {string|null}
- */
 export function sniffImageType(bytes: Uint8Array | null | undefined): string | null {
   const b = bytes ?? new Uint8Array();
   const at = (i: number, ...sig: number[]): boolean => sig.every((v, k) => b[i + k] === v);
@@ -152,32 +73,15 @@ export function sniffImageType(bytes: Uint8Array | null | undefined): string | n
   if (at(0, 0x42, 0x4d) && b.length >= 26) return "image/bmp";
   if (at(0, 0x49, 0x49, 0x2a, 0x00) || at(0, 0x4d, 0x4d, 0x00, 0x2a)) return "image/tiff";
   if (at(0, 0x52, 0x49, 0x46, 0x46) && at(8, 0x57, 0x45, 0x42, 0x50)) return "image/webp";
-  // SVG: text, so look past a BOM, whitespace, an XML declaration or a comment.
   const head = new TextDecoder("utf-8", { fatal: false }).decode(b.subarray(0, 512)).replace(/^﻿/, "");
   if (/^\s*(<\?xml[^>]*>\s*)?(<!--[\s\S]*?-->\s*)*(<!doctype svg[^>]*>\s*)?<svg[\s>]/i.test(head)) return "image/svg+xml";
   return null;
 }
 
-/** The media type a `Content-Type` header names, lower-cased, without parameters. */
 function mediaType(header: string | null | undefined): string {
   return String(header ?? "").split(";")[0].trim().toLowerCase();
 }
 
-/**
- * Downloads the picture at `url` through the host's policy and returns its
- * bytes and type. Throws `PictureUrlError`.
- *
- * Complexity: O(bytes received), bounded by `maxBytes`.
- *
- * @param {string} url an address `validatePictureUrl` accepted
- * @param {object} [options]
- * @param {ReturnType<typeof resolveRemoteImagePolicy>} [options.policy]
- * @param {typeof fetch} [options.fetchImpl] the network (a test's fake, or a host's)
- * @param {AbortSignal} [options.signal] cancels the download
- * @param {number} [options.maxBytes]
- * @param {(received: number, total: number|null) => void} [options.onProgress]
- * @returns {Promise<{bytes: Uint8Array, mime: string, finalUrl: string}>}
- */
 export interface FetchPictureOptions {
   policy?: RemoteImagePolicy;
   fetchImpl?: typeof fetch;
@@ -217,12 +121,9 @@ export async function fetchPictureFromUrl(url: string, options: FetchPictureOpti
     });
   } catch (err) {
     if (signal?.aborted || (err as { name?: string } | null)?.name === "AbortError") throw new PictureUrlError("aborted");
-    // A CORS refusal and an unreachable host are indistinguishable to a page by
-    // design (the browser will not say which); the sentence names both.
     throw new PictureUrlError("network");
   }
   if (!response?.ok) throw new PictureUrlError("http", { status: response?.status ?? 0 });
-  // The FINAL response's header: a redirect from a picture to a page is a page.
   const declared = mediaType(response.headers?.get?.("content-type"));
   if (!declared.startsWith("image/")) throw new PictureUrlError("notImage");
   const lengthHeader = Number(response.headers?.get?.("content-length"));
@@ -232,13 +133,10 @@ export async function fetchPictureFromUrl(url: string, options: FetchPictureOpti
   if (!bytes.length) throw new PictureUrlError("empty");
   const sniffed = sniffImageType(bytes);
   if (sniffed === null) throw new PictureUrlError("notImage");
-  // The bytes decide the format (a server that says PNG and sends JPEG is
-  // common and harmless); they may not decide that it is an image at all.
   if (!INSERTABLE_IMAGE_TYPES.has(sniffed)) throw new PictureUrlError("unsupported");
   return { bytes, mime: sniffed, finalUrl: response.url || checked.url };
 }
 
-/** Reads `response`'s body as a stream, refusing past `maxBytes`. */
 interface ReadBoundedOptions {
   maxBytes: number;
   total: number | null;
@@ -249,7 +147,6 @@ interface ReadBoundedOptions {
 async function readBounded(response: Response, { maxBytes, total, signal, onProgress }: ReadBoundedOptions): Promise<Uint8Array> {
   const reader = response.body?.getReader?.();
   if (!reader) {
-    // No stream (an old engine, or a fake): one buffered read, still bounded.
     let buffer: Uint8Array;
     try {
       buffer = new Uint8Array(await response.arrayBuffer());

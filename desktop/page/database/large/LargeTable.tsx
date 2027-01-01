@@ -1,10 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The table for large databases (prototype large-tables 1a-1c, 3a-3c, 4a, 4c):
-// rows and columns virtualized (what is on screen plus a screen either side), a sticky header,
-// one frozen column (row number and the primary field), Go to row (Ctrl+G or the count), a
-// position label while dragging the scrollbar, sorting in a worker, and bulk edit.
-
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as Y from "yjs";
 import { ArrowDownToLine, ArrowUpToLine, Pencil, Trash2, X } from "lucide-react";
@@ -17,7 +12,6 @@ import { Ic, type Anchor } from "../ui";
 import { bulkDelete, bulkSet, type BulkRun } from "./bulk";
 import { useSorted, type SortBusy } from "./useSorted";
 
-/** Table and board views switch to the large components at this many rows. */
 export const LARGE_AT = 1000;
 const ROW_REM = 2.5, HEAD_REM = 2.375, NUM_REM = 4.5, CARD_REM = 4.75;
 
@@ -47,7 +41,6 @@ const remPx = () => (typeof document === "undefined" ? 16 : parseFloat(getComput
 const fmt = (n: number) => n.toLocaleString("en-US");
 const INLINE = new Set(["title", "text", "number", "url"]);
 
-/** Header line of a large view: the count (opens Go to row) and the worker's progress. */
 export function countLabel(shown: number, total: number, word = "rows") {
   return shown === total ? `${fmt(total)} ${word}` : `${fmt(shown)} of ${fmt(total)}`;
 }
@@ -96,7 +89,6 @@ export function LargeTable({ ctx, fields, widthOf, value }: LargeProps) {
     if (!el) return;
     const vh = el.clientHeight || 600, vw = el.clientWidth || 1200;
     const screen = Math.max(1, Math.ceil(vh / rowH));
-    // Snap to half screens so most scroll frames re-render nothing.
     const half = Math.max(1, Math.floor(screen / 2));
     const first = Math.floor(Math.max(0, el.scrollTop - headH) / rowH);
     const r0 = Math.max(0, Math.floor((first - screen) / half) * half);
@@ -118,7 +110,6 @@ export function LargeTable({ ctx, fields, widthOf, value }: LargeProps) {
     return () => ro.disconnect();
   }, [measure]);
 
-  /* ---- position label while dragging the scrollbar (1a) or the phone handle (4a) ---- */
   const [drag, setDrag] = useState(false);
   const [scrolling, setScrolling] = useState(false);
   const idle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -149,7 +140,6 @@ export function LargeTable({ ctx, fields, widthOf, value }: LargeProps) {
   const topRow = el ? Math.min(n, Math.floor(Math.max(0, el.scrollTop - headH) / rowH) + 1) : 1;
   const thumbY = el && el.scrollHeight > el.clientHeight ? (el.scrollTop / (el.scrollHeight - el.clientHeight)) * (el.clientHeight - 32) : 0;
 
-  /* ---- Go to row (1b) ---- */
   const [flash, setFlash] = useState<string | null>(null);
   const goTo = (k: number) => {
     const i = Math.max(0, Math.min(n - 1, k - 1));
@@ -162,7 +152,6 @@ export function LargeTable({ ctx, fields, widthOf, value }: LargeProps) {
     requestAnimationFrame(() => sc.current?.querySelector<HTMLElement>(`[data-row="${id}"] [data-focus]`)?.focus({ preventScroll: true }));
   };
 
-  /* ---- selection and bulk edit (3a-3c, 4c) ---- */
   const [sel, setSel] = useState<Set<string>>(new Set());
   const [all, setAll] = useState(false);
   const [selMode, setSelMode] = useState(false);
@@ -225,7 +214,6 @@ export function LargeTable({ ctx, fields, widthOf, value }: LargeProps) {
     }
   };
 
-  /* ---- inline editing of text-like cells ---- */
   const [editing, setEditing] = useState<{ id: string; fid: string } | null>(null);
   const startEdit = (r: DbRow, f: DbField, target: HTMLElement) => {
     if (!edit || COMPUTED_TYPES.includes(f.type)) return;
@@ -299,7 +287,6 @@ export function LargeTable({ ctx, fields, widthOf, value }: LargeProps) {
         tabIndex={0}
         onScroll={onScroll}
         onPointerDown={(e) => {
-          // A press on the scrollbar itself (outside the client area) shows the position label.
           const b = e.currentTarget.getBoundingClientRect();
           if (e.clientX > b.left + e.currentTarget.clientWidth) setDrag(true);
         }}
@@ -393,11 +380,9 @@ const LRow = memo(function LRow(p: LRowProps) {
   const press = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const long = useRef(false);
   if (p.compact) {
-    // Phone: the card list. Long-press starts selecting; then taps toggle (4c).
     const meta = p.cols.filter((f) => f.type === "status" || f.type === "person" || f.type === "date").slice(0, 3);
     return (
       <div className={cls} style={style} role="row" aria-rowindex={i + 2} aria-selected={p.selected} data-row={r.id}>
-        {/* A row needs a cell (axe: aria-required-children); the card fills it. */}
         <div role="gridcell" className="mcdb-lt-cardc">
         <button
           className="mcdb-lt-card"
@@ -409,7 +394,6 @@ const LRow = memo(function LRow(p: LRowProps) {
           onPointerUp={() => clearTimeout(press.current)}
           onPointerLeave={() => clearTimeout(press.current)}
           onClick={(e) => {
-            // The click that ends a long press is not a tap: it would toggle the row it just selected.
             if (long.current) return void (long.current = false);
             if (p.selMode) p.onToggle(i, e);
             else p.onOpen(r.id);
@@ -468,7 +452,6 @@ const LRow = memo(function LRow(p: LRowProps) {
   return (
     <div className={cls} style={style} role="row" aria-rowindex={i + 2} aria-selected={p.selected} data-row={r.id}>
       <div className="mcdb-lt-fz" style={{ width: p.frozenW }}>
-        {/* The row header is a cell; the toggle inside it carries the pressed state (axe: aria-allowed-attr). */}
         <span role="rowheader" className="mcdb-lt-num">
           <button
             className="mcdb-lt-nb"
@@ -515,7 +498,6 @@ function GoTo({ n, onGo, onClose }: { n: number; onGo: (k: number) => void; onCl
   );
 }
 
-/** Set one field to one value on the selected rows (3b). */
 function BulkDialog({ ctx, count, onApply, onClose }: { ctx: LargeCtx; count: number; onApply: (fid: string, v: CellValue) => void; onClose: () => void }) {
   const editable = ctx.db.fields.filter((f) => !COMPUTED_TYPES.includes(f.type) && f.type !== "relation");
   const [fid, setFid] = useState(editable.find((f) => f.type === "status")?.id ?? editable[0]?.id ?? "");

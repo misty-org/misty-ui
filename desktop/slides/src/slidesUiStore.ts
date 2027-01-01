@@ -199,12 +199,10 @@ export interface SlidesUiState {
   sections: SlideSectionEntry[];
   collapsedSections: number[];
 
-  // Views
   viewMode: SlidesViewMode;
   notesPage: NotesPageData | null;
   outlineSlides: OutlineSlideData[];
 
-  // Speaker notes
   notesParagraphs: NotesParagraph[];
   notesCaret: [number, number] | null;
   notesVersion: number;

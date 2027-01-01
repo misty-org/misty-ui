@@ -1,42 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Network access for macros and custom functions, only when the person allows
-// it. The page's half.
-//
-// A script never holds a network primitive. What it calls `fetch` is a stub
-// (`macro.net-stub.js`) that posts `{type:"net", id, asker, request}` here.
-// This module, in order:
-//
-// 1. **Host policy.** Nothing without `canRunMacros`, nothing read-only,
-//    nothing when the host says `canUseNetwork: false`, and only sites on
-//    `networkAllowlist` when the host gives one. A refusal here never prompts.
-// 2. **The address and the request** (`macro.net-policy.js`): https only, no
-//    IP literals or local names, never our own origin or a collaboration
-//    server; GET/HEAD/POST, Accept and Content-Type only, a body up to 1 MB.
-// 3. **Rate**: 60 a minute per workbook.
-// 4. **Consent**, in Excel's shape: a Security Warning message bar and a
-//    Security Notice with Enable and Disable. A grant is for one site, one
-//    workbook and the exact sources that asked (SHA-256, computed here from
-//    the sources this page loaded into the worker — never the worker's word),
-//    and lives on this device only.
-// 5. **The request**, made here with options fixed here: `credentials:
-//    "omit"`, `referrerPolicy: "no-referrer"`, `cache: "no-store"`, `mode:
-//    "cors"`, `redirect: "error"`, 10 s, 4 at once. The page's own CSP applies
-//    to it as to any other request and is not worked around.
-// 6. **The reply**, read as text and cut off at 5 MB while it streams; only
-//    the status and the text go back. The script sees `status`, `ok`,
-//    `text()` and `json()`. It reaches cells only as a function's answer or
-//    through the macro API — never as HTML, script or a formula.
-//
-// ## The document id
-//
-// The design keys a grant by the workbook's document id. That id is not built
-// yet, so this uses the half of the design that needs nothing written into a
-// file: an opened file is the SHA-256 of its bytes, and a workbook that did not
-// come from bytes (new, joined, recovered) gets an id for this tab only. That
-// is narrower than a carried id — a grant does not follow a file through a
-// save, so the person is asked again — and never wider.
-
 import { NET_LIMITS, checkRequest, checkUrl } from "./macro.net-policy";
 import type { CheckRequestResult, RawNetRequest } from "./macro.net-policy";
 import { draw, status, wasm } from "./editor.core";
@@ -93,9 +56,6 @@ interface PendingConsent {
   waiters: Array<(allowed: boolean) => void>;
 }
 
-// ---- Host policy -------------------------------------------------------------
-
-/// Whether a workbook may use the network at all here, and the host's list.
 export function networkPolicy(): NetworkPolicyResult {
   let readOnly = false;
   try { readOnly = !!wasm.session_read_only(); } catch {}
@@ -103,9 +63,6 @@ export function networkPolicy(): NetworkPolicyResult {
   return { ok: true };
 }
 
-// ---- The document id ---------------------------------------------------------
-
-/// Workbook instance → its id (a promise while the digest runs).
 const identities = new Map<string, Promise<string>>();
 
 function currentInstance(): string {
@@ -131,8 +88,6 @@ function randomId(): string {
   return hex(crypto.getRandomValues(new Uint8Array(16)));
 }
 
-/// `openBytes` calls this after a successful open: the workbook now on screen
-/// is these bytes.
 export function noteOpenedBytes(raw: ArrayBuffer | ArrayBufferView | null | undefined): void {
   const instance = currentInstance();
   let bytes: Uint8Array<ArrayBuffer> | null = null;
@@ -145,8 +100,6 @@ export function noteOpenedBytes(raw: ArrayBuffer | ArrayBufferView | null | unde
       bytes = copy;
     }
   } catch { bytes = null; }
-  // Not bytes (or none): this tab's own id, never a digest of nothing that
-  // every such workbook would share.
   if (!bytes || bytes.byteLength === 0) { identities.set(instance, Promise.resolve(`tab:${randomId()}`)); return; }
   identities.set(
     instance,
@@ -154,7 +107,6 @@ export function noteOpenedBytes(raw: ArrayBuffer | ArrayBufferView | null | unde
   );
 }
 
-/// The id a grant for the workbook on screen is kept under.
 export async function documentIdentity(): Promise<string> {
   const instance = currentInstance();
   let id = identities.get(instance);
@@ -165,11 +117,7 @@ export async function documentIdentity(): Promise<string> {
   return id;
 }
 
-// ---- Grants: this device only --------------------------------------------------
-
 const GRANTS_KEY = "misty-sheets.network-grants.v1";
-/// The page's own copy, which is all there is when storage is unavailable
-/// (a private window, blocked site data): grants then last for this page.
 let memoryGrants: StoredGrant[] = [];
 
 function validGrant(g: unknown): g is StoredGrant {
@@ -206,17 +154,12 @@ function addGrant(g: StoredGrant): void {
   writeGrants(list);
 }
 
-/// Editing a source invalidates its grants: drop the grants this workbook holds
-/// for the same asker (`kind`, and the macro's `guid`) under any other hash.
 function pruneGrants(doc: string, kind: string, guid: string | undefined, hash: string): void {
   const list = readGrants();
   const kept = list.filter((g) => !(g.doc === doc && g.kind === kind && (g.guid || "") === (guid || "") && g.hash !== hash));
   if (kept.length !== list.length) writeGrants(kept);
 }
 
-// ---- Rate and concurrency ------------------------------------------------------
-
-/// Document id → timestamps of its requests in the last minute.
 const recent = new Map<string, number[]>();
 let active = 0;
 const queue: Array<() => void> = [];
@@ -241,8 +184,6 @@ function release(): void {
   else active--;
 }
 
-// ---- The request ---------------------------------------------------------------
-
 class NetError extends Error {
   constructor(name: string, message: string) {
     super(message);
@@ -250,8 +191,6 @@ class NetError extends Error {
   }
 }
 
-/// Make the request with the fixed options and read at most 5 MB
-/// of the reply as text. Resolves `{status, text}`; throws `NetError`.
 async function perform(
   url: string,
   req: Extract<CheckRequestResult, { ok: true }>,
@@ -275,9 +214,6 @@ async function perform(
       });
     } catch {
       if (timedOut) throw new NetError("NetworkError", `the site did not answer within ${NET_LIMITS.timeoutMs / 1000} s`);
-      // The browser does not say which: the site refused this page (CORS), the
-      // page's own policy refused the site (CSP), the site redirected, or the
-      // network failed. None of them is worked around.
       throw new NetError("NetworkError", "the request failed (refused by the site or by this page's security policy, redirected, or the network is down)");
     }
     let text = "";
@@ -296,7 +232,6 @@ async function perform(
         if (chunk.done) break;
         total += chunk.value.byteLength;
         if (total > NET_LIMITS.maxResponseBytes) {
-          // Stop reading and stop the transfer: nothing past the cap is kept.
           ctrl.abort();
           try { reader.cancel(); } catch {}
           throw new NetError("NetworkError", "the reply is larger than 5 MB");
@@ -311,16 +246,8 @@ async function perform(
   }
 }
 
-// ---- The clock -------------------------------------------------------------------
-
-/// The longest a call's or a run's clock is stopped for requests in flight, in
-/// total. Waiting for the person to answer the Security Notice is not counted:
-/// that is the person's time, not the script's.
 export const NETWORK_HOLD_CAP_MS = 60_000;
 
-/// A time limit that stops while the script waits on the page: a custom
-/// function has 2 s and a request may take 10, so without this a function
-/// that fetches would be cut off by its own request.
 export class CallClock {
   private onExpire: () => void;
   private timer: ReturnType<typeof setTimeout> | null;
@@ -353,7 +280,6 @@ export class CallClock {
     this.deadline = Date.now() + this.remaining;
     this.timer = setTimeout(() => { if (!this.stopped) this.onExpire(); }, this.remaining);
   }
-  /// `kind` is "consent" or "net".
   hold(kind: "consent" | "net"): () => void {
     if (this.stopped) return () => {};
     if (this.holds === 0 && this.timer !== null) {
@@ -380,18 +306,6 @@ export class CallClock {
   }
 }
 
-// ---- Serving a worker -----------------------------------------------------------
-
-/// Answer a worker's network requests. `ctx`:
-///
-/// * `kind` — `"macro"` or `"functions"`;
-/// * `sources` — `[{guid, name, source}]` this page loaded into the worker;
-/// * `guid` — the macro's, for `"macro"`;
-/// * `label(asker)` — what the Security Notice calls the asker, or `null`
-///   when the asker is not one of `sources` (then nothing is asked);
-/// * `clock()` — the `CallClock` running now, if any.
-///
-/// Returns a function that stops serving.
 export function serveNetwork(worker: Worker, ctx: ServeNetworkContext): () => void {
   let hashPromise: Promise<string> | null = null;
   const hash = (): Promise<string> => (hashPromise ??= sha256(JSON.stringify(
@@ -427,8 +341,6 @@ async function handle(
   ctx: ServeNetworkContext,
   hash: () => Promise<string>,
 ): Promise<{ status: number; text: string }> {
-  // From the moment the request reaches the page the script is waiting on
-  // the page, not running: its clock stops now, not after the checks.
   let release1: (() => void) | null | undefined = ctx.clock()?.hold("consent");
   try {
     const target = await admit(m, ctx, hash);
@@ -450,9 +362,6 @@ async function handle(
   }
 }
 
-/// Everything before the request is made: host policy, the address, the
-/// request's shape, the rate, and the person's answer. Resolves the request
-/// to make; throws `NetworkBlocked`.
 async function admit(
   m: NetWorkerMessage,
   ctx: ServeNetworkContext,
@@ -474,20 +383,14 @@ async function admit(
   if (!hasGrant(doc, target.site, h)) {
     const allowed = await askConsent({ doc, site: target.site, hash: h, kind: ctx.kind, guid: ctx.guid, who });
     if (!allowed) throw blocked(`network access to ${target.site} was disabled`);
-    // The answer took as long as the person did; the policy may have moved.
     const again = networkPolicy();
     if (!again.ok) throw blocked(again.reason);
   }
   return { url: target.url, req };
 }
 
-// ---- Consent: the Security Warning bar and the Security Notice -------------------
-
-/// `grantKey` → `{ ask, waiters: [resolve] }` for prompts not yet answered.
 const pending = new Map<string, PendingConsent>();
-/// Prompts in the order they arrived; the Security Notice shows the first.
 const order: string[] = [];
-/// What the person disabled in this tab, until Enable Content.
 const disabled = new Map<string, NetworkAsk>();
 let noticeOpen = false;
 
@@ -496,7 +399,6 @@ function askConsent(ask: NetworkAsk): Promise<boolean> {
   if (disabled.has(key)) return Promise.resolve(false);
   return new Promise<boolean>((resolve) => {
     const p = pending.get(key);
-    // Asks for the same site, from the same sources, are one prompt.
     if (p) { p.waiters.push(resolve); return; }
     pending.set(key, { ask, waiters: [resolve] });
     order.push(key);
@@ -521,8 +423,6 @@ function answer(key: string, allowed: boolean): void {
   renderBar();
 }
 
-/// Enable Content: everything this tab blocked or is asking about, as named on
-/// the bar.
 function enableAll(): void {
   for (const key of [...order]) answer(key, true);
   let functionsUnblocked = false;
@@ -533,19 +433,12 @@ function enableAll(): void {
   }
   closeNotice();
   renderBar();
-  // A custom function the person disabled answered #VALUE!, and that answer is
-  // cached under the key a fresh call would use. Excel's Enable Content
-  // refreshes what it unblocks, so ask every custom function again; a macro is
-  // simply run again by the person.
   if (functionsUnblocked) {
-    try { wasm.session_refresh_custom_functions(); } catch { /* an older engine: the next recalculation answers */ }
+    try { wasm.session_refresh_custom_functions(); } catch { }
     draw();
   }
 }
 
-/// "The custom function PRICE", "The macro "Fetch rates"" — the asker, as the
-/// Security Notice and the bar name it. Untrusted text: it only ever reaches
-/// the page as a text node.
 function askerPhrase(ask: NetworkAsk): string {
   return ask.kind === "macro" ? `The macro "${ask.who}"` : `The custom function ${ask.who}`;
 }
@@ -614,4 +507,3 @@ export async function openTrustCenter(): Promise<void> {
   }
 }
 
-// ---- Test hooks -----------------------------------------------------------------

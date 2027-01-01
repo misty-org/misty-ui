@@ -1,26 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Painting a `DisplayList` onto the canvas.
-//
-// One picture for every surface. The canvas painted from a per-cell payload and
-// the PNG renderer painted from a `DisplayList`, so every primitive existed
-// twice — once in Rust and once in JavaScript — and a divergence between them
-// was invisible until somebody compared what was on screen to what came out of
-// an export. Charts were the clearest case: `drawPie`, `drawBarChart`,
-// `drawLineChart`, `drawAxes` and `drawLegend` here, against
-// `misty_sheets_layout::chart::push_chart` there, drawing the same picture.
-//
-// What made this defensible to do now rather than in principle: the cost was
-// measured rather than assumed. The row deferred it on the claim that "a naive
-// per-frame serialisation would be slower than what it replaces", and nothing
-// had checked. Laying out and serialising a full viewport is ~178 µs natively,
-// and a real frame across the WebAssembly boundary is ~0.6 ms for 1434 items —
-// about 3.6% of the 16.67 ms a 60 fps frame allows.
-//
-// Deliberately a *painter* and not a renderer: it takes ready-made items and
-// puts them on a context. It decides nothing about layout, which is what keeps
-// the engine the only thing that knows where anything goes.
-
 import { fontStack } from "./editor.paint";
 
 export interface DisplayPoint {
@@ -75,19 +54,6 @@ interface PaintUnits {
   pt: number;
 }
 
-/// Paint every item of a display list onto `ctx`, back to front.
-///
-/// The list arrives in painter's order, so this must not reorder it — a legend
-/// drawn before its wedges would vanish under them.
-///
-/// **A display list is in twips, and a canvas is in pixels.** The two
-/// conversions are not the same and cannot be done with one `ctx.scale`:
-/// geometry is `twips × dpi / 1440`, and a font size is `points × dpi / 72`.
-/// Scaling the context would apply the first to both and render every label at
-/// a fifteenth of its size. `misty-sheets-render` does exactly these two sums —
-/// `twips_to_px` and `font_pt * dpi / 72` — and this matching them is what
-/// makes "the canvas and the PNG draw from the same list" true rather than
-/// approximately true.
 export function paintList(
   ctx: CanvasRenderingContext2D,
   list: DisplayList | null | undefined,
@@ -98,12 +64,6 @@ export function paintList(
   for (const item of list.items) paintItem(ctx, item, u);
 }
 
-/// One item. Unknown kinds are skipped rather than throwing.
-///
-/// A display list is produced by a newer engine than the page may have loaded —
-/// the wasm and the JavaScript are versioned together, but a cached bundle can
-/// straddle a deploy. A primitive nobody here can draw yet is a gap in the
-/// picture; an exception is a blank canvas.
 function paintItem(ctx: CanvasRenderingContext2D, item: unknown, u: PaintUnits): void {
   if (!item || typeof item !== "object") return;
   const rec = item as Record<string, unknown>;
@@ -129,7 +89,6 @@ function polyline(ctx: CanvasRenderingContext2D, v: PolylineItem, u: PaintUnits)
   if (!v.points || v.points.length < 2) return;
   ctx.save();
   ctx.strokeStyle = css(v.color);
-  // A width below one device pixel is a hairline, not an invisible line.
   ctx.lineWidth = Math.max(1, v.width * u.geo);
   ctx.lineJoin = "round";
   ctx.lineCap = "round";
@@ -164,8 +123,6 @@ function wedge(ctx: CanvasRenderingContext2D, v: WedgeItem, u: PaintUnits): void
   ctx.fillStyle = css(v.fill);
   ctx.beginPath();
   if (inner > 0) {
-    // A doughnut: out along the near edge, round the rim, back along the far
-    // edge and round the hole the other way, so the hole is not filled.
     ctx.arc(v.center.x * u.geo, v.center.y * u.geo, r, from, to);
     ctx.arc(v.center.x * u.geo, v.center.y * u.geo, inner, to, from, true);
   } else {
@@ -183,12 +140,9 @@ function text(ctx: CanvasRenderingContext2D, v: TextItem, u: PaintUnits): void {
   ctx.fillStyle = css(v.color);
   const weight = v.bold ? "600 " : "";
   const style = v.italic ? "italic " : "";
-  // Points, not twips: `font_pt * dpi / 72`, the same sum the renderer does.
   ctx.font = `${style}${weight}${(v.fontPt * u.pt).toFixed(2)}px ${fontStack(v.fontName)}`;
   ctx.textBaseline = "middle";
   const r = { x: v.rect.x * u.geo, y: v.rect.y * u.geo, w: v.rect.w * u.geo, h: v.rect.h * u.geo };
-  // The engine gives a *box* and an alignment, not a baseline — so the same
-  // item lands identically wherever it is drawn.
   const y = r.y + r.h / 2;
   if (v.align === "center") {
     ctx.textAlign = "center";
@@ -203,7 +157,6 @@ function text(ctx: CanvasRenderingContext2D, v: TextItem, u: PaintUnits): void {
   ctx.restore();
 }
 
-/// Colours arrive as `RRGGBB` with no `#`, the way the model stores them.
 function css(hex: string | undefined): string {
   if (!hex) return "#000";
   return hex.startsWith("#") ? hex : `#${hex}`;

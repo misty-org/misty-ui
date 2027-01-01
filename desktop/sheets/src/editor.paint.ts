@@ -1,13 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Drawing: the grid, charts, images, collaborator marks and the text
-// measurement they need.
-//
-// Split out of the single `editor.js`. The shared state
-// stays in `editor.js` and is imported here as a live binding: every
-// function below only *reads* it, which is what made the move safe to do
-// without touching a single body.
-
 import { editorSignal } from "./domRoot";
 import { setRootData } from "./rootState";
 import { setSheetsUi } from "./sheetsUiStore";
@@ -180,14 +172,12 @@ export type WithQuadFn = (row: number, col: number, fn: () => void) => void;
 export function imageFor(part: string): HTMLImageElement | false | null {
   const hit = imageCache.get(part);
   if (hit !== undefined) return hit;
-  imageCache.set(part, null); // in flight; do not request it again every frame
+  imageCache.set(part, null);
   let url = "";
   try { url = wasm.session_image_data(part); } catch {}
   if (!url) return null;
   const img = new Image();
   img.onload = () => { imageCache.set(part, img); draw(); };
-  // A part this browser cannot decode stays a blank frame rather than
-  // retrying forever.
   img.onerror = () => imageCache.set(part, false);
   img.src = url;
   return null;
@@ -206,9 +196,6 @@ export function drawImages(): void {
     ctx.beginPath();
     ctx.rect(x0, y0, w, h);
     ctx.clip();
-    // Fitted inside the anchor and centred, keeping the aspect ratio: an
-    // anchor is a frame, and stretching a photograph to fill it is a visible
-    // lie about the file.
     const scale = Math.min(w / img.naturalWidth, h / img.naturalHeight);
     const dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
     ctx.drawImage(img, x0 + (w - dw) / 2, y0 + (h - dh) / 2, dw, dh);
@@ -246,17 +233,8 @@ export function drawChartSelection(): void {
   ctx.restore();
 }
 
-
 export function cellFg(it: CellPaintItem): string {
   if (it.fc) return "#" + it.fc;
-  // A cell's own fill came from the *file*, so it is the same colour in either
-  // theme — while `colors.fg` follows the theme. Reading the ink off the theme
-  // therefore put near-white text on an authored pale fill the moment dark mode
-  // was switched on, and the cell's contents disappeared. The fill is what the
-  // text actually sits on, so that is what it has to contrast against.
-  //
-  // An explicit font colour above still wins: that pairing is the author's, and
-  // second-guessing it would repaint somebody's deliberate formatting.
   if (it.bg) return contrastInk(it.bg);
   return tableTextAt(it.r, it.c) || colors.fg;
 }
@@ -266,15 +244,11 @@ export function neededRowHeight(it: CellPaintItem, colWidth: number): number | n
   const hit = heightMemo.get(key);
   if (hit !== undefined) return hit;
   const value = measureRowHeight(it, colWidth);
-  // Bounded so a sheet of entirely distinct strings cannot grow it without end.
   if (heightMemo.size < 50000) heightMemo.set(key, value);
   return value;
 }
 
 export function measureRowHeight(it: CellPaintItem, colWidth: number): number | null {
-  // Rotated text needs vertical room, or it is clipped to a 20 px row and the
-  // rotation achieves nothing. Height is the text's own length projected onto
-  // the vertical axis; stacked text is one glyph per line.
   if (it.rot) {
     ctx.font = cellFont(it);
     let needed: number;
@@ -285,26 +259,14 @@ export function measureRowHeight(it: CellPaintItem, colWidth: number): number | 
       needed = Math.abs(Math.sin((deg * Math.PI) / 180)) * textWidth(ctx.font, String(it.t))
         + cellPx(it) + 6;
     }
-    return Math.min(needed, 409); // Excel's row-height ceiling
+    return Math.min(needed, 409);
   }
   if (it.w) {
-    // Explicit newlines split first, then each segment wraps: a hard break is a
-    // break whether or not the text after it would have fitted.
     const lines = String(it.t)
       .split("\n")
       .flatMap((seg) => wrapLines({ ...it, t: seg }, colWidth - 8));
     return lines.length * cellLineH(it) + 6;
   }
-  // A line break without Wrap Text does not make a row taller: Excel shows such
-  // a cell on one line (the break draws as nothing) and keeps the row's height.
-  // A break shows as a break only when Wrap Text is on — which is why Alt+Enter
-  // turns it on — and that case is the `it.w` branch above. Counting it here
-  // grew rows the sheet-wide growth map never counted, so a row's height
-  // depended on whether this cell was on screen (the owner's recording,
-  // 2026-10-17).
-  // A tall font grows its row by the font's own box plus Excel's leading; at the
-  // 11 pt default this comes to exactly the default row height, so an ordinary
-  // styled row is left alone instead of being inflated by 25%.
   if (it.fs) return cellPx(it) + 5;
   return null;
 }
@@ -312,7 +274,6 @@ export function measureRowHeight(it: CellPaintItem, colWidth: number): number | 
 export function growthBefore(row: number): number {
   syncGrowth();
   if (!growthRows.length) return 0;
-  // How many grown rows sit strictly above `row`.
   let lo = 0, hi = growthRows.length;
   while (lo < hi) {
     const mid = (lo + hi) >> 1;
@@ -321,9 +282,6 @@ export function growthBefore(row: number): number {
   return growthPrefix[lo];
 }
 
-/// The CSS font stack for a family, with the CJK faces for `region` (`jp`,
-/// `sc`, `tc`, `kr`) leading the East Asian fallback, or the default region's
-/// when `region` is empty.
 export function fontStack(fn: string | undefined, region = ""): string {
   const key = (fn || "") + "\u0000" + region;
   let s = _fontStackCache.get(key);
@@ -340,25 +298,11 @@ export function cellFont(it: Partial<CellPaintItem>): string {
   const weight = it.b ? "600 " : "";
   const slant = it.i ? "italic " : "";
   const text = it.t == null ? "" : String(it.t);
-  // East Asian text picks the region its Han characters are drawn in — the
-  // font's own, or kana/hangul in the text, or the default — so the stack
-  // puts that region's face first.
   const region = hasCjk(text) ? cjkRegion(it.fn, text) : "";
   const font = `${slant}${weight}${cellPx(it)}px ${fontStack(it.fn, region)}`;
   if (region) requestCjkLoad(font, text);
   return font;
 }
-
-// ---------------------------------------------------------------------------
-// Japanese, Chinese and Korean faces
-//
-// The faces are WOFF2 slices under `fonts/cjk/`, a few hundred characters
-// each, never in the WebAssembly binary. The manifest says which characters
-// each slice holds; every slice is registered as a `FontFace` with that
-// `unicode-range`, which downloads nothing — the browser fetches a slice only
-// when text in its range is drawn or measured. The same files are handed to
-// the engine before a PDF export (`ensureExportFonts`).
-// ---------------------------------------------------------------------------
 
 const CJK_RE = /[ᄀ-ᇿ⺀-⿟⿰-〿぀-鿿ꥠ-꥿가-퟿豈-﫿︐-︟︰-﹏＀-￯]|[\u{1f200}-\u{1f2ff}\u{20000}-\u{3134f}]/u;
 const CJK_BASE = new URL(/* @vite-ignore */ "../../office-fonts/cjk/", import.meta.url);
@@ -371,7 +315,6 @@ const cjkAsked = new Set<string>();
 const cjkSlicesRegistered = new Set<string>();
 const cjkRangeIndex = new Map<string, [number, number, number][]>();
 
-/// Whether `text` has a character the CJK faces draw.
 export function hasCjk(text: string): boolean {
   return CJK_RE.test(text);
 }
@@ -387,9 +330,6 @@ function cjkRegion(fn: string | undefined, text: string): string {
   return r;
 }
 
-/// The slice manifest, fetched once. `null` when the deployment does not ship
-/// the slices — the editor then draws CJK with the viewer's own fonts, as it
-/// did before, and an export names what it could not draw.
 export function loadCjkManifest(): Promise<CjkManifest | null> {
   const from = (base: string | URL): Promise<CjkManifest | null> => fetch(new URL("manifest.json", base))
     .then((r) => (r.ok ? (r.json() as Promise<CjkManifest>) : null))
@@ -404,9 +344,6 @@ function sliceUrl(manifest: CjkManifest, key: string, index: number): URL {
   return new URL(`${variant}/${String(index).padStart(3, "0")}.woff2${sha ? `?h=${sha}` : ""}`, cjkBase);
 }
 
-/// Register every slice as a `FontFace` (no downloads), once. Resolves when
-/// they are registered, so a caller can then ask the browser to load the ones
-/// some text needs.
 export function ensureCjkFaces(): Promise<boolean> {
   cjkReady ??= loadCjkManifest().then((m) => {
     if (!m || typeof FontFace === "undefined") return false;
@@ -428,14 +365,6 @@ export function ensureCjkFaces(): Promise<boolean> {
   return cjkReady;
 }
 
-/// `font` narrowed to the one CJK family its stack leads the East Asian
-/// fallback with — the face that draws this text.
-///
-/// `document.fonts.load()` and `.check()` consider **every** family in a font
-/// string whose ranges meet the text, so asking with the whole stack fetched
-/// the slice of all four regions for each character: 85 slices for the
-/// fixture's twelve cells, where one region's are needed. Measured, not
-/// assumed — the browser gate counts the requests.
 function cjkLoadFont(font: string): string {
   const at = font.indexOf('"Misty Sheets CJK ');
   if (at < 0) return font;
@@ -445,8 +374,6 @@ function cjkLoadFont(font: string): string {
   return `${head}${size} ${font.slice(at, end + 1)}`;
 }
 
-/// Ask the browser to load the slices `text` needs in `font`. Deduplicated; the
-/// redraw happens on `loadingdone`, below.
 function requestCjkLoad(font: string, text: string): void {
   const key = font + "\u0000" + text;
   if (cjkAsked.has(key)) return;
@@ -455,24 +382,17 @@ function requestCjkLoad(font: string, text: string): void {
   void ensureCjkFaces().then((ok) => (ok ? document.fonts.load(cjkLoadFont(font), text) : undefined)).catch(() => {});
 }
 
-/// Wait until the faces `text` needs in `font` are loaded. For autofit, which
-/// must measure with the face that will draw the text, not its stand-in.
 export async function cjkFontsLoaded(font: string, text: string): Promise<void> {
   if (!(await ensureCjkFaces())) return;
   try { await document.fonts.load(cjkLoadFont(font), text); } catch {}
 }
 
-/// Whether `font` can measure `text` with its real faces right now. False
-/// until the slices are registered at all: before that the browser has no
-/// face to wait for and would answer "ready" about a stand-in.
 export function cjkFontsReady(font: string, text: string): boolean {
   if (!hasCjk(text)) return true;
   if (!cjkFacesAdded) return false;
   try { return document.fonts.check(cjkLoadFont(font), text); } catch { return true; }
 }
 
-// A slice arriving changes how wide text is: every cached width and height is
-// stale, and the grid is redrawn with the real glyphs.
 export function initPaintFontListener(): void {
   if (typeof document !== "undefined" && document.fonts?.addEventListener) {
     document.fonts.addEventListener("loadingdone", () => {
@@ -506,13 +426,6 @@ function sliceFor(manifest: CjkManifest, region: string, cp: number): number {
   return hit && cp <= hit[1] ? hit[2] : -1;
 }
 
-/// Hand the engine the slices a PDF of `sheet` needs.
-///
-/// The engine names what it wants — per character, the variant meant for it
-/// and where to look next — this fetches the slice of the first variant whose
-/// ranges hold it, registers it, and asks again until nothing new is wanted.
-/// A slice that fails to arrive is not fatal: the export names the
-/// characters it could not draw in its report. Returns how many were fetched.
 export async function ensureExportFonts(sheet: number): Promise<number> {
   const m = await loadCjkManifest();
   if (!m) return 0;
@@ -564,8 +477,6 @@ export function runFont(it: CellPaintItem, run: CellRun): string {
     b: run.b ?? it.b,
     i: run.i ?? it.i,
     fn: run.fn ?? it.fn,
-    // Superscript and subscript are drawn smaller, as every renderer does;
-    // the format states the position, not the size.
     fs: run.fs ?? it.fs,
   };
   const px = run.va ? Math.max(7, cellPx(merged) * 0.72) : cellPx(merged);
@@ -595,8 +506,6 @@ export function drawRuns(it: CellPaintItem, x: number, y: number): number {
   for (const run of it.runs ?? []) {
     ctx.font = runFont(it, run);
     ctx.fillStyle = run.fc ? "#" + run.fc : (cellFg(it));
-    // Superscript rides above the baseline, subscript below it. The offsets
-    // are fractions of the cell's size so they track a resized font.
     const shift = run.va === "superscript" ? -cellPx(it) * 0.32
       : run.va === "subscript" ? cellPx(it) * 0.18
       : 0;
@@ -622,8 +531,6 @@ export function textY(it: CellPaintItem, yTop: number, h: number, lineH: number)
 }
 
 export function wrapLines(it: CellPaintItem, maxW: number): string[] {
-  // An explicit line break (Alt+Enter) is a hard break: wrap each of its
-  // segments separately rather than letting \s+ swallow it as a space.
   const text = String(it.t);
   if (text.includes("\n")) {
     return text.split("\n").flatMap((seg) => wrapLines({ ...it, t: seg }, maxW));
@@ -651,7 +558,7 @@ export function wrapLines(it: CellPaintItem, maxW: number): string[] {
 export function borderWidth(style: string): number {
   if (style === "thick" || style === "double") return 2;
   if (style === "medium" || style === "mediumDashed") return 1.5;
-  return 1; // thin, hair, dashed, dotted, …
+  return 1;
 }
 
 export function drawEdge(
@@ -668,9 +575,6 @@ export function drawEdge(
   const width = borderWidth(style);
   ctx.strokeStyle = color ? "#" + color : colors.fg;
   ctx.setLineDash(style === "dashed" || style === "mediumDashed" ? [4, 2] : style === "dotted" ? [1, 2] : []);
-  // A double border is two thin parallel lines, not one thick one — drawing it
-  // heavy makes it indistinguishable from `thick`, which is the very thing it
-  // is chosen over for a totals rule. Offset perpendicular to the edge.
   if (style === "double") {
     ctx.lineWidth = 1;
     const vertical = Math.abs(x1 - x0) < Math.abs(y1 - y0);
@@ -686,7 +590,6 @@ export function drawEdge(
     return;
   }
   ctx.lineWidth = width;
-  // A 1px line lands crisply on a half-pixel; wider lines centre on the edge.
   const off = width === 1 ? 0.5 : 0;
   ctx.beginPath();
   ctx.moveTo(Math.floor(x0) + off, Math.floor(y0) + off);
@@ -720,36 +623,10 @@ export function drawFreezeHandles(): void {
   ctx.restore();
 }
 
-/// Where a dragged band of columns or rows would land.
-///
-/// A reorder without an indicator is a gesture the user performs blind: they
-/// let go and find out. The line is drawn at the *boundary* the band drops
-/// before, in pre-move coordinates, because that is the boundary they can
-/// currently see — the same coordinate space the drop itself uses.
-/// `ctx.measureText`, remembered.
-///
-/// Text measurement was 17% of frame time on its own, because every visible
-/// label was measured again on **every frame** — the same strings, the same
-/// fonts, at 60 frames a second. Scrolling down thirty rows and back up
-/// re-measured 17 160 times what it had already measured.
-///
-/// The font string fully determines the metric, so it is the whole key
-/// alongside the text: `measureText` reports CSS pixels and ignores the canvas
-/// transform, so the `setTransform(dpr * zoom, …)` in `resize()` cannot stale
-/// an entry. A `\u0000` separator, because it cannot occur in a font string
-/// and so cannot let two different pairs collide on one key.
-///
-/// Bounded, and cleared wholesale rather than evicted one at a time: this is a
-/// frame-path cache where a miss costs one `measureText`, and an LRU's
-/// bookkeeping on every hit would cost more than it saves.
 const TEXT_WIDTH_CAP = 100_000;
 const textWidthCache = new Map<string, number>();
 export const textWidthStats = { hits: 0, misses: 0 };
 
-/// The width of `text` in `font`, measured once.
-///
-/// Sets `ctx.font` itself on a miss, so a caller cannot get a width for a font
-/// the context is not actually using.
 export function textWidth(font: string, text: string): number {
   const key = font + "\u0000" + text;
   const held = textWidthCache.get(key);
@@ -765,18 +642,6 @@ export function textWidth(font: string, text: string): number {
   return w;
 }
 
-/// A General number shortened to fit `room` pixels, or `null` when nothing
-/// does and the cell shows `#####`.
-///
-/// Excel's General rounds decimals or goes scientific to fit the column; only
-/// the number that cannot be shortened at all is hashed. The rule itself is the
-/// engine's (`general_fit`, counted in characters); this only finds the longest
-/// character budget whose result measures inside the cell. Narrow glyphs
-/// (`.`, `-`) mean a budget can fit more characters than digits, so it walks
-/// down from the full length rather than dividing by a digit width.
-///
-/// Called only for a number that already overflowed, and memoised on what
-/// decides the answer, so a column of them costs a lookup per frame.
 const GENERAL_FIT_CAP = 20_000;
 const generalFitCache = new Map<string, string | null>();
 export function fitGeneral(font: string, value: number, text: string, room: number): string | null {
@@ -790,7 +655,6 @@ export function fitGeneral(font: string, value: number, text: string, room: numb
     try { s = wasm.general_fit(value, n); } catch { break; }
     if (!s) break;
     if (textWidth(font, s) <= room) { found = s; break; }
-    // The engine may return something shorter than asked; skip to it.
     n = Math.min(n, s.length);
   }
   if (generalFitCache.size >= GENERAL_FIT_CAP) generalFitCache.clear();
@@ -806,8 +670,6 @@ export function drawMoveDropIndicator(v: PaintViewport): void {
   ctx.lineWidth = 3;
   ctx.beginPath();
   if (d.axis === "col") {
-    // `colXAt` is undefined past the drawn range, so a drop beyond the last
-    // drawn column pins to the right edge rather than vanishing.
     const x = colXAt(d.before) ?? v.w;
     ctx.moveTo(x, 0);
     ctx.lineTo(x, v.h);
@@ -820,45 +682,18 @@ export function drawMoveDropIndicator(v: PaintViewport): void {
   ctx.restore();
 }
 
-/// What the last frame actually lifted; null when it lifted nothing.
-
-/// The band the user is dragging, lifted off the sheet and tracking the pointer.
-///
-/// The drop line above says *where* the band would land; on its own it never
-/// said *what* was moving. The dragged column looked exactly as it had, so the
-/// gesture was legible only to somebody who already knew what they had grabbed.
-/// Excel and Sheets both answer that the same way — the band becomes a
-/// translucent floating copy and the source reads as vacated — and this is that.
-///
-/// **The copy costs one `drawImage` and measures nothing.** The band has
-/// already been painted this frame, so the ghost is those pixels copied from
-/// the canvas onto itself rather than a second pass over cells, fills and text.
-/// That matters: a reorder redraws on every pointer move, so a ghost that
-/// re-rendered the band would roughly double the cost of the most redraw-heavy
-/// gesture in the editor. It also fetches nothing from the engine — the frame
-/// window is exactly the one the frame would have had anyway.
-///
-/// Source coordinates for `drawImage` are **backing-store** pixels: the current
-/// transform applies to the destination and not to them, so they are scaled by
-/// the transform's own factors (`dpr * zoom`) rather than assumed to be 1:1.
 export function drawMoveGhost(v: PaintViewport): void {
   const d = state.moveDrag;
-  // No pointer yet: the grab is armed but the pointer has not moved, and a
-  // ghost sitting exactly on its source is just a blurrier sheet.
   if (!d || d.px === undefined || d.px0 === undefined) return;
   const src = d.axis === "col"
     ? { ...spanX(d.at, d.at + d.count - 1, v), y: 0, h: v.h }
     : { ...spanY(d.at, d.at + d.count - 1, v), x: 0, w: v.w };
-  // Scrolled off, or collapsed to nothing: there are no pixels to lift.
   if (!(src.w > 1) || !(src.h > 1)) return;
   const dx = d.axis === "col" ? d.px - d.px0 : 0;
   const dy = d.axis === "row" ? (d.py ?? 0) - (d.py0 ?? 0) : 0;
 
   const m = ctx.getTransform();
   const kx = m.a || 1, ky = m.d || 1;
-  // Clamped to the bitmap: a source rectangle that runs past the edge draws
-  // nothing at all in some browsers rather than clipping, which would make the
-  // ghost vanish at the right-hand end of the sheet.
   const bw = Math.max(0, Math.min(src.w * kx, canvas.width - src.x * kx));
   const bh = Math.max(0, Math.min(src.h * ky, canvas.height - src.y * ky));
   if (bw < 1 || bh < 1) return;
@@ -873,16 +708,6 @@ export function drawMoveGhost(v: PaintViewport): void {
   );
   ctx.restore();
 
-  // The source, washed out so it reads as vacated rather than merely selected.
-  // A scrim of the *page background* does that in either theme, where a fixed
-  // white or black would only work in one.
-  //
-  // **The ghost is excluded by a clip, not by filling the two rectangles
-  // `evenodd`.** `evenodd` over {source, ghost} leaves out only where they
-  // *overlap* — so it spared the ghost on a short drag and, once the pointer
-  // had travelled more than a band's width, filled the ghost too: the copy was
-  // washed back towards the page colour and the lifted header read as plain.
-  // A clip of "everything but the ghost" excludes it at any distance.
   ctx.save();
   ctx.beginPath();
   ctx.rect(-1e6, -1e6, 2e6, 2e6);
@@ -893,14 +718,11 @@ export function drawMoveGhost(v: PaintViewport): void {
   ctx.fillRect(src.x, src.y, src.w, src.h);
   ctx.restore();
 
-  // An accent edge on the ghost, so it reads as one lifted object even where
-  // the band it copied is mostly empty cells.
   ctx.save();
   ctx.strokeStyle = colors.accent || "#2563eb";
   ctx.lineWidth = 1.5;
   ctx.strokeRect(src.x + dx + 0.75, src.y + dy + 0.75, src.w - 1.5, src.h - 1.5);
   ctx.restore();
-
 }
 
 export function drawFreezeDividers(v: PaintViewport): void {
@@ -962,22 +784,6 @@ export function tintColor(hex: string, tint: number): string {
   return ch.map((c) => Math.round(c).toString(16).padStart(2, "0")).join("").toUpperCase();
 }
 
-/// The outer border of every table on the sheet.
-///
-/// The engine resolves a border colour for each table's style and nothing drew
-/// it: header fill, band fill and body fill were all painted, and the boundary
-/// was not, so a table read as a few shaded rows rather than as an object. The
-/// rule under the header row *was* drawn — it is what a Light style has instead
-/// of a header fill — which is why this looked done.
-///
-/// Drawn after the fills and the text, and before the cell borders the file
-/// itself carries: a border the author put on a cell is theirs and wins.
-///
-/// **Bounded by the viewport, not by the table.** A table can be a hundred
-/// thousand rows long, so the edges are walked over the *drawn* rows and
-/// columns and intersected with the table — the same reason the frame fetches
-/// only what it can show. An edge that is off screen contributes nothing to
-/// walk over.
 export function drawTableOutlines(
   withQuad: WithQuadFn,
   tables: TableOutline[],
@@ -1020,15 +826,6 @@ export function drawTableOutlines(
   }
 }
 
-/// The width a filter arrow reserves at the right-hand end of its header cell.
-///
-/// The glyph is 12px and sits 4px in from the cell's right edge, so it owns the
-/// last 16px; the remaining 2 is the gap that keeps a label from touching it.
-/// Not more than that: on a 64px column every pixel reserved here is a pixel of
-/// header label thrown away, and `Region` is already wider than what is left.
-/// Exported because the *text* pass has to know it too — the two used to
-/// disagree silently, and a label drawn under its own control is what that
-/// disagreement looks like.
 export const FILTER_ARROW_W = 18;
 
 export function drawFilterRegion(withQuad: WithQuadFn, filterInfo: FilterRegionInfo): void {
@@ -1036,8 +833,6 @@ export function drawFilterRegion(withQuad: WithQuadFn, filterInfo: FilterRegionI
   const y = rowYAt(row);
   if (y === undefined) return;
   const ch = rowHAt(row);
-  // Header fills, so the glyph can be drawn in whatever contrasts with the cell
-  // it sits on — a header is usually filled, and the fill can be any colour.
   const fillOf = new Map<number, string>();
   for (const it of geoItems) if (it.r === row && it.bg) fillOf.set(it.c, it.bg);
 
@@ -1045,21 +840,6 @@ export function drawFilterRegion(withQuad: WithQuadFn, filterInfo: FilterRegionI
     const x = colXAt(col);
     if (x === undefined) continue;
     const cw = colWAt(col);
-    // **The label makes room for the arrow; the arrow does not stand aside.**
-    //
-    // This used to skip any column under 22px, under a comment claiming it was
-    // keeping the glyph off the label. It never measured a label in its life —
-    // and on every column *wider* than 22px, which is nearly all of them, the
-    // label was drawn against the full cell width and the arrow was then put on
-    // top of it: `Revenue` in a 64px column rendered as `Revenu` with the arrow
-    // over the last letter. Neither Excel nor Sheets drops the control on a
-    // narrow column, and they are right — a header you cannot filter is worse
-    // than one you cannot read in full. The text pass reserves
-    // `FILTER_ARROW_W` for this in a filter range's header row, so the two no
-    // longer draw in the same place.
-    //
-    // The floor that remains is about the *glyph*: below it there is no room
-    // for a 12px shape and 4px of margin at all.
     if (cw < 18) continue;
     const size = 12;
     const bx = Math.round(x + cw - size - 4), by = Math.round(y + (ch - size) / 2);
@@ -1067,19 +847,11 @@ export function drawFilterRegion(withQuad: WithQuadFn, filterInfo: FilterRegionI
     const ink = contrastInk(fillOf.get(col));
     withQuad(row, col, () => {
       ctx.save();
-      // Following Sheets: an inverted triangle while the column is merely
-      // filterable, a funnel once a rule is on it — the shape carries the state,
-      // so it survives being small and needs no colour cue.
-      //
-      // Both are filled. A 1px outline at this size renders muddy once the
-      // canvas transform (dpr x zoom) puts its edges off-pixel; a solid shape
-      // stays crisp at any scale.
       const mx = bx + size / 2, my = by + size / 2;
       ctx.fillStyle = ink;
       ctx.globalAlpha = active ? 1 : 0.75;
       ctx.beginPath();
       if (active) {
-        // Symmetric funnel: flat top, sides converging to a straight stem.
         ctx.moveTo(mx - 5, my - 4.5);
         ctx.lineTo(mx + 5, my - 4.5);
         ctx.lineTo(mx + 1.6, my - 0.6);
@@ -1125,8 +897,6 @@ export function drawTraceArrows(withQuad: WithQuadFn): void {
     const y1 = (rowYAt(b.r1) ?? y) + rowHAt(b.r1);
     withQuad(b.r0, b.c0, () => {
       ctx.strokeRect(x + 0.5, y + 0.5, x1 - x - 1, y1 - y - 1);
-      // Arrow from the block's centre to the traced cell, or the other way for
-      // dependents — the direction *is* the information.
       const bcx = (x + x1) / 2, bcy = (y + y1) / 2;
       const [fx, fy, txx, tyy] = traceMode === "dep"
         ? [tcx, tcy, bcx, bcy]
@@ -1180,17 +950,6 @@ export function paintRefTokens(): void {
   mirror.scrollTop = surface.scrollTop;
 }
 
-/// **What the user chose**, which is not the same as what is on screen.
-///
-/// `mistySheetsThemeHost.dataset.theme` is absent for two different reasons — "Auto",
-/// and "Light" on a build that has not been asked yet — so it cannot answer
-/// this. `View ▸ Theme` ticks the chosen option, and a tick that reads the
-/// *rendered* theme would put the mark on Light whenever the operating system
-/// was light, in a window whose setting is Auto.
-///
-/// Held here rather than read back from `localStorage` on every menu open: the
-/// storage is where the choice survives a reload, and this is where it lives
-/// while the page is up. They are set together, one line apart, below.
 let themeChoice: string | null = null;
 
 export function currentTheme(): string {

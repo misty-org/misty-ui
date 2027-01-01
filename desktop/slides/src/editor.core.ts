@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The editor core: its state, the engine client, and the commands it registers.
-
 import { register, run, all as allCommands } from "./commands";
 import { queueSync, openBackstage, setContextual } from "./chromeBridge";
 import { TEMPLATES } from "./slidesMenus";
@@ -165,7 +163,6 @@ function startWorker(): void {
   worker = w;
 }
 
-/** Spawns the Slides render worker early so the WebAssembly engine compiles off the main thread. */
 export function warmSlidesEngine(): void {
   startWorker();
 }
@@ -349,7 +346,7 @@ export function exportPng(): Promise<void> {
 
 function setTheme(v: string): void {
   setRootData("html", "theme", v === "auto" ? null : v);
-  try { localStorage.setItem("misty.slides.theme", v); } catch { /* private mode */ }
+  try { localStorage.setItem("misty.slides.theme", v); } catch { }
 }
 
 function registerCommands(): void {
@@ -501,7 +498,7 @@ export async function bootCoreEditor(root: SlidesRoot, host: SlidesHost): Promis
   try {
     const t = localStorage.getItem("misty.slides.theme");
     if (t && t !== "auto") setRootData("html", "theme", t);
-  } catch { /* private mode */ }
+  } catch { }
   selection.init();
   build.init();
   shapes.init();

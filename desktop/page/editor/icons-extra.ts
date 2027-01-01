@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Icons that never show at first paint: menus, toolbars, the slash menu, the
-// gutter, templates, the gallery and the icon picker. Loaded on demand by
-// icons.tsx (App fetches them right after first paint) so they stay out of the
-// initial bundle.
 import {
   AlignCenter, AlignLeft, AlignRight, ArrowDown, BetweenHorizontalEnd, BetweenHorizontalStart, BetweenVerticalEnd,
   BetweenVerticalStart, Columns3, Command, Pencil, Rows2, Unlink, ArrowLeft, ArrowRight, ArrowUp, AtSign, BadgeCheck, Bell, Bold, BookMarked, BookOpen,
@@ -21,17 +17,13 @@ import {
 } from "lucide-react";
 
 export const EXTRA: Record<string, LucideIcon> = {
-  // Also registered by the atom block views (atomviews.tsx); here for menus that may open first.
   "file-archive": FileArchive, "file-audio": FileAudio, "file-code": FileCode, "file-image": FileImage, "file-video": FileVideo,
   "file-spreadsheet": FileSpreadsheet, "image-plus": ImagePlus, "circle-play": CirclePlay, "maximize-2": Maximize2,
   paperclip: Paperclip, "link-2": Link2, globe: Globe,
-  // The top bar's Graph button and menu item.
   graph: Share2,
-  // Insert menu.
   "file-search": FileSearch,
   "chart-column": ChartColumn,
   radio: Radio, pilcrow: Pilcrow, kanban: Kanban, heading: Heading, "columns-4": Columns4, "panel-left": PanelLeft, boxes: Boxes, split: Split, "app-window": AppWindow,
-  // Diagram import report.
   "corner-down-right": CornerDownRight, "file-stack": FileStack, "file-x": FileX, "image-off": ImageOff, puzzle: Puzzle, "square-dashed": SquareDashed, "building-2": Building2,
   "align-center": AlignCenter, "align-left": AlignLeft, "align-right": AlignRight,
   "between-horizontal-end": BetweenHorizontalEnd, "between-horizontal-start": BetweenHorizontalStart,

@@ -134,7 +134,7 @@ function recent(): ShapeCatalogItem[] {
 
 function remember(item: ShapeCatalogItem): void {
   const list = [item, ...recent().filter((i) => !(i.prst === item.prst && i.name === item.name))].slice(0, RECENT_MAX);
-  try { localStorage.setItem(RECENT_KEY, JSON.stringify(list.map(({ prst, name, ends }) => ({ prst, name, ends: (ends ?? 0) | 0 })))); } catch { /* private mode */ }
+  try { localStorage.setItem(RECENT_KEY, JSON.stringify(list.map(({ prst, name, ends }) => ({ prst, name, ends: (ends ?? 0) | 0 })))); } catch { }
 }
 
 async function gallery(): Promise<void> {
@@ -398,7 +398,7 @@ async function pump(): Promise<void> {
     void pump();
   } else if (g.ending) {
     gesture = null;
-    try { await call("edit_break_typing", []); } catch { /* nothing to end */ }
+    try { await call("edit_break_typing", []); } catch { }
     await slides.redrawSlide(g.index);
     changed();
   }

@@ -1,16 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The Picture Format tab: shown while a picture is selected, as
-// PowerPoint's contextual tab. Crop puts black crop handles on the picture's sides
-// and corners; dragging one cuts that side (or pads it, past the edge) and moves the
-// frame with it, so what stays visible stays where it was. Enter, Esc, Crop again or
-// a press elsewhere ends cropping. Reset Picture and Reset Picture & Size, and the
-// basic Picture Styles, apply on one click.
-//
-// Every verb is a registered command and every change one engine op with its inverse
-// (`misty-slides-wasm` `picture.rs`), so Undo and Redo are the shared ones. Nothing
-// here reads a document string.
-
 import { register } from "./commands";
 import { state, request, status } from "./editor.core";
 import { queueSync, selectTab } from "./chromeBridge";
@@ -53,14 +42,13 @@ interface CropDrag {
 
 const errMsg = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
-const PICTURE = 1024;            // `ShapeBox::PICTURE`
-const MAX_CROP = 99000;          // `misty-slides-wasm` `MAX_CROP`
-const MAX_PAD = 1000000;         // `MAX_PAD`
-// The crop handles: [x, y] of the side or corner, 0 left/top, 1 right/bottom.
+const PICTURE = 1024;
+const MAX_CROP = 99000;
+const MAX_PAD = 1000000;
 const HANDLES: readonly [number, number][] = [[0, 0], [0.5, 0], [1, 0], [1, 0.5], [1, 1], [0.5, 1], [0, 1], [0, 0.5]];
 
-let sel: PictureSelection | null = null;  // the selected shape, as the selection paints it
-let cropping: CropState | null = null;    // { index, node, crop: [l,t,r,b], box }
+let sel: PictureSelection | null = null;
+let cropping: CropState | null = null;
 let drag: CropDrag | null = null;
 let layer: HTMLDivElement | null = null;
 let wasPicture = false;
@@ -86,8 +74,6 @@ async function edit(what: string, fn: string, args: unknown[]): Promise<void> {
     errorDialog(`Misty Slides could not change that picture: ${what.toLowerCase()}.`, errMsg(e));
   }
 }
-
-/* ── Crop ───────────────────────────────────────────────────────────────── */
 
 function cropLayer(): HTMLDivElement {
   if (!layer || !layer.isConnected) {
@@ -145,8 +131,6 @@ function endCrop(): void {
   queueSync();
 }
 
-/// The crop and frame after moving handle `i` by `dx`, `dy` EMU from `c`, `b`. The
-/// whole image's size is what the frame shows over what the crop keeps.
 function cropped(c: number[], b: CropBox, i: number, dx: number, dy: number): { crop: number[]; box: CropBox } {
   const [hx, hy] = HANDLES[i];
   let [l, t, r, bt] = c;
@@ -177,8 +161,6 @@ function startDrag(e: PointerEvent, i: number): void {
   if (e.button !== 0 || !cropping) return;
   e.preventDefault();
   e.stopPropagation();
-  // The handles are drawn again on every move, so the gesture is followed on the
-  // document rather than on the handle it started on.
   drag = { i, start: [e.clientX, e.clientY], box: { ...cropping.box }, crop: cropping.crop.slice() };
   const move = (ev: PointerEvent) => {
     if (!cropping || !drag) return;
@@ -212,16 +194,11 @@ function startDrag(e: PointerEvent, i: number): void {
   document.addEventListener("pointerup", up, { signal: editorSignal() });
 }
 
-/* ── The tab ────────────────────────────────────────────────────────────── */
-
 function onSelection(s: PictureSelection | null): void {
   sel = s;
   const isPic = pictureSelected();
   if (cropping && (!s || s.node !== cropping.node)) endCrop();
-  // The selection paints again when the slide frame changes size (a zoom, a pane
-  // opening): the crop handles are in pixels, so they follow it.
   else if (cropping && !drag) paintCrop();
-  // As PowerPoint opens Picture Format when a picture is picked.
   if (isPic && !wasPicture) requestAnimationFrame(() => requestAnimationFrame(() => selectTab("picture-format")));
   wasPicture = isPic;
   queueSync();

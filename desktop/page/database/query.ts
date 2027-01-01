@@ -5,25 +5,20 @@ import { cellToText, personName } from "./model";
 import type { CellValue, DbField, DbOption, DbRow, DbSnapshot, FieldType, FilterOp, FilterRule, SortRule, ViewPrefs } from "./types";
 
 export const optOf = (f: DbField | undefined, v: unknown): DbOption | undefined => (f?.options ?? []).find((o) => o.v === v);
-/** Field the board view groups by: the view's choice when it is a status/select field, else the first status, else the first select. */
 export const groupField = (db: DbSnapshot, prefs?: ViewPrefs) =>
   db.fields.find((f) => f.id === prefs?.group && (f.type === "status" || f.type === "select")) ??
   db.fields.find((f) => f.type === "status") ??
   db.fields.find((f) => f.type === "select");
-/** Date field the calendar uses: the view's choice, else the first date field. */
 export const dateField = (db: DbSnapshot, prefs?: ViewPrefs) =>
   db.fields.find((f) => f.id === prefs?.date && f.type === "date") ?? db.fields.find((f) => f.type === "date");
 export const titleField = (db: DbSnapshot) => db.fields.find((f) => f.type === "title") ?? db.fields[0];
 
-/** The view's sort keys (`sorts`, else the single legacy `sort`), dropping unknown fields. */
 export function sortsOf(db: DbSnapshot, prefs: ViewPrefs): SortRule[] {
   const list = prefs.sorts ?? (prefs.sort ? [prefs.sort] : []);
   return list.filter((s) => s && db.fields.some((f) => f.id === s.f));
 }
-/** Field types filtered by picking values (any of): option-like fields and checkboxes. */
 export const VALUE_FILTER_TYPES: FieldType[] = ["status", "select", "tags", "person", "checkbox"];
 
-/** Conditions offered for a field type; `null` for value-list fields (see `VALUE_FILTER_TYPES`). */
 export function filterOps(t: FieldType): FilterOp[] | null {
   if (VALUE_FILTER_TYPES.includes(t)) return null;
   if (t === "number" || t === "progress") return ["eq", "ne", "lt", "le", "gt", "ge", "between", "empty"];
@@ -43,7 +38,6 @@ const numOf = (v: unknown): number | null => {
 };
 const isDay = (v: unknown): v is string => typeof v === "string" && /^\d{4}-\d{2}-\d{2}$/.test(v);
 
-/** True when the rule has everything it needs to filter (a value, a valid condition for the field type). */
 export function ruleReady(f: DbField, r: FilterRule): boolean {
   const ops = filterOps(f.type);
   if (!ops) return !r.op && Array.isArray(r.vals) && r.vals.length > 0;
@@ -54,21 +48,14 @@ export function ruleReady(f: DbField, r: FilterRule): boolean {
   return typeof r.v === "string" && r.v.trim() !== "";
 }
 
-/** Every rule on a field that still exists (finished or not), for the filter editor and chips. */
 export function rulesOf(db: DbSnapshot, prefs: ViewPrefs): FilterRule[] {
   const list = prefs.filters ?? (prefs.filter ? [prefs.filter] : []);
   return list.filter((x) => x && typeof x === "object" && db.fields.some((f) => f.id === x.f));
 }
-/** The view's filters that apply: finished rules on fields that exist. */
 export function filtersOf(db: DbSnapshot, prefs: ViewPrefs): FilterRule[] {
   return rulesOf(db, prefs).filter((x) => ruleReady(db.fields.find((f) => f.id === x.f)!, x));
 }
-/** Prefs patch that stores sort keys, mirroring the first into the legacy `sort`. */
 export const sortPatch = (sorts: SortRule[]): Partial<ViewPrefs> => ({ sorts, sort: sorts[0] ?? null });
-/**
- * Prefs patch that stores filters. The legacy `filter` mirrors the first value-list rule only,
- * the one kind older clients understand.
- */
 export const filterPatch = (filters: FilterRule[]): Partial<ViewPrefs> => ({ filters, filter: filters.find((x) => !x.op && x.vals?.length) ?? null });
 
 const shiftDay = (iso: string, n: number) => {
@@ -76,7 +63,6 @@ const shiftDay = (iso: string, n: number) => {
   return isoDate(new Date(y, m - 1, d + n));
 };
 
-/** Does cell value `v` pass rule `r` on field `f`? `today` is `YYYY-MM-DD`. */
 export function matchRule(f: DbField, r: FilterRule, v: unknown, users: CanvasUser[] = [], today = isoDate(new Date())): boolean {
   if (!r.op) {
     const vals = r.vals ?? [];
@@ -133,10 +119,6 @@ export function matchRule(f: DbField, r: FilterRule, v: unknown, users: CanvasUs
 const dayLabel = (v: unknown) => (isDay(v) ? fmtDate(v) : String(v));
 const blank = (v: unknown) => v === undefined || v === null || v === "";
 
-/**
- * Short text for a rule's chip: "Points ≥ 3", "Due within the next 7 days", "Status: Done, Empty".
- * `name` maps a value of a value-list rule to its label (people's names).
- */
 export function filterLabel(f: DbField, r: FilterRule, name: (v: string) => string = (v) => v): string {
   if (!r.op) {
     const vals = r.vals ?? [];
@@ -166,9 +148,6 @@ export function filterLabel(f: DbField, r: FilterRule, name: (v: string) => stri
   }
 }
 
-/* ------------------------------------------------------- fields per view */
-
-/** All fields in the view's order: `prefs.fields` first (known ids), then the rest in database order. */
 export function orderedFields(db: DbSnapshot, prefs: ViewPrefs): DbField[] {
   const order = Array.isArray(prefs.fields) ? prefs.fields : [];
   if (!order.length) return db.fields;
@@ -186,14 +165,12 @@ export function orderedFields(db: DbSnapshot, prefs: ViewPrefs): DbField[] {
   return out;
 }
 
-/** The fields this view shows, in its order. The title field is never hidden. */
 export function viewFields(db: DbSnapshot, prefs: ViewPrefs): DbField[] {
   const hidden = Array.isArray(prefs.hidden) ? prefs.hidden : [];
   const list = orderedFields(db, prefs);
   return hidden.length ? list.filter((f) => f.type === "title" || !hidden.includes(f.id)) : list;
 }
 
-/** Split `text` into plain and matching parts for search highlighting (case-insensitive). */
 export function highlightParts(text: string, q: string): { t: string; hit: boolean }[] {
   const n = q.trim().toLowerCase();
   if (!n || !text) return [{ t: text, hit: false }];
@@ -209,7 +186,6 @@ export function highlightParts(text: string, q: string): { t: string; hit: boole
   return out;
 }
 
-/** Apply a view's filters (all must match), search and sort keys. Returns a new array. */
 export function visibleRows(db: DbSnapshot, prefs: ViewPrefs, users: CanvasUser[], now = new Date()): DbRow[] {
   let rows = db.rows.slice();
   const today = isoDate(now);
@@ -284,7 +260,6 @@ export function shiftMonth(ym: string, delta: number): string {
   return `${y}-${pad(m)}`;
 }
 
-/** The month a calendar view opens on: saved pref, else the month of the nearest dated row, else today. */
 export function defaultMonth(db: DbSnapshot, now = new Date(), prefs?: ViewPrefs): string {
   const df = dateField(db, prefs);
   const cur = isoMonth(now);

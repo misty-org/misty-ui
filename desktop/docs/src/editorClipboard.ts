@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The clipboard: cut, paste (plain, rich, tracked, structured HTML), Paste as
-// text, composed text, and the Paste options affordance. Moved out of `main.js`
-// unchanged; it reaches the rest of the editor only through the
-// context `ed`.
 import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { extractMarker, htmlToRuns, htmlToStructured } from "./clipboard";
 import { modalIsOpen } from "./modal";
@@ -82,8 +78,6 @@ export interface EditorClipboardEd {
   positionEditorTextInput(): void;
 }
 
-/** What the Paste options chip shows: whether it is offered, whether its choices are open (and above it), and
- *  whether "Match destination formatting" applies to this paste. */
 export const pasteOptionsSlice = defineSlice("pasteOptions", () => ({
   shown: false,
   open: false,
@@ -91,7 +85,6 @@ export const pasteOptionsSlice = defineSlice("pasteOptions", () => ({
   mergeShown: true,
 }));
 
-/** The chip's handlers, for its component. */
 export const pasteOptionsHooks = defineLocal("pasteOptions", () => ({
   keepSource: (): void => {},
   merge: (): void => {},
@@ -101,8 +94,6 @@ export const pasteOptionsHooks = defineLocal("pasteOptions", () => ({
   menuKeyDown: (_event: KeyboardEvent): void => {},
 }));
 
-/** Installs this domain on the editor context `ed` and returns what the rest
- *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createClipboard(ed: EditorClipboardEd) {
   function editorClipboardEvent(event: Event) {
     return ed.doc && ed.selection && !ed.isInteractiveChromeTarget(event.target) && ed.eventTargetsEditor(event);
@@ -112,11 +103,8 @@ export function createClipboard(ed: EditorClipboardEd) {
     return ed.doc && ed.selection && !ed.isInteractiveChromeTarget(event.target) && ed.eventTargetsEditor(event);
   }
 
-  /** Cut (⌘X): copy the selection to the clipboard, then delete it. */
   async function cut(event: ClipboardEvent | null = null) {
     if (!ed.hasRange()) return;
-    // Cut is a mutation (copy + delete); in read-only Viewing mode it is blocked
-    // before touching the clipboard so it never partially executes as a copy.
     if (ed.blockMutationInViewing()) return;
     const copied = await ed.copySelection(event);
     if (!copied) return;
@@ -134,11 +122,6 @@ export function createClipboard(ed: EditorClipboardEd) {
     if (!ed.doc || !ed.selection) return;
     if (!text) return;
     const { anchor, focus } = ed.selection;
-    // A soft keyboard or an IME typing over a content control's placeholder
-    // replaces it, as a desktop keystroke does (`contentControls.mjs`).
-    // Asked synchronously and awaited only when taken, as on the keydown path:
-    // `anchor`/`focus` are already read, so yielding on the ordinary answer
-    // would let a burst of soft-keyboard input land reversed.
     const placeholder =
       actionKind === "typing" && !ed.hasRange() && !text.includes("\n") && ed.contentControls.typeIntoPlaceholder(text);
     if (placeholder) {
@@ -159,7 +142,6 @@ export function createClipboard(ed: EditorClipboardEd) {
       return;
     }
     const landed = await ed.runEdit(() => ed.doc!.insertPlainTextAs(anchor.node, anchor.offset, focus.node, focus.offset, text, actionKind), { text: true });
-    // A pasted lone address becomes a link, as its own undo step.
     if (landed && actionKind === "paste") await ed.autoCorrect.afterPaste(text);
   }
 
@@ -169,26 +151,6 @@ export function createClipboard(ed: EditorClipboardEd) {
     await pasteText(text, "typing");
   }
 
-  /**
-   * Suggesting-mode rich paste at a collapsed caret, single paragraph only:
-   * inserts each clipboard run as its own tracked `suggestStyledInsert`,
-   * chained under one gesture (`typingSessionForKey`) so the whole paste is one
-   * review card and one Undo step — the same paragraph-snapshot coalescing real
-   * adjacent keystrokes already use (see `suggest_insert`'s `continuing_group`
-   * in misty-docs-wasm). This is what lets a rich paste keep its
-   * bold/italic/color/etc. per run instead of flattening to one plain-text
-   * tracked insertion.
-   *
-   * Returns whether it handled the paste. It does not: multi-paragraph
-   * content (`paragraphBreak` runs — the structural-tracking
-   * backlog), or a paste that also needs to replace an existing selection (no
-   * tracked multi-run *replacement* group exists yet — the model's
-   * `RevisionGroupKind::Replacement` requires exactly one deletion plus one
-   * insertion). Both remain the existing flattened-plain-text fallback in
-   * `pasteRichRunsJson`. A run's `href` (hyperlink) is not carried into the
-   * tracked insertion either — the same as the existing flattened fallback,
-   * so this is not a regression, just an unchanged, explicit limitation.
-   */
   async function pasteTrackedRichRuns(runs: unknown) {
     if (!ed.doc || !ed.selection || ed.hasRange()) return false;
     if (!Array.isArray(runs) || runs.some((run: EditorClipboardRun) => run.paragraphBreak)) return false;
@@ -220,46 +182,23 @@ export function createClipboard(ed: EditorClipboardEd) {
         ),
         { typing: true },
       );
-      // A refused run has already reported itself; continuing would paste the
-      // remainder at an offset the document never reached.
       if (!applied) break;
-      // Never synthesize the next insertion point. The engine's offsets are UTF-8
-      // bytes and `run.text.length` is UTF-16 code units, so `offset += length`
-      // drifted on every curly quote, em dash or accent — the rest of the paste
-      // then landed inside an earlier run, or was refused outright. The caret in
-      // the EditResult `applyEditResult` just installed is the engine's own answer
-      // for where that run ended, so read it back instead.
       node = ed.selection!.focus.node;
       offset = ed.selection!.focus.offset;
     }
-    // Close the gesture explicitly so a later, unrelated keystroke cannot
-    // merge into this paste's group (mirrors the pause-based boundary real
-    // typing uses; nothing else calls `typingSessionForKey` between here and
-    // the next real key).
     ed.breakTypingSession();
     return true;
   }
 
-  /** Replaces the selection with a rich-run clipboard fragment, as one
-   * undoable action (`doc.pasteRichRuns` — the paste counterpart of
-   * `copyRichRuns`). `runsJson` must be a JSON array in the shape
-   * `copyRichRuns` produces. */
   async function pasteRichRunsJson(runsJson: string) {
     if (!ed.doc || !ed.selection) return;
-    // Retain the rich fragment so the paste-options chip can re-apply it as
-    // "Merge formatting" (emphasis kept, font/size/color dropped). Consumed and
-    // cleared by `offerPasteOptions`.
     lastRichPasteJson = runsJson;
     if (ed.reviewMode === "suggesting") {
       let runs: unknown = null;
       try {
         runs = JSON.parse(runsJson);
-      } catch { /* malformed payload; runs stays null */ }
+      } catch { }
       if (await pasteTrackedRichRuns(runs)) return;
-      // Falls back to a flattened, single-format tracked replace/insert for
-      // the cases `pasteTrackedRichRuns` intentionally does not cover yet
-      // (see its doc comment): an existing selection to replace, or
-      // multi-paragraph content.
       const text = Array.isArray(runs)
         ? (runs as EditorClipboardRun[]).map((run) => run.paragraphBreak ? "\n" : String(run.text ?? "")).join("")
         : "";
@@ -267,10 +206,6 @@ export function createClipboard(ed: EditorClipboardEd) {
         await pasteText(text, "paste");
         return;
       }
-      // No plain-text fallback could be derived (malformed clipboard payload, or
-      // an entirely non-text rich fragment) — `doc.pasteRichRuns` has no tracked
-      // representation, so this must fail closed rather than silently apply
-      // untracked.
       ed.blockUntrackedInSuggesting();
       return;
     }
@@ -280,11 +215,6 @@ export function createClipboard(ed: EditorClipboardEd) {
     { text: true });
   }
 
-  /** Tries to paste `html` as a rich fragment: the internal round-trip marker
-   * if present (a Misty Docs-to-Misty Docs copy, lossless), else a best-effort
-   * sanitized parse of the DOM (an external app's paste — Word, Docs, a
-   * browser selection). Returns whether anything was pasted, so the caller can
-   * fall back to plain text when `html` carries no usable content. */
   async function pasteHtml(html: string) {
     if (!html) return false;
     const internal = extractMarker(html);
@@ -292,12 +222,7 @@ export function createClipboard(ed: EditorClipboardEd) {
       let parsed: unknown = null;
       try {
         parsed = JSON.parse(internal);
-      } catch { /* not JSON — treat as no usable internal payload below */ }
-      // A structured fragment (`{ blocks, runs }`) reconstructs tables/lists in
-      // Editing mode; Suggesting mode has no tracked representation for structural
-      // paste, so it uses the flat runs. If the engine declines the
-      // structured paste (a range selection, or a caret inside a table cell), fall
-      // back to the flat runs too.
+      } catch { }
       if (parsed && !Array.isArray(parsed) && typeof parsed === "object" && Array.isArray((parsed as { blocks?: unknown }).blocks)) {
         const structured = parsed as { blocks: unknown[]; runs?: unknown };
         const fragment = JSON.stringify({ blocks: structured.blocks });
@@ -312,9 +237,6 @@ export function createClipboard(ed: EditorClipboardEd) {
       return true;
     }
     const parsed = new DOMParser().parseFromString(html, "text/html");
-    // A table, list or heading pastes as REAL structure (one undo step) only at a body caret
-    // outside Suggesting; what the flat fallback flattens, and any picture (never fetched), is
-    // SAID.
     const structured = htmlToStructured(parsed.body);
     const said = (flattened: ReturnType<typeof structureFamilies>) => {
       const lost = externalPasteLossMessage({ flattened, pictures: Boolean(parsed.body.querySelector("img")) });
@@ -332,16 +254,6 @@ export function createClipboard(ed: EditorClipboardEd) {
     return said(structureFamilies(structured));
   }
 
-  /** Editing-mode paste of whole-block structure (tables and list paragraphs) at
-   * the caret, as one undoable action. `insert(anchor, focus)` names the engine
-   * call: `pasteStructured` for an internal Misty Docs copy, `pasteExternalStructured`
-   * for foreign HTML parsed by `htmlToStructured`. Returns true when applied; false
-   * when the engine declines (a range selection, or a caret that is not a top-level
-   * body paragraph), so the caller falls back to the flat rich-run paste. Calls the
-   * engine directly (not through `runEdit`, which swallows the decline) so the
-   * fallback can see it. ONE helper rather than the two that used to sit here: they
-   * differed only in which engine method they named, and two copies of a paste path
-   * is where the loss report below gets wired into one and forgotten in the other. */
   async function runStructuredPaste(insert: (anchor: EditorClipboardPosition, focus: EditorClipboardPosition) => EditResult) {
     if (!ed.doc || !ed.selection) return false;
     const { anchor, focus } = ed.selection;
@@ -352,27 +264,14 @@ export function createClipboard(ed: EditorClipboardEd) {
     } catch {
       return false;
     }
-    // Five families of reference cannot be duplicated inside one document, and are
-    // REPORTED because `AGENTS.md` forbids silent data loss. READ before
-    // `applyEditResult`, which calls `res.free()` — reading a freed wasm object
-    // throws "null pointer passed to rust" and failed all four structured-paste
-    // specs on the first draft. SAID after, so the paint's own status line cannot
-    // overwrite it, and as `"error"`: the paste succeeded, but "your comment anchor
-    // did not come across" is must-notice, and only that kind reaches the toast and
-    // the assertive region (`statusPolicy.mjs`).
     const loss = pasteLossMessage(res.pasteLoss);
     await ed.applyEditResult(res);
     if (loss) ed.setStatus(loss, "error");
     return true;
   }
 
-  /** Paste (⌘V): insert clipboard content at the caret, replacing any
-   *  selection. Rich HTML (internal or external) wins when present; plain text
-   *  with newline-as-paragraph-split remains the fallback. */
   async function paste(event: ClipboardEvent | null = null) {
     if (!ed.doc || !ed.selection) return;
-    // Read-only Viewing mode blocks paste up front (it still calls
-    // preventDefault below) so no clipboard read or insertion is attempted.
     if (ed.reviewMode === "viewing") {
       if (event?.clipboardData) event.preventDefault();
       ed.blockMutationInViewing();
@@ -380,8 +279,6 @@ export function createClipboard(ed: EditorClipboardEd) {
     }
     if (event?.clipboardData) {
       event.preventDefault();
-      // A pasted image (a clipboard file item of an image type) is inserted as a
-      // picture, matching Word/Docs — before the text/HTML fallback.
       const imageItem = [...(event.clipboardData.items ?? [])].find(
         (it) => it.kind === "file" && it.type.startsWith("image/"),
       );
@@ -401,7 +298,7 @@ export function createClipboard(ed: EditorClipboardEd) {
     }
     try {
       let plain = "";
-      try { plain = await navigator.clipboard.readText(); } catch { /* html-only or image-only clipboard */ }
+      try { plain = await navigator.clipboard.readText(); } catch { }
       if (navigator.clipboard.read) {
         const items = await navigator.clipboard.read();
         for (const item of items) {
@@ -412,14 +309,6 @@ export function createClipboard(ed: EditorClipboardEd) {
             return;
           }
         }
-        // Then an image. ⌘V is intercepted as a keydown, so this async path — not
-        // the native ClipboardEvent one — is what a screenshot paste actually
-        // reaches, and it had no image branch at all: ⌘V over a copied image did
-        // nothing and said nothing. HTML is tried first because
-        // a fragment copied from a web page carries BOTH an image and its markup,
-        // and Word and Docs paste the markup in that case; a screenshot carries
-        // only the bitmap. The insertable-format decision stays where it already
-        // lives, in `insertImageFromBlob`, so both paste paths refuse alike.
         for (const item of items) {
           const imageType = item.types.find((type) => type.startsWith("image/"));
           if (!imageType) continue;
@@ -431,9 +320,6 @@ export function createClipboard(ed: EditorClipboardEd) {
         await pasteText(plain);
         return;
       }
-      // Nothing on the clipboard this editor can place. Saying so is the point:
-      // a command that looks live and quietly does nothing is indistinguishable
-      // from a broken editor.
       ed.setStatus("There is nothing on the clipboard to paste here", "error");
     } catch (err) {
       console.warn("paste failed:", err);
@@ -441,8 +327,6 @@ export function createClipboard(ed: EditorClipboardEd) {
     }
   }
 
-  /** Paste as plain text (⌘/Ctrl+Shift+V): drops all formatting, keeping only the
-   *  clipboard's text through the existing `pasteText` path. */
   async function pasteAsText() {
     if (!ed.doc || !ed.selection) return;
     if (ed.reviewMode === "viewing") {
@@ -455,10 +339,6 @@ export function createClipboard(ed: EditorClipboardEd) {
         await pasteText(text);
         return;
       }
-      // ⌘⇧V over an image-only clipboard has nothing to keep the text of. Say so
-      // rather than returning silently. The status kind is
-      // "error" — the two clipboard failures here used to pass "err", which is not
-      // a class the stylesheet defines, so they were reported in the plain style.
       ed.setStatus("There is no text on the clipboard to paste", "error");
     } catch (err) {
       console.warn("paste text failed:", err);
@@ -466,27 +346,15 @@ export function createClipboard(ed: EditorClipboardEd) {
     }
   }
 
-  // ---- Paste options affordance (Q3) ------------------------------------------
-  // After a rich paste, a small chip near the caret lets the user switch that
-  // paste to text-only (undo the rich insertion, re-paste as plain text).
   const scope = ed.scope;
   const pasteOptionsEl = (): HTMLElement | null => null;
   const pasteOptionsHidden = () => !pasteOptionsSlice.get(scope).shown;
   const pasteOptionsMenuHidden = () => !pasteOptionsSlice.get(scope).open;
   let pasteOptionsPlain: string | null = null;
   let pasteOptionsRuns: string | null = null;
-  // The document revision the chip's own paste produced. Both chip actions work by
-  // undoing that paste and redoing it differently, so they are only safe while the
-  // paste is still the change an undo would remove. Captured when the chip is
-  // offered; `pasteOptionsStillOnTop` is the fail-closed check.
   let pasteOptionsRevision: number | null = null;
-  // The rich-run JSON of the most recent paste, captured by `pasteRichRunsJson`
-  // and drained by `offerPasteOptions` for the "Merge formatting" option.
   let lastRichPasteJson: string | null = null;
 
-  /** Whether the chip is currently offered. Read from `applyEditResult`, which is
-   *  defined earlier in the file but only ever runs from an event or `boot()`,
-   *  by which time this section has evaluated. */
   function pasteOptionsShowing() {
     return !pasteOptionsHidden();
   }
@@ -500,18 +368,11 @@ export function createClipboard(ed: EditorClipboardEd) {
     pasteOptionsRevision = null;
   }
 
-  /** True while the chip's paste is still the change an undo would remove. An
-   *  unreadable revision counts as "moved on": the chip may not gamble with the
-   *  user's previous edit on a number it could not read. */
   function pasteOptionsStillOnTop() {
     return (
       pasteOptionsRevision !== null && !ed.revisionUnreadable && ed.currentRevision === pasteOptionsRevision
     );
   }
-  /** Shows the chip only when the plain text differs from what a rich paste
-   *  produced would matter — i.e. there is text to fall back to. "Merge
-   *  formatting" additionally needs the rich-run payload the paste applied, so
-   *  its button is only shown when that payload is available. */
   function offerPasteOptions(plain: string) {
     const runsJson = lastRichPasteJson;
     lastRichPasteJson = null;
@@ -525,10 +386,6 @@ export function createClipboard(ed: EditorClipboardEd) {
     requestAnimationFrame(positionPasteOptions);
   }
 
-  // The chip is COLLAPSED until asked: Word's (Ctrl) chip,
-  // a 1.5rem clipboard icon at the end of the paste, opened by a click or by
-  // Ctrl pressed and released on its own. Measured before: a 229px row of three
-  // labelled buttons drawn over the second pasted paragraph.
   function expandPasteOptions(open: boolean, _opts?: { focus?: boolean }) {
     pasteOptionsSlice.set(scope, { open });
   }
@@ -570,16 +427,11 @@ export function createClipboard(ed: EditorClipboardEd) {
     await pasteText(text);
     ed.focusEditorSurface();
   }
-  /** Says no rather than undoing whatever is on top of the stack instead. */
   function refusePasteOptions() {
     ed.setStatus("The paste is no longer the most recent change; paste options can't be applied", "error");
     ed.focusEditorSurface();
   }
 
-  /** "Merge formatting": undo the rich paste and re-insert it with each run's
-   *  properties reduced to the emphasis flags only (bold/italic/underline/
-   *  strike/vertAlign). Dropping font, size, color, and highlight lets the text
-   *  inherit the destination paragraph's formatting — the Word/Docs behavior. */
   async function switchPasteToMergeFormatting() {
     const runsJson = pasteOptionsRuns;
     const onTop = pasteOptionsStillOnTop();
@@ -590,7 +442,6 @@ export function createClipboard(ed: EditorClipboardEd) {
     try {
       runs = JSON.parse(runsJson);
     } catch {
-      /* malformed retained payload; nothing to merge */
     }
     if (!Array.isArray(runs)) return;
     const merged = (runs as EditorClipboardRun[]).map((run): EditorClipboardRun =>
@@ -609,10 +460,6 @@ export function createClipboard(ed: EditorClipboardEd) {
     await pasteRichRunsJson(JSON.stringify(merged));
     ed.focusEditorSurface();
   }
-  /** Word's Paste Options ▸ Picture: undo the paste and put the same content in
-   *  as one picture of how it looks (`pastePicture.mjs`). The rich runs when the
-   *  paste kept them, else the plain text — never a third reading of the
-   *  clipboard, which may have changed since. */
   async function switchPasteToPicture() {
     const runsJson = pasteOptionsRuns;
     const text = pasteOptionsPlain;
@@ -636,7 +483,6 @@ export function createClipboard(ed: EditorClipboardEd) {
   hooks.textOnly = () => void switchPasteToTextOnly();
   hooks.picture = () => void switchPasteToPicture();
   hooks.merge = () => void switchPasteToMergeFormatting();
-  // Keep source formatting is what the paste already did: choosing it closes.
   hooks.keepSource = () => {
     hidePasteOptions();
     ed.focusEditorSurface();
@@ -647,8 +493,6 @@ export function createClipboard(ed: EditorClipboardEd) {
   document.addEventListener("pointerdown", (e) => {
     if (!pasteOptionsHidden() && !pasteOptionsEl()?.contains(e.target as Node | null)) hidePasteOptions();
   }, { signal: editorSignal() });
-  // Ctrl pressed and released ON ITS OWN opens the choices, Word's chord for
-  // its paste-options chip. Any other key in between makes it a chord, not this.
   let ctrlAlone = false;
   document.addEventListener("keyup", (e) => {
     if (e.key === "Control" && ctrlAlone && !pasteOptionsHidden()) {
@@ -665,7 +509,6 @@ export function createClipboard(ed: EditorClipboardEd) {
       ed.focusEditorSurface();
       return;
     }
-    // Keys INSIDE the open choices drive the choices, not the document.
     if (pasteOptionsEl()?.contains(e.target as Node | null)) return;
     const editingKey = [...e.key].length === 1
       || ["Backspace", "Delete", "Enter", "ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End"].includes(e.key);
@@ -681,9 +524,6 @@ export function createClipboard(ed: EditorClipboardEd) {
   document.addEventListener("paste", (e) => {
     if (editorClipboardEvent(e)) paste(e);
   }, { signal: editorSignal() });
-  // `#pages` stays in the tab order (it is the skip-link target and the document's
-  // landmark), but it cannot accept text. Hand focus to the proxy when it lands
-  // there, so reaching the document by keyboard gives a real text-input surface.
   ed.pagesEl.addEventListener("focus", () => {
     if (modalIsOpen()) return;
     if (!ed.editorTextInputEl) return;

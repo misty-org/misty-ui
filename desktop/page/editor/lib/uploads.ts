@@ -1,10 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Image and file uploads. A pasted, dropped or picked file is
-// inserted at once as an `image` / `fileAttachment` node carrying a transient
-// `upload` id; the app stores the bytes
-// and the node gets the returned URL. Progress and failures are local to the
-// person uploading: other people only ever see the finished URL.
 import type { Editor } from "@tiptap/core";
 import type { JSONContent } from "@tiptap/core";
 import type { Transaction } from "@tiptap/pm/state";
@@ -16,10 +11,8 @@ export const MAX_UPLOAD = 25 * 1024 * 1024;
 export interface UploadState {
   file: File;
   kind: "image" | "file";
-  /** 0..1 */
   progress: number;
   state: "uploading" | "error";
-  /** local object URL, so the image shows while it uploads */
   preview?: string;
   editor: Editor;
 }
@@ -38,7 +31,6 @@ const newId = () => "up_" + Math.random().toString(36).slice(2, 10);
 
 const isImage = (f: File) => /^image\/(png|jpe?g|gif|webp|avif|svg\+xml|bmp)$/.test(f.type);
 
-/** Finds the node that carries `upload: id` and replaces its attrs. */
 function finish(editor: Editor, id: string, attrs: Record<string, unknown>): boolean {
   let done = false;
   const { state } = editor;
@@ -59,7 +51,6 @@ async function run(id: string) {
     const up = await bridge.upload(u.file, (p) => patch(id, { progress: p }));
     const attrs = u.kind === "image" ? { src: up.url } : { url: up.url, mime: up.mime, size: up.size, name: up.name };
     if (!finish(u.editor, id, attrs) && u.preview) URL.revokeObjectURL(u.preview);
-    // Keep the local preview a moment so the swap to the remote URL doesn't flash.
     window.setTimeout(() => {
       const cur = uploadStore.get()[id];
       if (cur?.preview) URL.revokeObjectURL(cur.preview);
@@ -70,7 +61,6 @@ async function run(id: string) {
   }
 }
 
-/** Retries a failed upload. */
 export const retryUpload = (id: string) => void run(id);
 
 /** Removes a block; on a page, with the row that held only it. */
@@ -80,7 +70,6 @@ export function dropBlock(tr: Transaction, pos: number, size: number): Transacti
   return alone ? tr.delete($at.before(), $at.after()) : tr.delete(pos, pos + size);
 }
 
-/** Forgets a failed upload and removes its block. */
 export function cancelUpload(id: string) {
   const u = uploadStore.get()[id];
   if (!u) return;
@@ -96,7 +85,6 @@ export function cancelUpload(id: string) {
   patch(id, null);
 }
 
-/** Registers a file and returns its upload id; call `run` after the node exists. */
 function register(editor: Editor, file: File, kind: "image" | "file"): string {
   const id = newId();
   uploadStore.set((all) => ({ ...all, [id]: { file, kind, progress: 0, state: "uploading", editor, preview: kind === "image" ? URL.createObjectURL(file) : undefined } }));
@@ -134,7 +122,6 @@ export function insertUploads(editor: Editor, files: File[], at?: number, forceK
   return true;
 }
 
-/** Uploads into an existing (empty) image node, e.g. the "Upload an image" placeholder. */
 export function uploadInto(editor: Editor, file: File, setAttrs: (a: Record<string, unknown>) => void) {
   if (!accept([file]).length) return;
   const id = register(editor, file, isImage(file) ? "image" : "file");
@@ -142,7 +129,6 @@ export function uploadInto(editor: Editor, file: File, setAttrs: (a: Record<stri
   void run(id);
 }
 
-/** Uploads one file and returns the result, without a placeholder (e.g. "Replace image"). */
 export async function uploadNow(file: File) {
   if (!accept([file]).length) throw new Error("too large");
   return bridge.upload(file);

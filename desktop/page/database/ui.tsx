@@ -12,7 +12,6 @@ import type { FieldType } from "./types";
 
 export const SW = 1.75;
 
-/** Lucide icon with the house stroke width. */
 export function Ic({ i: I, s = 16, ...rest }: { i: LucideIcon; s?: number } & Omit<LucideProps, "ref">) {
   return <I size={s} strokeWidth={SW} aria-hidden="true" {...rest} />;
 }
@@ -30,7 +29,6 @@ export const TYPE_ICON: Record<FieldType, LucideIcon> = {
   date: Calendar, number: Hash, checkbox: SquareCheck, url: Link2, progress: Gauge, formula: Sigma, relation: ArrowUpRight, rollup: ChartNoAxesColumn,
 };
 
-/** Relative luminance of `#rgb` / `#rrggbb`; null for anything else (as in the editor's lib/color). */
 function luminance(color: string): number | null {
   const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(color.trim());
   if (!m) return null;
@@ -40,7 +38,6 @@ function luminance(color: string): number | null {
   return 0.2126 * ch((n >> 16) & 255) + 0.7152 * ch((n >> 8) & 255) + 0.0722 * ch(n & 255);
 }
 
-/** White or black initials, whichever contrasts more with a person's colour (always ≥ 4.5:1). */
 export function avatarInk(bg: string): string {
   const l = luminance(bg);
   if (l === null) return "#fff";
@@ -55,8 +52,6 @@ export function Avatar({ u, size = "" }: { u: CanvasUser; size?: "" | "xs" | "md
   );
 }
 
-/* ------------------------------------------------------------ popover */
-
 export type Anchor = HTMLElement | DOMRect;
 
 interface PopProps {
@@ -67,11 +62,9 @@ interface PopProps {
   alignRight?: boolean;
   children: ReactNode;
   label?: string;
-  /** Escape runs this instead of `onClose` (e.g. to discard a field that was just added). */
   onEscape?: () => void;
 }
 
-/** Anchored popover on desktop, bottom sheet with scrim when compact. Portaled to body. */
 export function Pop({ anchor, compact, title, onClose, alignRight, children, label, onEscape }: PopProps) {
   const ref = useRef<HTMLDivElement>(null);
   const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
@@ -106,8 +99,6 @@ export function Pop({ anchor, compact, title, onClose, alignRight, children, lab
     };
   }, [anchor, compact, alignRight]);
 
-  // When the popover goes away with focus inside it (or lost to <body>), focus goes back to
-  // the element that opened it, so keyboard users keep their place (and the cell its ring).
   useLayoutEffect(() => {
     const node = ref.current;
     return () => {
@@ -165,8 +156,6 @@ export function Pop({ anchor, compact, title, onClose, alignRight, children, lab
   );
 }
 
-/* -------------------------------------------------------------- modal */
-
 interface ModalProps {
   compact: boolean;
   title: string;
@@ -218,8 +207,6 @@ export function Modal({ compact, title, sub, onClose, children, footer }: ModalP
   );
 }
 
-/* ---------------------------------------------------- committed input */
-
 interface CommitInputProps {
   value: string;
   onCommit: (v: string) => void;
@@ -232,16 +219,10 @@ interface CommitInputProps {
   onEnter?: () => void;
 }
 
-/**
- * Text input that keeps a local draft while focused and commits on blur / Enter.
- * While not focused it always shows the shared (Yjs) value, so remote edits appear live.
- */
 export function CommitInput({ value, onCommit, readOnly, placeholder, className, inputMode, ariaLabel, autoFocus, onEnter }: CommitInputProps) {
   const [draft, setDraft] = useState<string | null>(null);
   const skip = useRef(false);
-  /** The shared value when editing started; only a draft that differs from it is committed. */
   const base = useRef<string | null>(null);
-  // Focused but untouched: follow the shared value (a remote edit, a paste into a range).
   if (draft !== null && draft === base.current && value !== base.current) {
     base.current = value;
     setDraft(value);

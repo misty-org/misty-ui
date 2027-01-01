@@ -1,8 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Font provisioning for an opened document: the host's named families, then the
-// script fallbacks its code points need. Moved out of `main.js` unchanged; it
-// reaches the rest of the editor only through the context `ed`.
 import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { NAMED_WEB_FONT_FACES, SCRIPT_FALLBACK_FONTS, fallbackKeysFor, fetchSharedFontBytes, packFontBytes } from "./webFonts";
 
@@ -21,15 +18,10 @@ export interface EditorFontsEd {
   renderAll(): Promise<void>;
 }
 
-/** Installs this domain on the editor context `ed` and returns what the rest
- *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createFonts(ed: EditorFontsEd) {
   async function provisionFonts(name: string, target: WasmDocument | null = ed.doc, state: FontState = ed.fontState): Promise<string[]> {
     if (!target || state.retired) return [];
     const warnings: string[] = [];
-    // Silently, as Docs and Word do: the status line said "Fetching fonts for
-    // sample.docx (arabic, devanagari, …)" on every open, an internal detail the
-    // reader cannot act on. A face that FAILS still says so below.
 
     const named = await Promise.allSettled(
       NAMED_WEB_FONT_FACES.map((face) => fetchSharedFontBytes(face.url, ed.fontCache)),
@@ -41,9 +33,6 @@ export function createFonts(ed: EditorFontsEd) {
       const packed = packFontBytes(namedBytes);
       target.registerFonts(packed.bytes, Uint32Array.from(packed.lengths));
     }
-    // The WASM shaper now holds the authoritative copy of these faces, so release
-    // the JS byte cache (~9 MB) rather than double-holding it for the tab's life.
-    // A subsequent document re-fetches + re-registers from the CDN as usual.
     for (const face of NAMED_WEB_FONT_FACES) ed.fontCache.delete(face.url);
     for (const [index, result] of named.entries()) {
       if (result.status === "rejected") {
@@ -57,12 +46,6 @@ export function createFonts(ed: EditorFontsEd) {
     return warnings;
   }
 
-
-  /** Fetches and registers any script fallback fonts the document now needs but
-   *  hasn't got yet (`doc.missingCoverage()` → buckets), skipping ones already
-   *  provisioned. Used both on open and after an edit that introduces new glyphs
-   *  (e.g. a checklist's `☐`/`☒` markers), so newly-added symbols render instead of
-   *  tofu. Returns the keys that failed to load. */
   async function provisionMissingFallbacks(label: string, target: WasmDocument | null = ed.doc, state: FontState = ed.fontState): Promise<string[]> {
     const warnings: string[] = [];
     if (!target || state.retired) return warnings;
@@ -78,11 +61,9 @@ export function createFonts(ed: EditorFontsEd) {
       try {
         const bytes = await fetchSharedFontBytes(url, ed.fontCache);
         if (!state.retired) {
-          target.registerFallbackFont(bytes, [...scripts]); // registers + re-paginates
+          target.registerFallbackFont(bytes, [...scripts]);
           provisionedFallbackKeys.add(key);
         }
-        // WASM holds the authoritative copy now; drop the JS cache entry so the
-        // fallback bytes are not double-held for the session (see registerFonts).
         ed.fontCache.delete(url);
       } catch (err) {
         console.warn(`font ${key} (${url}) failed:`, err);
@@ -95,8 +76,6 @@ export function createFonts(ed: EditorFontsEd) {
     return warnings;
   }
 
-  /** Ensures any glyphs a just-applied edit introduced (e.g. checklist checkbox
-   *  markers) have a covering font, then re-renders if one was fetched. */
   async function ensureGlyphCoverage(label: string, target: WasmDocument | null = ed.doc, state: FontState = ed.fontState): Promise<void> {
     if (ed.versionPreviewHome) return;
     const before = state.provisionedFallbackKeys.size;

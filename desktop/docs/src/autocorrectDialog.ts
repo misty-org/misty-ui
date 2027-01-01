@@ -1,23 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The AutoCorrect options dialog: every AutoCorrect switch in one place, the
-// per-language replace table and the first-letter exceptions.
-//
-// THE SHAPE. Word's AutoCorrect dialog has a "Replace text as you type" switch
-// over a Replace/With pair and the table below it, with Add (Replace, when the
-// entry exists) and Delete; its first-letter exceptions are a second list
-// behind an Exceptions button; the "AutoFormat As You Type" switches are a
-// second tab. This dialog has the same lists, adds Reset to default and keys
-// the exceptions by a language picker.
-//
-// So one dialog, three groups: the as-you-type switches, the replace table, and
-// the exceptions, both lists under ONE language picker, because both are
-// properties of the language being typed. Changes apply at once and are
-// remembered; there is nothing to confirm, so the dialog has
-// Close and not OK/Cancel.
-//
-// Keyboard and screen reader: the lists are native `<select size>` list boxes
-// (arrow keys, type-ahead, announced as "list box, n items"), every control has
-// a visible label, and every change is said in the dialog's live note.
+
 import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import { t } from "./i18n";
 import { defineModal } from "./modal";
@@ -44,14 +26,11 @@ export interface AutoCorrectDialog {
   open(): void;
 }
 
-/** One option of a list box: its value and the words it shows. */
 export interface AutoCorrectOption {
   value: string;
   label: string;
 }
 
-/** What the AutoCorrect dialog renders: the language picker, the two fields and the two lists with their picks,
- *  whether the typed entry exists (Add or Replace), whether Reset applies, and the live note. */
 export const autoCorrectSlice = defineSlice("autoCorrectDialog", () => ({
   languages: [] as readonly AutoCorrectOption[],
   language: "",
@@ -67,7 +46,6 @@ export const autoCorrectSlice = defineSlice("autoCorrectDialog", () => ({
   note: "",
 }));
 
-/** The dialog's own handlers, for its component. */
 export const autoCorrectActions = defineLocal("autoCorrectDialog", () => ({
   done: () => {},
   language: (_key: string) => {},
@@ -83,12 +61,6 @@ export const autoCorrectActions = defineLocal("autoCorrectDialog", () => ({
   reset: () => {},
 }));
 
-/**
- * @param {object} ed the editor context: `doc`, `selection`,
- *   `settings`, `pagesEl`.
- * @param {ReturnType<import("./autocorrect").createAutoCorrect>} autoCorrect
- * @param {{locale?: () => string}} [options]
- */
 export function createAutoCorrectDialog(
   ed: AutoCorrectDialogEditor,
   autoCorrect: Pick<AutoCorrect, "tables">,
@@ -130,14 +102,11 @@ export function createAutoCorrectDialog(
     reflectAddLabel();
   }
 
-  /** "Add" for a new entry, "Replace" for one that exists, as Word's button reads. */
   function reflectAddLabel() {
     set({ exists: tables.replacements(current()).has(state().from) });
   }
 
   function open() {
-    // The language picker starts on the language being typed at the caret, so
-    // the list a reader sees is the list in force where they are writing.
     const at = ed.doc && ed.selection ? selectionLanguage(ed.doc, ed.selection).tag : "";
     const key = languageKey(at || ed.settings?.spellLanguage || "en");
     renderLanguages(key);
@@ -211,7 +180,6 @@ export function createAutoCorrectDialog(
       say(t("autocorrect.listsReset", { language: nameOf(current()) }));
     },
   });
-  // Settings ▸ AutoCorrect opens this too: the dialog stacks over Settings.
   bindCommand("tools.autoCorrectOptions", () => open(), scope);
 
   return { open };

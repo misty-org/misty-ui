@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The linked chart block's styles (prototype `.ss-chart`, frame 4h): theme tokens, rem units.
 const CSS = `
 .mcch{position:relative;border:1px solid var(--line);border-radius:.875rem;background:var(--app);box-shadow:var(--sh-card);padding:.75rem .875rem .875rem;margin:.25rem 0;color:var(--fg)}
 .mcch-hd{display:flex;align-items:center;gap:.375rem;min-height:2rem}

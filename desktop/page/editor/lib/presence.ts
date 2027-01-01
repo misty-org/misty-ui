@@ -10,7 +10,6 @@ export interface Peer {
   name: string;
   color: string;
   avatar?: string | null;
-  /** Second line. */
   detail?: string;
   role: Role;
   typing: boolean;
@@ -38,7 +37,6 @@ function read(aw: Awareness): Peer[] {
       me,
       hasCursor: !!st.cursor,
     };
-    // One avatar per person even with several tabs open; keep the most active.
     if (!prev || me || (!prev.me && (p.typing || p.hasCursor))) byUser.set(id, prev ? { ...p, me: prev.me || me, typing: prev.typing || p.typing } : p);
   });
   return [...byUser.values()].sort((a, b) => Number(b.me) - Number(a.me) || Number(a.role === "view") - Number(b.role === "view") || a.name.localeCompare(b.name));

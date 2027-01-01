@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// @misty/canvas/database: collaborative database block (table, board, calendar, gallery) backed by Yjs.
-// Y.Doc layout: the `databases` root.
 export { DatabaseBlock } from "./DatabaseBlock";
 export { CsvImportDialog } from "./CsvImportDialog";
 export { createDatabase, importCsvToDatabase, readDb, getDbMap, DB_ORIGIN, deleteRow, cellToText, setCell } from "./model";

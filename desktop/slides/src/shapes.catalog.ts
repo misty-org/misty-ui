@@ -1,13 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The Shapes gallery: PowerPoint's groups in its order, each shape by
-// its `ST_ShapeType` preset and the name PowerPoint shows as its tooltip and gives
-// the shape it inserts. Every preset the geometry engine has and no group names is
-// listed last, under Other Shapes, so the gallery offers all of them.
-//
-// A Lines entry is a connector; `ends` gives it arrowheads: 1 at the end the drag
-// finishes on, 2 at both.
-
 export interface ShapeCatalogItem {
   prst: string;
   name: string;
@@ -212,13 +204,11 @@ export const GROUPS: ShapeCatalogGroup[] = [
   ] },
 ];
 
-/// A name for a preset no group names: its token in words, "gear6" as "Gear 6".
 export function wordsOf(prst: string): string {
   const w = prst.replace(/([a-z])([A-Z0-9])/g, "$1 $2").replace(/([0-9])([A-Za-z])/g, "$1 $2");
   return w.charAt(0).toUpperCase() + w.slice(1);
 }
 
-/// The group list with Other Shapes added: every preset in `all` no group names.
 export function withOthers(all: readonly string[]): ShapeCatalogGroup[] {
   const named = new Set(GROUPS.flatMap((grp) => grp.items.map((i) => i.prst)));
   const rest = all.filter((p) => !named.has(p));

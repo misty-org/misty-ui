@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The insert menu's catalogue: built-in blocks in four categories, the six that carry variants, and
-// every block's and variant's names (aliases), intent phrases and "why" line. Data only: no editor,
-// no DOM. What each entry inserts is `run.ts`.
-
 export type CatId = "content" | "data" | "visual" | "layout";
 
 export interface Cat {
@@ -23,15 +19,11 @@ export const CATS: Cat[] = [
 
 export interface Variant {
   id: string;
-  /** Full name: "Heading 2", "Checklist", "Board view". */
   label: string;
-  /** Short name for a step row and its cards: "Board", "UML". */
   short?: string;
-  /** Segment text for text segments ("H2"); icon segments use `icon`. */
   seg?: string;
   icon: string;
   md?: string;
-  /** Callout tone swatch. */
   tone?: string;
   names: string[];
   intents: string[];
@@ -44,9 +36,7 @@ export interface BlockDef {
   title: string;
   desc: string;
   cat: CatId;
-  /** `seg`: inline segmented choice (desktop); `step`: a second step with previews. */
   mode?: "seg" | "step";
-  /** What Tab changes, for the key hint and screen readers ("level", "type", "style", "layout", "view"). */
   segLabel?: string;
   def?: string;
   variants?: Variant[];
@@ -54,7 +44,6 @@ export interface BlockDef {
   names: string[];
   intents: string[];
   why: string;
-  /** Import: an action, not a block (no tile, not counted). */
   action?: "import";
 }
 
@@ -63,7 +52,6 @@ const v = (id: string, label: string, icon: string, names: string[], intents: st
 });
 
 export const BLOCKS: BlockDef[] = [
-  // ---------- Content ----------
   { key: "text", icon: "type", title: "Text", desc: "Just start writing", cat: "content", names: ["p", "paragraph", "plain text"], intents: ["write notes", "jot down", "plain writing"], why: "plain paragraphs" },
   {
     key: "heading", icon: "heading", title: "Heading", desc: "Section title", cat: "content", mode: "seg", segLabel: "level", def: "2", names: ["title", "section"], intents: ["section title", "outline", "agenda"], why: "a section title",
@@ -94,7 +82,6 @@ export const BLOCKS: BlockDef[] = [
   { key: "code", icon: "code-xml", title: "Code", desc: "With syntax highlighting", cat: "content", md: "```", names: ["```", "snippet", "code block"], intents: ["share code", "script", "program"], why: "code with highlighting" },
   { key: "link", icon: "link-2", title: "Link preview", desc: "A card for a URL", cat: "content", names: ["link", "bookmark", "url"], intents: ["share a link", "reference a website"], why: "a card for a web page" },
   { key: "file", icon: "paperclip", title: "File", desc: "Attach any file", cat: "content", names: ["attachment", "attach", "upload", "pdf"], intents: ["attach a document", "share a file"], why: "any file, attached" },
-  // ---------- Data & planning ----------
   {
     key: "database", icon: "database", title: "Database", desc: "Table, board, calendar, gallery, timeline or workload", cat: "data", mode: "step", segLabel: "view", def: "table", names: ["db"], intents: [], why: "records with properties",
     variants: [
@@ -111,10 +98,8 @@ export const BLOCKS: BlockDef[] = [
   { key: "date", icon: "calendar", title: "Date", desc: "A date chip, like @today", cat: "data", names: ["today", "tomorrow", "due", "deadline"], intents: ["due date", "track tasks", "deadline", "schedule"], why: "a due date in a line of text" },
   { key: "csv", icon: "file-spreadsheet", title: "Import CSV", desc: "Turn a CSV into a database", cat: "data", names: ["csv", "spreadsheet"], intents: ["import data"], why: "a database from a CSV" },
   { key: "import", icon: "upload", title: "Import…", desc: "Markdown, HTML or CSV into this canvas", cat: "data", action: "import", names: ["import", "markdown", "html"], intents: ["import a file"], why: "bring in another document" },
-  // ---------- Visual ----------
   { key: "image", icon: "image", title: "Image", desc: "Upload or paste", cat: "visual", names: ["photo", "picture", "img", "screenshot"], intents: ["add a picture", "screenshot"], why: "a picture or screenshot" },
   { key: "embed", icon: "circle-play", title: "Embed", desc: "YouTube, Figma, Loom, Maps", cat: "visual", names: ["video", "youtube", "figma", "loom", "maps", "vimeo", "iframe"], intents: ["show a video", "embed a design"], why: "a live video, design or map" },
-  // ---------- Layout ----------
   {
     key: "columns", icon: "columns-2", title: "Columns", desc: "Side by side", cat: "layout", mode: "seg", segLabel: "layout", def: "2", names: ["layout", "split"], intents: [], why: "side by side",
     variants: [
@@ -128,11 +113,9 @@ export const BLOCKS: BlockDef[] = [
   { key: "divider", icon: "minus", title: "Divider", desc: "Separate sections", cat: "layout", md: "---", names: ["hr", "rule", "---", "separator", "line"], intents: ["separate sections"], why: "a line between sections" },
 ];
 
-/** Goal chips (3a): each fills the query with its phrase. */
 export const DEFAULT_CHIPS = ["Track tasks", "Draw architecture", "Write notes"];
 
 /** Quick insert (1a). */
 export const DEFAULT_QUICK = ["text", "heading", "list", "image", "table"];
 
-/** Words a query ignores ("plan a sprint" is "plan sprint"). */
 export const STOP = new Set(["a", "an", "the", "to", "for", "of", "my", "our", "and", "in", "on", "with", "some", "i", "we", "want", "need", "let", "lets", "me", "make", "add", "new", "insert", "create"]);

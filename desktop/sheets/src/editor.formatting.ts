@@ -1,12 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Toolbar formatting commands.
-//
-// Split out of the single `editor.js`. The shared state
-// stays in `editor.js` and is imported here as a live binding: every
-// function below only *reads* it, which is what made the move safe to do
-// without touching a single body.
-
 import { setSheetsUi } from "./sheetsUiStore";
 import {
   SIZE_LADDER,
@@ -63,15 +56,6 @@ export function mergeInSel(m: CellRange): boolean {
   return !(m.r1 < s.r0 || m.r0 > s.r1 || m.c1 < s.c0 || m.c0 > s.c1);
 }
 
-/// Run `fn` over every range of the selection as **one** undo step.
-///
-/// Each range is its own engine call and so its own history entry; a Ctrl+click
-/// selection of three ranges made Bold three Ctrl+Zs, where Excel takes it back
-/// in one. Folded with `session_group_undo_since`, the mechanism the typed
-/// value and its column widening already share — only the local history is
-/// regrouped; each call still went to collaborators as it was. A range that
-/// fails part-way (a protected sheet) leaves the ranges before it as one step,
-/// not several.
 export function asOneUndoStep(ranges: readonly CellRange[], fn: (range: CellRange) => void): void {
   const mark = undoMark();
   try { for (const s of ranges) fn(s); } catch (e) { statusError(errText(e)); }
@@ -148,7 +132,6 @@ export function applyTableStyle(change: TableStyleChange): void {
   const colStripes = change.colStripes !== undefined ? change.colStripes : t.colStripes;
   const firstCol = change.firstCol !== undefined ? change.firstCol : t.firstCol;
   const lastCol = change.lastCol !== undefined ? change.lastCol : t.lastCol;
-  // Bitmask: 1 banded rows, 2 banded columns, 4 first column, 8 last.
   const flags = (stripes ? 1 : 0) | (colStripes ? 2 : 0)
     | (firstCol ? 4 : 0) | (lastCol ? 8 : 0);
   tryEdit(() => wasm.session_set_table_style(
@@ -166,9 +149,6 @@ export async function mergeVariant(kind: string): Promise<void> {
   }
   if (kind === "across") {
     if (s.c1 <= s.c0) { status.textContent = "select more than one column"; return; }
-    // Count what every row would bury and ask once, rather than per row or —
-    // worse — not at all: merging across is still merging, and UX-M01's rule is
-    // that data is never discarded without saying so.
     let hidden = 0;
     for (let r = s.r0; r <= s.r1; r += 1) {
       try { hidden += wasm.session_merge_hidden_count(state.sheet, r, s.c0, r, s.c1); } catch {}
@@ -198,9 +178,6 @@ export async function mergeVariant(kind: string): Promise<void> {
 
 export async function toggleMerge(): Promise<void> {
   const s = effectiveRange();
-  // Merging keeps only the top-left value. The engine can discard the rest in
-  // the same undo step, but silently throwing away data is exactly what this
-  // project says it will not do — so ask first, as Excel does.
   let hidden = 0;
   try { hidden = wasm.session_merge_hidden_count(state.sheet, s.r0, s.c0, s.r1, s.c1); } catch {}
   const alreadyMerged = sheetMerges.some(
@@ -220,10 +197,6 @@ export async function toggleMerge(): Promise<void> {
     return;
   }
   try {
-    // Any selection that *contains* a merge unmerges it (Excel's rule) — the
-    // exact-match test used here meant selecting a block around a merge silently
-    // re-merged the block instead. The engine already drops every intersecting
-    // merge, so the selection is passed through as-is.
     const m = sheetMerges.find((mm: CellRange) => mm.r0 >= s.r0 && mm.c0 >= s.c0 && mm.r1 <= s.r1 && mm.c1 <= s.c1);
     if (m) {
       wasm.session_unmerge_cells(state.sheet, s.r0, s.c0, s.r1, s.c1);
@@ -251,9 +224,6 @@ export function stepFontSize(dir: number): void {
 }
 
 export function setNumberFormat(code: string): void {
-  // A format that lengthens the display (scientific, a date, currency) widens a
-  // default-width column rather than showing #####, as Excel does — one undo
-  // step with the format.
   const mark = undoMark();
   formatSel((s) => wasm.session_set_number_format(state.sheet, s.r0, s.c0, s.r1, s.c1, code));
   if (widenForEntry(mark, allRanges())) draw();
@@ -262,8 +232,6 @@ export function setNumberFormat(code: string): void {
 export function adjustDecimals(delta: number): void { formatSel((s) => wasm.session_adjust_decimals(state.sheet, s.r0, s.c0, s.r1, s.c1, delta)); }
 
 export function setBorder(kind: string): void {
-  // The composite bottoms are defined by their weight, so they carry their own
-  // style rather than whatever the picker happens to be set to.
   const style = kind === "bottomdouble" ? "double"
     : kind === "bottomthick" ? "thick"
     : borderStyle;
@@ -293,8 +261,6 @@ export function bdIcon(kind: string): string {
   for (const k of bold) strong += `<path d="${seg[k]}" stroke="currentColor" stroke-width="2"/>`;
   const clear = kind === "none" || kind === "nodiag"
     ? `<path d="M5 15L15 5" stroke="#e5484d" stroke-width="1.6"/>` : "";
-  // The composite bottoms differ only in the weight of that one edge, so the
-  // icon has to say which: a second line for double, a heavier one for thick.
   if (kind === "bottomdouble") strong += `<path d="M3 14H17" stroke="currentColor" stroke-width="2"/>`;
   if (kind === "bottomthick") strong += `<path d="M3 16.5H17" stroke="currentColor" stroke-width="3"/>`;
   return `<svg viewBox="0 0 20 20" fill="none" class="icon">${faint}${strong}${clear}</svg>`;

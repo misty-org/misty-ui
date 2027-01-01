@@ -7,7 +7,6 @@ import { DEMO_PEOPLE, PRESETS, type DbPreset } from "./presets";
 import type { CellValue, DbField, DbOption, DbRow, DbSnapshot, FieldType, RelDef, RollDef, ViewKind, ViewPrefs } from "./types";
 import { VIEW_KINDS } from "./types";
 
-/** Transaction origin for every local database mutation. */
 export const DB_ORIGIN = { source: "./index" };
 
 export const nid = (p: string) => p + Date.now().toString(36).slice(-4) + Math.random().toString(36).slice(2, 8);
@@ -84,11 +83,6 @@ function writeDb(doc: Y.Doc, d: NewDb): string {
   return id;
 }
 
-/**
- * How preset sample people map onto real users: an id the host knows is kept; every other
- * sample person takes the next real user (in `users` order, skipping users already matched
- * by id, wrapping when there are fewer users than sample people). No users → empty cells.
- */
 export function presetPeopleMap(users: CanvasUser[]): Map<string, string | null> {
   const known = new Set(users.map((u) => u.id));
   const demoIds = new Set(DEMO_PEOPLE.map((d) => d.id));
@@ -100,11 +94,6 @@ export function presetPeopleMap(users: CanvasUser[]): Map<string, string | null>
   return out;
 }
 
-/**
- * Create a database from a preset (default `blank`). Returns the new dbId.
- * Pass `users` (the host's people) so sample rows are assigned to real people instead of
- * the built-in sample names; see `presetPeopleMap`.
- */
 export function createDatabase(doc: Y.Doc, preset: DbPreset = "blank", users?: CanvasUser[]): string {
   const p = PRESETS[preset] ?? PRESETS.blank;
   const fields = p.fields.map((f) => ({ ...f, options: f.options?.map((o) => ({ ...o })) }));
@@ -118,12 +107,10 @@ export function createDatabase(doc: Y.Doc, preset: DbPreset = "blank", users?: C
   return writeDb(doc, { name: p.name, icon: p.icon, tone: p.tone, view: p.view, fields, rows });
 }
 
-/** Import CSV text as a new database. Returns the new dbId. Pass `users` to detect person columns. */
 export function importCsvToDatabase(doc: Y.Doc, csv: string, name?: string, opts: { users?: CanvasUser[]; types?: (FieldType | null)[] } = {}): string {
   const parsed = parseCsv(csv);
   const users = opts.users ?? [];
   if (!parsed.length) parsed.push(["Name"]);
-  // The import dialog lets people change a detected column type (only ever to text).
   const fields = detectFields(parsed, users).map((f, i) => {
     const t = opts.types?.[i];
     return t && f.type !== "title" && t !== f.type ? { ...f, type: t, options: undefined } : f;
@@ -135,8 +122,6 @@ export function importCsvToDatabase(doc: Y.Doc, csv: string, name?: string, opts
   });
   return writeDb(doc, { name: name?.trim() || "Imported data", icon: "file-spreadsheet", tone: "green", fields, rows });
 }
-
-/* ------------------------------------------------------------------ read */
 
 function readFields(m: Y.Map<unknown>): DbField[] {
   const arr = m.get("fields");
@@ -156,7 +141,6 @@ function readFields(m: Y.Map<unknown>): DbField[] {
         const j = JSON.parse(opts);
         if (Array.isArray(j)) options = j;
       } catch {
-        /* ignore malformed */
       }
     }
     const description = f.get("description");
@@ -212,8 +196,6 @@ function safeJson(s: string): ViewPrefs {
     return {};
   }
 }
-
-/* ------------------------------------------------------------- mutations */
 
 function ensure<T>(m: Y.Map<unknown>, key: string, make: () => T): T {
   const cur = m.get(key);
@@ -274,7 +256,6 @@ export function setNote(doc: Y.Doc, dbId: string, rowId: string, text: string) {
   });
 }
 
-/** Add a row (appended, or after `afterId`). Returns the new row id. */
 export function addRow(doc: Y.Doc, dbId: string, values: Record<string, CellValue> = {}, afterId?: string): string {
   const rid = nid("r");
   tx(doc, dbId, (m) => {
@@ -306,7 +287,6 @@ export function deleteRow(doc: Y.Doc, dbId: string, rowId: string): RowBackup | 
     const index = order.toArray().indexOf(rowId);
     backup = { id: rowId, index, v: r instanceof Y.Map ? (r.toJSON() as Record<string, CellValue>) : {}, note: notesOf(m).get(rowId) };
     rows.delete(rowId);
-    // Remove every occurrence (concurrent inserts could have duplicated it).
     const arr = order.toArray();
     for (let i = arr.length - 1; i >= 0; i--) if (arr[i] === rowId) order.delete(i, 1);
     notesOf(m).delete(rowId);
@@ -314,10 +294,6 @@ export function deleteRow(doc: Y.Doc, dbId: string, rowId: string): RowBackup | 
   return backup;
 }
 
-/**
- * Move a row in `order` to just before `beforeId` (or to the end when `beforeId` is null /
- * missing). Used by board-view reordering. Duplicates left by concurrent moves are removed.
- */
 export function moveRow(doc: Y.Doc, dbId: string, rowId: string, beforeId: string | null) {
   if (rowId === beforeId) return;
   tx(doc, dbId, (m) => {
@@ -365,7 +341,6 @@ export function addField(doc: Y.Doc, dbId: string, type: FieldType, name?: strin
   return fid;
 }
 
-/** Set once the formula engine loads: rewrites `prop("old")` to `prop("new")`. */
 let renamer: ((src: string, old: string, next: string) => string) | null = null;
 export const setFormulaRenamer = (fn: typeof renamer) => void (renamer = fn);
 
@@ -374,7 +349,6 @@ export function renameField(doc: Y.Doc, dbId: string, fid: string, name: string)
     const fy = fieldY(m, fid);
     const old = fy?.get("name");
     fy?.set("name", name);
-    // Formulas refer to fields by name: they follow a rename.
     if (renamer && typeof old === "string" && old !== name) {
       for (const f of fieldsOf(m).toArray()) {
         const src = f instanceof Y.Map ? f.get("formula") : null;
@@ -436,10 +410,6 @@ export function restoreField(doc: Y.Doc, dbId: string, b: FieldBackup) {
   });
 }
 
-/**
- * Append CSV rows to an existing database. Columns match fields by name (case-insensitive);
- * unknown columns become new fields with a detected type. Returns the number of rows added.
- */
 export function appendCsv(doc: Y.Doc, dbId: string, csv: string, users: CanvasUser[] = []): number {
   const parsed = parseCsv(csv);
   if (parsed.length < 2) return 0;
@@ -462,7 +432,6 @@ export function appendCsv(doc: Y.Doc, dbId: string, csv: string, users: CanvasUs
       map.forEach((f, i) => {
         if (!f) return;
         let x = f.type === "title" ? (r[i] ?? "").trim() : coerce(r[i] ?? "", f.type, users);
-        // Unknown option values are added to the field so nothing is lost.
         if ((f.type === "status" || f.type === "select") && typeof x === "string" && x && !f.options?.some((o) => o.v === x)) {
           f.options = [...(f.options ?? []), { v: x, c: toneFor(x, f.options?.length ?? 0) }];
           fieldY(m, f.id)?.set("options", f.options);
@@ -487,8 +456,6 @@ export function appendCsv(doc: Y.Doc, dbId: string, csv: string, users: CanvasUs
   return added;
 }
 
-/* ---------------------------------------------------------------- export */
-
 export function personName(id: unknown, users: CanvasUser[] = []): string {
   if (!id) return "";
   const s = String(id);
@@ -511,7 +478,6 @@ export function cellToText(f: DbField, v: CellValue | undefined, users: CanvasUs
   }
 }
 
-/** Export a database (all rows, in `order`) as CSV. Person cells are written as names. */
 export function databaseToCsv(doc: Y.Doc, dbId: string, users: CanvasUser[] = []): string {
   const m = getDbMap(doc, dbId);
   if (!m) return "";
@@ -524,12 +490,10 @@ export function databaseToMarkdown(db: DbSnapshot, users: CanvasUser[] = []): st
   const head = "| " + db.fields.map((f) => esc(f.name)).join(" | ") + " |";
   const sep = "| " + db.fields.map(() => "---").join(" | ") + " |";
   const body = db.rows.map((r) => "| " + db.fields.map((f) => esc(cellToText(f, r.v[f.id], users))).join(" | ") + " |");
-  // Field descriptions follow the table as one footnote line each.
   const notes = db.fields.filter((f) => f.description?.trim()).map((f) => `*${esc(f.name)}*: ${f.description!.trim().replace(/\s*\n\s*/g, " ")}`);
   return [head, sep, ...body, ...(notes.length ? ["", ...notes] : [])].join("\n");
 }
 
-/** Set (or clear, with "") a field's description. */
 export function setFieldDescription(doc: Y.Doc, dbId: string, fid: string, text: string) {
   tx(doc, dbId, (m) => {
     const f = fieldY(m, fid);
@@ -541,16 +505,8 @@ export function setFieldDescription(doc: Y.Doc, dbId: string, fid: string, text:
   });
 }
 
-/* ------------------------------------------------- field editing */
-
-/** Option-backed field types (their `options` list is shown and edited). */
 export const OPTION_TYPES: FieldType[] = ["status", "select", "tags"];
 
-/**
- * Change a field's type, converting every cell through its text form (as CSV import would).
- * Options are kept when moving between option types and otherwise built from the distinct
- * values. The title field cannot change type, and no field can become the title.
- */
 export function setFieldType(doc: Y.Doc, dbId: string, fid: string, type: FieldType, users: CanvasUser[] = []) {
   if (type === "title") return;
   tx(doc, dbId, (m) => {
@@ -579,10 +535,6 @@ export function setFieldType(doc: Y.Doc, dbId: string, fid: string, type: FieldT
   });
 }
 
-/**
- * Replace a field's options. `renames` maps old option values to new ones so cells follow a
- * rename; cells holding an option that no longer exists are cleared.
- */
 export function setOptions(doc: Y.Doc, dbId: string, fid: string, options: DbOption[], renames: Record<string, string> = {}) {
   tx(doc, dbId, (m) => {
     const fy = fieldY(m, fid);
@@ -607,11 +559,6 @@ export function setOptions(doc: Y.Doc, dbId: string, fid: string, options: DbOpt
   });
 }
 
-/**
- * Write a block of text values (rows × columns, as pasted from a spreadsheet) starting at
- * `rowIds[0]` / `fieldIds[0]`. Values are converted for each field's type; rows are added
- * after the last given row when the block is taller. Returns the ids of rows written.
- */
 export function pasteCells(doc: Y.Doc, dbId: string, rowIds: string[], fieldIds: string[], block: string[][], users: CanvasUser[] = []): string[] {
   const written: string[] = [];
   tx(doc, dbId, (m) => {
@@ -655,7 +602,6 @@ export function pasteCells(doc: Y.Doc, dbId: string, rowIds: string[], fieldIds:
   return written;
 }
 
-/** Clear cells (title becomes "", other fields their empty value). */
 export function clearCells(doc: Y.Doc, dbId: string, rowIds: string[], fieldIds: string[]) {
   tx(doc, dbId, (m) => {
     const fields = readFields(m);

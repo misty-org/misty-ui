@@ -1,44 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Open and save off the page's thread: the editor's half.
-//
-// Open took ~0.3 s and save ~0.3 s for a 250,000-cell workbook (measured in
-// Chromium, more on a slower machine) as single calls on the thread that draws
-// the grid, so the editor froze for as long as either ran. Both now run in
-// `file.worker.js`, and what is left on this thread is reading or writing the
-// workbook's transfer parts a few milliseconds at a time, yielding between
-// them so frames, scrolling and input go on.
-//
-// What stays the same is everything the open and the save *decide*: the
-// worker opens with the same `session_open_as` under the same admission
-// bounds and time budget; the page installs the result through
-// `set_session`, so the host's read-only setting and clock apply
-// exactly as on the main-thread path; and every caller keeps its bookkeeping
-// (import report, macros bar, drafts, save target) — this module only replaces
-// the one long engine call each of them made.
-//
-// **Excel's progress, Excel's cancel.** While a job runs the status bar says
-// "Opening 'name'" or "Saving 'name'" beside a progress bar, and Esc stops it.
-// A stopped open leaves the workbook on screen as it was (nothing is installed
-// until the last part is read); a stopped save writes nothing (the bytes never
-// reach a download or a save target).
-//
-// **Fallback.** No `Worker`, a worker script or engine that will not load, or
-// a worker that dies before it is ready: the job reports `unavailable` and the
-// caller runs the main-thread path it always had. Only a failure *before* the
-// worker is ready falls back — one after it is a real answer about the file.
-
 import { editorSignal } from "./domRoot";
 import { setSheetsUi } from "./sheetsUiStore";
 import { wasm } from "./editor.core";
 import { engineModule } from "./editor.macros";
 
-/// Formulas or cells per transfer part. Reading one part of this size on the
-/// page's thread costs a few milliseconds.
 export const PART_ITEMS = 4096;
-/// How long one slice of page-thread work may run before it yields.
 const SLICE_MS = 8;
-/// How long the worker may take to load the engine before the job falls back.
 const BOOT_LIMIT_MS = 20_000;
 
 interface FileJob {
@@ -94,13 +62,10 @@ type SaveWorkerMsg =
 let forceMainThread = false;
 let active: FileJob | null = null;
 
-/// Stop the running job, if any. What Esc does.
 export function cancelFileJob(): void {
   if (active) active.cancel();
 }
 
-/// Yield to the event loop without the 1 s clamp a background tab puts on
-/// `setTimeout`, so a job started in a tab that is then hidden still finishes.
 export function yieldTask(): Promise<void> {
   return new Promise<void>((resolve) => {
     const ch = new MessageChannel();
@@ -109,10 +74,6 @@ export function yieldTask(): Promise<void> {
   });
 }
 
-/// Yield until a frame has been drawn: two steps that must not land in one
-/// frame are separated by this rather than by [`yieldTask`], which lets the
-/// browser run the next task before it paints. Bounded, because a hidden tab
-/// draws no frames at all.
 export function yieldFrame(): Promise<void> {
   return new Promise<void>((resolve) => {
     let done = false;
@@ -121,8 +82,6 @@ export function yieldFrame(): Promise<void> {
     setTimeout(go, 100);
   });
 }
-
-// --- The status-bar progress -------------------------------------------------
 
 function showProgress(label: string, fraction: number | null): void {
   const pct = fraction === null ? null : Math.max(0, Math.min(100, Math.round(fraction * 100)));
@@ -133,9 +92,6 @@ function hideProgress(): void {
   setSheetsUi({ fileProgress: null });
 }
 
-/// Esc stops the job, ahead of anything else Esc would do: while a file is
-/// being opened or saved, that is what the key means (Office: "Press the ESC
-/// key to cancel").
 function onKey(e: KeyboardEvent): void {
   if (e.key !== "Escape" || !active) return;
   e.preventDefault();
@@ -143,10 +99,6 @@ function onKey(e: KeyboardEvent): void {
   cancelFileJob();
 }
 
-// --- The job ----------------------------------------------------------------
-
-/// Start a worker and wait for its engine. Resolves with the worker, or
-/// `null` when workers cannot be used here.
 async function startWorker(job: FileJob): Promise<Worker | null> {
   if (forceMainThread || typeof Worker === "undefined") return null;
   let module: WebAssembly.Module | undefined;
@@ -200,17 +152,6 @@ function endJob(job: FileJob): void {
   hideProgress();
 }
 
-/// Open `bytes` (already decoded, for text formats) as `ext` in a worker and
-/// read the result into the page's engine, **without installing it**.
-///
-/// Resolves with one of:
-///
-/// - `{ outcome: "ready", install() }` — every part is read; `install()`
-///   replaces the session (and is the only thing that does).
-/// - `{ outcome: "error", error }` — the worker's answer about the file.
-/// - `{ outcome: "cancelled" }` — Esc; nothing changed.
-/// - `{ outcome: "unavailable" }` — no worker here; use the main-thread path.
-/// - `{ outcome: "busy" }` — another open or save is running.
 export async function openInWorker(
   bytes: Uint8Array,
   ext: string,
@@ -285,8 +226,6 @@ export async function openInWorker(
           settle();
         }
       };
-      // A copy goes to the worker: the page keeps the original as the
-      // session's source, so an unedited save hands it back unchanged.
       const copy = bytes.slice().buffer;
       worker.postMessage({ type: "open", ext, bytes: copy, budgetMs, clock, partItems: PART_ITEMS }, [copy]);
     });
@@ -309,16 +248,6 @@ export async function openInWorker(
   }
 }
 
-/// Write the workbook in a worker.
-///
-/// `what` is `{ ext }` for a package or `.ods` (`session_save_as(ext)`), or
-/// `{ delim, sheet, ext }` for delimited text (`session_save_delimited`).
-/// `format` is the session's own format, so the worker's copy is the same kind
-/// of session. The workbook is copied the moment this is called: edits made
-/// while it runs are not in the file.
-///
-/// Resolves with `{ outcome: "ok", bytes | text }`, `"error"`, `"cancelled"`
-/// (nothing written), `"unavailable"` or `"busy"` as for [`openInWorker`].
 export async function saveInWorker(what: SaveTarget, name: string): Promise<SaveInWorkerResult> {
   const job = beginJob();
   if (!job) return { outcome: "busy" };
@@ -328,7 +257,6 @@ export async function saveInWorker(what: SaveTarget, name: string): Promise<Save
     const worker = await startWorker(job);
     if (job.cancelled) return { outcome: "cancelled" };
     if (!worker) return { outcome: "unavailable" };
-    // After the worker is up, so a fallback has not paid for a copy.
     const total = wasm.session_transfer_begin();
     const format = wasm.session_format();
     return await new Promise<SaveInWorkerResult>((resolve) => {

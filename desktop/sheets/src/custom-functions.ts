@@ -1,44 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Custom worksheet functions: the rules, as plain functions.
-//
-// No DOM and no engine here, so both the sandboxed worker and the editor can
-// import it, and so the rules can be read in one place. Each is standard office,
-// taken from its source rather than guessed (sdkjs, 2026-10):
-//
-// * **JSDoc** — `common/apiCommon.js` `parseJSDoc`: every `/** … */` block in
-//   the source, in order; `@param {type} name description`, `[name]` or
-//   `{?type}` for optional, `[name=default]` for a default; `@returns {type}`;
-//   any other `@tag` recorded. The *i*-th `Api.AddCustomFunction` call takes
-//   the *i*-th block (`common/macros.js`), and a call with no valid block is
-//   refused: `Invalid parameters type in JSDOC or options.`
-//   (`cell/apiBuilder.js` `Api.AddCustomFunction`).
-// * **Arguments** — `cell/model/WorkbookElems.js` `CCustomFunctionEngine`:
-//   names are upper-cased; the parameter list is read from the function's own
-//   text; a parameter's type comes from the JSDoc entry of the same name, else
-//   `any`; trailing optional parameters lower the minimum; `prepareInputArg`
-//   converts each argument to its declared type, and a range given where a
-//   scalar is declared is `#VALUE!`.
-// * **Context** — `this.address` is the calling cell, `this.args[i].address`
-//   each argument's, both sheet-qualified (`Sheet1!A1`); a non-reference
-//   argument has no entry.
-// * **Answers** — `prepareResult`: a Promise is awaited; an object where a
-//   scalar is declared is `#VALUE!`; a `T[][]` answer must be an array (a flat
-//   one is one row), and an element spelled like an error is that error.
-// * **Volatility** — `@calculateCell` (standard office tag) or `@volatile`
-//   (Excel's) make a function recalculate every time; otherwise an answer is
-//   kept for as long as its arguments are unchanged.
-//
-// Where this differs from standard office, deliberately:
-//
-// * A left-out optional argument with no default is `null` (Excel's
-//   documented default, and what standard office own sample tests for), not
-//   skipped — standard office drops it from the argument list, which shifts every
-//   later argument into the wrong parameter.
-// * A missing `@returns` reads as `any` rather than turning every answer into
-//   `#VALUE!`.
-// * `undefined` and `null` answers are an empty cell rather than `#VALUE!`.
-
 export const TYPES: Set<string> = new Set([
   "number", "string", "boolean", "any",
   "number[]", "string[]", "boolean[]", "any[]",
@@ -98,8 +59,6 @@ export interface CellErrorValue {
 export type ScalarAnswer = null | number | boolean | string | CellErrorValue;
 export type ConvertedAnswer = ScalarAnswer | ScalarAnswer[][];
 
-/// Every JSDoc block in `source`, in order — standard office parser, kept to the
-/// fields custom functions use.
 export function parseJsDoc(source: string): JsDocBlock[] {
   const out: JsDocBlock[] = [];
   const blockRe = /\/\*\*([\s\S]*?)\*\//g;
@@ -134,19 +93,14 @@ export function parseJsDoc(source: string): JsDocBlock[] {
   return out;
 }
 
-/// `apiBuilder.js` `private_ValidateParamsForCustomFunction`.
 export function validJsDoc(doc: JsDocBlock | null | undefined): doc is JsDocBlock {
   if (!doc) return false;
   if (doc.returns && !TYPES.has(doc.returns.type)) return false;
   return doc.params.every((p) => TYPES.has(p.type));
 }
 
-/// Taken when this module loads, before the sandbox closes the `Function`
-/// global — reading it afterwards is itself a refused door.
 const functionText = Function.prototype.toString;
 
-/// A function's parameter names, from its own text (standard office
-/// `_getArgsByFunc`).
 export function parameterNames(fn: (...args: never[]) => unknown): string[] {
   const text = functionText.call(fn).replace(/((\/\/.*$)|(\/\*[\s\S]*?\*\/))/gm, "");
   const open = text.indexOf("(");
@@ -155,8 +109,6 @@ export function parameterNames(fn: (...args: never[]) => unknown): string[] {
   return (text.slice(open + 1, close).match(/([^\s,]+)/g) || []).map((n) => n.replace(/=.*$/, ""));
 }
 
-/// FNV-1a over the text, as hex: a version that changes whenever the source
-/// does, so every answer computed by the old source is asked for again.
 export function versionOf(text: string): string {
   let h = 0x811c9dc5;
   for (let i = 0; i < text.length; i++) {
@@ -166,8 +118,6 @@ export function versionOf(text: string): string {
   return h.toString(16).padStart(8, "0") + ":" + text.length;
 }
 
-/// The registration record for `fn`, as the engine wants it, or an error
-/// message. `doc` is the JSDoc block this call took.
 export function describe(fn: unknown, doc: JsDocBlock | null | undefined, version: string): DescribeResult {
   if (typeof fn !== "function") return { error: "Api.AddCustomFunction needs a function" };
   if (!validJsDoc(doc)) return { error: "Invalid parameters type in JSDOC or options." };
@@ -201,8 +151,6 @@ export function describe(fn: unknown, doc: JsDocBlock | null | undefined, versio
     returns: doc.returns?.type ?? "any",
   };
 }
-
-// ---- Arguments in, answers out ---------------------------------------------
 
 export class CellError extends Error {
   token: string;
@@ -244,15 +192,12 @@ function toAny(v: unknown): unknown {
 }
 const SCALAR: Record<string, (v: unknown) => unknown> = { number: toNumber, string: toText, boolean: toBool, any: toAny };
 
-/// One argument converted to its declared `type`. Throws `CellError` with the
-/// cell's answer when it cannot be.
 export function convertArgument(
   value: unknown,
   param?: { type?: string; defaultValue?: string } | null,
 ): unknown {
   const type = param?.type ?? "any";
   if (value === undefined) {
-    // Left out of the call.
     if (param?.defaultValue === undefined) return null;
     value = param.defaultValue;
   }
@@ -264,14 +209,10 @@ export function convertArgument(
     return one(value);
   }
   const rows: unknown[][] = Array.isArray(value) ? (value as unknown[][]) : [[value]];
-  // An error inside a block is the function's to see: as its token for `any`,
-  // as the error for a typed block.
   const block = rows.map((row) => row.map((v) => (isError(v) && base !== "any" ? v.error : one(v))));
   return type.endsWith("[][]") ? block : block.flat();
 }
 
-/// An answer converted by the declared return `type` into what the engine
-/// reads (`custom.rs` in the wasm crate).
 export function convertAnswer(value: unknown, type: string): ConvertedAnswer {
   const t = TYPES.has(type) ? type : "any";
   if (t.endsWith("[]")) {

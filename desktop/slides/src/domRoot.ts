@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-/** The editor's own page inside the app's: `.misty-slides-html` stands in for `<html>`, `.misty-slides-root` for `<body>`,
- *  so every lookup and every element the editor adds stays inside the editor that made it. */
 export interface SlidesRoot {
   html: HTMLElement;
   body: HTMLElement;
@@ -27,11 +25,8 @@ export function mountedSlidesRoot(): SlidesRoot | null {
   return current;
 }
 
-/** `document.documentElement`, for the editor. */
 export const htmlEl = (): HTMLElement => root().html;
 
-/** `document.body`, for the editor. */
 export const bodyEl = (): HTMLElement => root().body;
 
-/** Aborts when the editor unmounts: pass it to every listener added on `window` or `document`. */
 export const editorSignal = (): AbortSignal => root().signal;

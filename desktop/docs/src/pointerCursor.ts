@@ -1,70 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-// What the mouse pointer looks like, and why — one table, one router.
-//
-// Reported as "cursor is always in editor (I) but i think it
-// should change based on where it is.. like for dragging, changing side, check
-// box and other .. im just giving example". The "just giving example" is the
-// whole row: the defect is not three missing cursors, it is that the pointer
-// shape never says what the thing under it will do.
-//
-// ## Why it looked like an I-beam everywhere
-//
-// A page sheet is ONE `<canvas class="page">`. Every glyph, image, shape, text
-// box, table rule and checkbox on it is painted pixels inside that single
-// element, so `document.elementFromPoint` returns the same node wherever the
-// pointer is and CSS has nothing to key a cursor off. `style.css` therefore
-// declared `.page { cursor: text }` once, statically, and the only variation on
-// the whole surface was one class (`.page.link-hover`) toggled by one rAF probe
-// for hyperlinks. Measured before this change on a grid of 160 points across
-// the demo document's first sheet: the computed cursor was `text` at every
-// single point that was over paper.
-//
-// So the fix cannot be more CSS. A canvas surface needs a HOVER ROUTER — ask
-// the engine what is under the point, decide from that, write the answer onto
-// the canvas. This module is the decision half, kept free of the DOM so the
-// whole mapping is unit-testable in node.
-//
-// ## The rule the table encodes
-//
-// **The pointer must predict the press.** Whatever `onPointerDown` will do at
-// this point is what the cursor has to promise, so the priority order below is
-// not a preference — it is read off the pointer-down path in `main.js`: object
-// first (`doc.objectAt`, which returns early), then a form checkbox
-// (`toggleFormCheckboxAt`, which returns early), then the caret, with the link
-// chip resolved on pointer-UP. It follows that a cursor must also account for
-// what the current MODE refuses: object geometry edits are blocked outside
-// Editing (`startObjectResize`, `enterCropMode`, and `finishObjectMove`'s gated
-// commit), so an object under the pointer in Viewing or Suggesting must not
-// offer a move it will then refuse.
-//
-// ## Competitive reference
-//
-// Read from `standard office editor` at 72b0421 (AGPL — behaviour only, nothing
-// copied). Their choke point is `DrawingDocument.SetCursorType`
-// (`word/Drawing/DrawingDocument.js:2031`), fed by `CDocument.UpdateCursorType`
-// (`word/Editor/Document.js:8464`) and, for drawings,
-// `common/Drawings/CommonController.js` / `DrawingObjectsHandlers.js` — the
-// same shape as this router. Where the three products disagree, the row's `why`
-// names which was followed and what was given up. The divergences are
-// deliberate and there are five of them: hyperlink text, inline-picture body,
-// the format painter, resize-cursor rotation, and the cursor during a move.
-//
-// ## Four kinds of owner
-//
-// Not every target is painted into the canvas, and not every target needs a
-// cursor of its own:
-//
-//  - `router`    this module decides it and `main.js` writes it on the canvas
-//  - `css`       a real DOM element in the overlay/ruler layer; `style.css`
-//                already dresses it, and `selector` says where
-//  - `mode`      an armed whole-surface cursor CSS owns; the router stands aside
-//  - `by-design` a distinct target deliberately left at the same cursor as body
-//                text, with the reasoning recorded so it is a decision and not
-//                an omission
-//  - `unprobed`  a real target the engine cannot yet report. Recorded, not
-//                omitted: `pointer_cursor.test.mjs` lists them back, so a gap
-//                stays visible instead of being indistinguishable from a target
-//                nobody thought of.
 
 export type CursorOwner = "router" | "css" | "mode" | "by-design" | "unprobed";
 
@@ -110,67 +44,27 @@ export interface PointerCursorResult {
   cursor: string | null;
 }
 
-/** Outward direction of each resize handle, in degrees clockwise from North,
- *  indexed by the engine's handle kind (0 = NW, then clockwise). */
 const HANDLE_BEARINGS: readonly number[] = [315, 0, 45, 90, 135, 180, 225, 270];
 
-/** Bearing sector (45 degrees each, from North) to the axis cursor that points
- *  along it. Opposite bearings share a cursor because a resize axis has no
- *  direction, only an orientation. */
 const BEARING_CURSORS: readonly string[] = [
-  "ns-resize", // N
-  "nesw-resize", // NE
-  "ew-resize", // E
-  "nwse-resize", // SE
-  "ns-resize", // S
-  "nesw-resize", // SW
-  "ew-resize", // W
-  "nwse-resize", // NW
+  "ns-resize",
+  "nesw-resize",
+  "ew-resize",
+  "nwse-resize",
+  "ns-resize",
+  "nesw-resize",
+  "ew-resize",
+  "nwse-resize",
 ];
 
-/**
- * The directional cursor for resize handle `handle` on an object rotated
- * `rotationDegrees` clockwise.
- *
- * The rotation term is what makes the cursor tell the truth about a turned
- * object: the grip drawn at the top-left of a shape rotated 90 degrees drags
- * the shape's width, not its height. The real angle is bucketed into eight 45
- * degree sectors.
- *
- * The angle is live now. `objectFrame` publishes it beside the object's own
- * unrotated frame, `paintResizeHandles` passes it, and the result is written as
- * an inline `style.cursor` so it beats the `data-handle` rules in `style.css` —
- * which are correct only for an upright object and stay untouched for one.
- *
- * O(1).
- *
- * @param {number} handle engine handle kind, 0..7 (NW, N, NE, E, SE, S, SW, W)
- * @param {number} [rotationDegrees] clockwise rotation of the object
- * @returns {string} a CSS cursor keyword
- */
 export function resizeCursorForHandle(handle: number, rotationDegrees = 0): string {
   const bearing = HANDLE_BEARINGS[handle];
   if (bearing === undefined) return "default";
-  // Round to the nearest sector rather than truncating: at 44 degrees the grip
-  // is one degree short of the next axis, and truncation would keep showing the
-  // old one right up to the boundary.
   const turned = (((bearing + rotationDegrees) % 360) + 360) % 360;
   return BEARING_CURSORS[Math.round(turned / 45) % 8] as string;
 }
 
-/**
- * Every distinct thing the pointer can be over on the editing surface, the
- * cursor it gets, and who writes it.
- *
- * Ordered by router priority: the first row whose `when` accepts the probe
- * wins. Rows with no `when` are not the router's to decide (see the owner
- * kinds above), and the test suite holds each of them to its own contract.
- */
 export const CURSOR_TARGETS: CursorTarget[] = [
-  // ---- A gesture already in flight outranks whatever is under the pointer ---
-  // During a drag the pointer routinely outruns the thing it grabbed. Deciding
-  // from position would flick the cursor back to `text` the moment it left the
-  // handle, which reads as "the drag ended" while it has not.
   {
     id: "drag-object-resize",
     cursor: null,
@@ -254,13 +148,6 @@ export const CURSOR_TARGETS: CursorTarget[] = [
     when: (p) => p.drag === "table-strip-move",
   },
 
-  // ---- Whole-surface modes ------------------------------------------------
-  // Below the object and table drags, deliberately: with the painter armed a
-  // press on a drawing still selects and moves it (`onPointerDown` reaches the
-  // object path first, and the paint branch on pointer-UP only runs for a
-  // gesture that produced one). Above the TEXT drag, equally deliberately: a
-  // drag-select IS how the painter is used over a range, so the brush has to
-  // survive it.
   {
     id: "format-painter",
     cursor: null,
@@ -283,7 +170,6 @@ export const CURSOR_TARGETS: CursorTarget[] = [
     when: (p) => p.drag === "text",
   },
 
-  // ---- Overlay chrome: real DOM elements, dressed by CSS -------------------
   {
     id: "object-handle",
     cursor: null,
@@ -473,7 +359,6 @@ export const CURSOR_TARGETS: CursorTarget[] = [
       "would be a lie. Docs shows the arrow.",
   },
 
-  // ---- The canvas: everything below is decided by asking the engine --------
   {
     id: "object-locked",
     cursor: "default",
@@ -512,26 +397,9 @@ export const CURSOR_TARGETS: CursorTarget[] = [
       "An object that can move neither freely nor in the text — an in-line picture " +
       "that is a link's or a field's content, say — is selected by the click and " +
       "nothing more, and a cursor that promises a drag which does nothing is worse " +
-      "than the arrow. Its drag says why instead (`objectRefusal.mjs`).",
+      "than the arrow. Its drag says why instead.",
     when: (p) => !!p.object && !p.insideObject,
   },
-  // ---- Table boundaries, on ANY table on the page --------------------------
-  // The row this whole change is about. Before it, a boundary was a hit target
-  // only for the table the CARET was in, because the only geometry query started
-  // from a caret NodeId — so widening a column meant clicking into the table
-  // first, which moves the caret and breaks the typing session. In Docs it is a
-  // gesture you perform on the way past.
-  //
-  // ROW WINS AT A CROSSING, and that is decided rather than accidental: a
-  // corner resolves to the horizontal edge, and a pointer travelling along a
-  // row edge must not have the gesture change under it at every column. The
-  // zone is +/-5px about the border, KEPT from the existing column handle
-  // rather than narrowed.
-  //
-  // Only an ARMED boundary reaches here: the chrome layer returns `""` in
-  // Viewing and Suggesting, and for a column boundary on a merged or spanned
-  // table. That is the fix for a handle that was painted, draggable, and refused
-  // only on release.
   {
     id: "table-row-boundary",
     cursor: "row-resize",
@@ -610,7 +478,7 @@ export const CURSOR_TARGETS: CursorTarget[] = [
       "A table of contents written without `\\h` has no hyperlink anywhere in it, " +
       "so the `hyperlink` row above never fires and the pointer stayed an I-beam " +
       "over every entry — measured, on a 54-page document, alongside a click that " +
-      "did nothing at all. The press now navigates (`tocNavigation.mjs`), and the " +
+      "did nothing at all. The press now navigates, and the " +
       "pointer must predict the press, so it is the same hand the authored-link " +
       "case shows: one gesture, one shape, whatever switch the author's field " +
       "happened to carry.",
@@ -654,7 +522,6 @@ export const CURSOR_TARGETS: CursorTarget[] = [
     when: () => true,
   },
 
-  // ---- Targets deliberately left at the body-text cursor ------------------
   {
     id: "table-cell",
     cursor: "text",
@@ -717,7 +584,6 @@ export const CURSOR_TARGETS: CursorTarget[] = [
       "rotate handle on top of that would have been half a feature.",
   },
 
-  // ---- Known gaps, recorded so they cannot be mistaken for oversights -----
   {
     id: "table-row-strip",
     cursor: "cell",
@@ -766,54 +632,17 @@ export const CURSOR_TARGETS: CursorTarget[] = [
   },
 ];
 
-/** The cursor a directional row resolves to for `handle`, or the row's fixed
- *  cursor. Split out so the CSS guard and the router agree by construction. */
 function cursorOf(row: CursorTarget, probe: PointerProbe | null | undefined): string | null {
   if (!row.directional) return row.cursor;
   return resizeCursorForHandle(probe?.handle ?? 0, probe?.rotation ?? 0);
 }
 
-/** Rows the router itself decides, in priority order. */
 const ROUTED = CURSOR_TARGETS.filter(
   (row): row is CursorTarget & { when: (probe: PointerProbe) => boolean } => typeof row.when === "function",
 );
 
-/** Every row by id. */
 export const TARGET_BY_ID: Map<string, CursorTarget> = new Map(CURSOR_TARGETS.map((row) => [row.id, row]));
 
-/**
- * The pointer target and cursor for one hover, from a plain description of what
- * is under the pointer.
- *
- * The probe is data, never a DOM node, which is what keeps the whole mapping
- * testable in node. Fields, all optional:
- *
- *  - `overlayTarget`  id of an overlay row when the pointer is over that
- *                     element; CSS has already decided and the router only
- *                     reports which row it is looking at
- *  - `drag`           `"object-resize" | "object-crop" | "object-move" |
- *                     "table-column" | "text"` while a gesture is in flight
- *  - `handle`         engine handle kind 0..7, for a directional row
- *  - `rotation`       the object's clockwise rotation in degrees
- *  - `formatPainting` the format painter is armed
- *  - `onPage`         the pointer is over a page sheet at all
- *  - `object`         `{ canMove, canMoveInText }` for the object under the pointer
- *  - `insideObject`   the pointer is inside the object currently being EDITED,
- *                     which makes it a text surface rather than a target
- *  - `formCheckbox`   the point is inside a form checkbox control
- *  - `link`           a hyperlink is painted at the point
- *  - `contentsEntry`  the point is on a table-of-contents entry that resolves
- *                     to a heading, and no hyperlink is painted there
- *  - `band`           `"header" | "footer" | ""`
- *  - `inRunningStory` that band is already open for editing
- *  - `editsBlocked`   content edits are refused (Viewing, or an engine refusal)
- *  - `geometryBlocked` object geometry edits are refused (anything but Editing)
- *
- * O(1) in document size: it reads booleans the caller has already gathered.
- *
- * @param {object} probe
- * @returns {{ target: string, cursor: string | null }}
- */
 export function resolvePointerCursor(probe: PointerProbe = {}): PointerCursorResult {
   if (probe.overlayTarget) {
     const row = TARGET_BY_ID.get(probe.overlayTarget);
@@ -832,8 +661,5 @@ export function resolvePointerCursor(probe: PointerProbe = {}): PointerCursorRes
   for (const row of ROUTED) {
     if (row.when(probe)) return { target: row.id, cursor: cursorOf(row, probe) };
   }
-  // Unreachable: `body-text` accepts everything. Thrown rather than defaulted so
-  // that a reordering which strands the fallback fails loudly instead of
-  // silently producing no cursor at all.
   throw new Error("no pointer target matched — CURSOR_TARGETS lost its fallback row");
 }

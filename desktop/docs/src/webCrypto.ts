@@ -1,14 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-// Web Crypto with a fallback for a page that is not a secure context.
-//
-// A browser exposes `crypto.subtle` and `crypto.randomUUID` only to a secure
-// context such as HTTPS or localhost. Plain HTTP needs both fallbacks.
-//
-// `crypto.getRandomValues` IS available to an insecure context, so the UUID is
-// minted from it (RFC 9562 version 4). SHA-256 has no insecure-context API at
-// all, so it is computed here (FIPS 180-4), O(bytes); Web Crypto stays the
-// first choice wherever it exists. Pure apart from the injected `crypto`, so
-// both paths are tested in node (`tests/web_crypto.test.mjs`).
 
 const K = new Uint32Array([
   0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01,
@@ -20,9 +10,6 @@ const K = new Uint32Array([
   0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2,
 ]);
 
-/** SHA-256 of `bytes` in JavaScript, as 32 bytes. O(bytes): measured at about
- *  16 MB/s in V8 (13 MB in 0.81 s), so the OCR models' check costs under a
- *  second, once, in the worker that downloads them, never on the main thread. */
 export function sha256Bytes(bytes: Uint8Array | ArrayBuffer | ArrayLike<number>): Uint8Array {
   const input: Uint8Array = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
   const length = input.length;
@@ -75,8 +62,6 @@ export function sha256Bytes(bytes: Uint8Array | ArrayBuffer | ArrayLike<number>)
   return out;
 }
 
-/** The lower-case hex SHA-256 of `bytes`: Web Crypto when the page has it,
- *  else `sha256Bytes`. O(bytes). */
 export async function sha256Hex(
   bytes: Uint8Array | ArrayBuffer,
   subtle: Partial<Pick<SubtleCrypto, "digest">> | undefined = globalThis.crypto?.subtle,

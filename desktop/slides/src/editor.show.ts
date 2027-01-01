@@ -1,34 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The slide show and Presenter View: presenting as PowerPoint does.
-//
-// From Beginning (F5) and From Current Slide (Shift+F5) fill the screen with one
-// slide; Presenter View (Alt+F5) adds a second window with the current and next
-// slide, the speaker notes, a timer and the slide count. The keys are
-// PowerPoint's: next by click, Space, Enter, N, Right, Down or Page Down; back by
-// P, Backspace, Left, Up or Page Up; a number then Enter jumps to that slide; B
-// or `.` blacks the screen and W or `,` whites it; Esc or `-` ends. Hidden slides
-// (`@show="0"`) are skipped, as PowerPoint skips them, unless jumped to by number.
-//
-// Transitions: fade, push, wipe, split, cover, uncover, zoom and reveal play as
-// themselves in the direction the file states, over the transition's own duration,
-// and a cut changes at once. Any other effect is played as a fade, and when the show
-// ends the status bar names which. Advance Slide After moves
-// on by itself once the time has passed, playing the slide's clicks first; with
-// On Mouse Click off, a click on the slide does not advance it (keys still do).
-//
-// Animations: a slide's main sequence plays click by click. A shape whose
-// first effect is an entrance starts hidden; each click plays its effects, step by
-// step for After Previous. Appear and Disappear are instant, Fade and Fade Out fade
-// the shape's part of the slide, Fly In moves it up from below, Pulse grows and
-// shrinks it. The engine draws each state with the right shapes hidden; a moving
-// shape is its box cut from that drawing, unrotated. Effects this build does not
-// write play as the change of state at once, and are named at the end. Going back
-// undoes a click at once.
-//
-// The deck stays in the engine. This module asks the worker for pictures, the
-// show plan, and keeps no model.
-
 import { state, request, status, changed } from "./editor.core";
 import { editorSignal } from "./domRoot";
 import { surfaceOf } from "./scope";
@@ -93,8 +64,6 @@ interface ShowState {
 const MAX_WIDTH = 4096;
 const SHOW_PRIORITY = 6;
 
-/// The show in progress, or `null`. `index` past the last slide is the black
-/// "end of slide show" screen.
 let show: ShowState | null = null;
 let token = 0;
 
@@ -118,9 +87,6 @@ async function picture(index: number, width: number, priority: number): Promise<
   }
 }
 
-/* ── The plan ───────────────────────────────────────────────────────────── */
-
-/// Which slides are hidden, and each one's transition, from the engine.
 async function loadPlan(): Promise<SlidePlanEntry[]> {
   const count = state.deck?.count ?? 0;
   const plan: SlidePlanEntry[] = Array.from({ length: count }, () => ({
@@ -141,7 +107,6 @@ async function loadPlan(): Promise<SlidePlanEntry[]> {
       };
     }
   } catch (e) {
-    // Without the plan the show still runs: every slide, no transitions.
     status(`The slide show could not read which slides are hidden: ${errorMessage(e)}`);
   }
   return plan;
@@ -149,16 +114,12 @@ async function loadPlan(): Promise<SlidePlanEntry[]> {
 
 const visible = (i: number): boolean => show !== null && i >= 0 && i < show.plan.length && !show.plan[i].hidden;
 
-/// The next slide shown after `i` in direction `d`, skipping hidden ones; the
-/// end screen (`count`) past the last, and `-1` before the first.
 function step(i: number, d: number): number {
   if (!show) return -1;
   const n = show.plan.length;
   for (let j = i + d; j >= 0 && j < n; j += d) if (visible(j)) return j;
   return d > 0 ? n : -1;
 }
-
-/* ── Drawing ────────────────────────────────────────────────────────────── */
 
 const layers = (): [HTMLImageElement | null, HTMLImageElement | null] => [
   surfaceOf().showImg,
@@ -172,7 +133,6 @@ function clearLayer(img: HTMLImageElement | null): void {
   img.removeAttribute("src");
 }
 
-/// The bottom picture becomes `url`; the one it showed before is released.
 function setBase(url: string, alt: string): void {
   const base = surfaceOf().showImg;
   if (!show || !base) return;
@@ -183,7 +143,6 @@ function setBase(url: string, alt: string): void {
   base.hidden = false;
 }
 
-/// Drop a fade in progress, and release its picture.
 function clearOver(): void {
   if (!show) return;
   if (show.overUrl && show.overUrl !== show.baseUrl) URL.revokeObjectURL(show.overUrl);
@@ -191,7 +150,6 @@ function clearOver(): void {
   clearLayer(surfaceOf().showFade);
 }
 
-/// Show `show.index`; `fade` plays the slide's transition into it.
 async function draw(fade: boolean): Promise<void> {
   const box = surfaceOf().show;
   const [base, over] = layers();
@@ -208,7 +166,6 @@ async function draw(fade: boolean): Promise<void> {
   const index = show.index;
   const w = Math.min(box.clientWidth || window.innerWidth, (box.clientHeight || window.innerHeight) / aspect());
   show.width = w * dpr();
-  // A slide entered forward starts before its first click; backward, after its last.
   const kept = show.anim && show.anim.index === index ? show.anim.at : 0;
   const anim = await loadAnimations(index);
   if (t !== token || !show) return;
@@ -242,8 +199,6 @@ async function draw(fade: boolean): Promise<void> {
     };
     const motion = p.asIs ? transitionFrames(p.effect, p.dir) : null;
     if (motion) {
-      // The new slide moves in, or is uncovered, over the old; for uncover the old
-      // slide is drawn on top and moves away.
       over.style.transitionDuration = "0ms";
       over.classList.add("is-in");
       const opts: KeyframeAnimationOptions = { duration: p.ms, easing: "ease-in-out", fill: "forwards" };
@@ -263,12 +218,11 @@ async function draw(fade: boolean): Promise<void> {
       a.finished.then(once, () => {});
       window.setTimeout(once, p.ms + 200);
     } else {
-      // A fade, or the fade a stand-in plays: the new slide fades in over the old.
       over.style.transitionDuration = `${p.ms}ms`;
-      void over.offsetWidth;          // start from transparent
+      void over.offsetWidth;
       over.classList.add("is-in");
       over.addEventListener("transitionend", done, { once: true });
-      window.setTimeout(done, p.ms + 100);   // a fade the browser skipped still ends
+      window.setTimeout(done, p.ms + 100);
     }
   } else {
     setBase(url, alt);
@@ -277,8 +231,6 @@ async function draw(fade: boolean): Promise<void> {
   arm(p.ms);
 }
 
-/// Advance Slide After: once the slide's time has passed, play its next
-/// click, or move on when none is left. `lead` is the transition's own time.
 function arm(lead = 0): void {
   if (!show) return;
   window.clearTimeout(show.timer);
@@ -293,15 +245,10 @@ function arm(lead = 0): void {
   }, lead + p.after);
 }
 
-/// Where a slide comes from for a direction token: `l` moves left, so it starts at
-/// the right; corners combine two.
 const FROM: Record<string, [number, number]> = {
   l: [100, 0], r: [-100, 0], u: [0, 100], d: [0, -100], lu: [100, 100], ru: [-100, 100], ld: [100, -100], rd: [-100, -100],
 };
 
-/// Keyframes for the effects played as themselves, by the direction the file
-/// states; `null` for anything else, which plays the fade. Also the editor's
-/// Preview.
 export function transitionFrames(effect: string, dir: string): TransitionFrames | null {
   const d = (dir || "").split(" ");
   if (effect === "fade" && d[0] === "black") {
@@ -347,7 +294,6 @@ export function transitionFrames(effect: string, dir: string): TransitionFrames 
     const closed = vert ? "inset(0 50% 0 50%)" : "inset(50% 0 50% 0)";
     const edges = vert ? "polygon(0 0, 0 0, 0 100%, 0 100%, 100% 100%, 100% 100%, 100% 0, 100% 0)" : "polygon(0 0, 100% 0, 100% 0, 0 0, 0 100%, 100% 100%, 100% 100%, 0 100%)";
     if (d[1] === "in") {
-      // In: the new slide closes in from both edges over the old.
       const full = vert ? "polygon(0 0, 50% 0, 50% 100%, 0 100%, 100% 100%, 50% 100%, 50% 0, 100% 0)" : "polygon(0 0, 100% 0, 100% 50%, 0 50%, 0 100%, 100% 100%, 100% 50%, 0 50%)";
       return { over: [{ clipPath: edges }, { clipPath: full }] };
     }
@@ -356,15 +302,9 @@ export function transitionFrames(effect: string, dir: string): TransitionFrames 
   return null;
 }
 
-/* ── Animations ───────────────────────────────────────────────── */
-
 const ENTRANCE = 1, EXIT = 3;
 const KIND = { appear: 0, fade: 1, fly: 2, pulse: 3, disappear: 4, fadeOut: 5, float: 6, wipe: 7, split: 8, zoom: 9, grow: 10, spin: 11 };
 
-/// Keyframes for one effect on its shape's part of the slide picture, in the
-/// direction its Effect Options give; `null` for one played as a
-/// change of state. `W`, `H`: the slide's size, the box's units. Also the editor's
-/// Animations > Preview.
 export function effectFrames(e: AnimationEffect, W: number, H: number): Keyframe[] | null {
   const [x, y, cx, cy] = e.box;
   const t = (y / H) * 100, l = (x / W) * 100, b = ((H - y - cy) / H) * 100, r = ((W - x - cx) / W) * 100;
@@ -385,7 +325,6 @@ export function effectFrames(e: AnimationEffect, W: number, H: number): Keyframe
       return [{ clipPath: from }, { clipPath: full }];
     }
     case KIND.split: {
-      // Out opens from the centre line; In is drawn the same way here.
       const vertical = o == null || o < 0 || o === 4 || o === 5;
       const from = vertical ? ins(t, r + (100 - l - r) / 2, b, l + (100 - l - r) / 2) : ins(t + (100 - t - b) / 2, r, b + (100 - t - b) / 2, l);
       return [{ clipPath: from }, { clipPath: full }];
@@ -398,8 +337,6 @@ export function effectFrames(e: AnimationEffect, W: number, H: number): Keyframe
   }
 }
 
-/// Slide `index`'s main sequence as clicks, each a list of steps, each a list of
-/// effects; `null` for a slide with none, or one the engine cannot read.
 async function loadAnimations(index: number): Promise<SlideAnimationState | null> {
   let v: ArrayLike<number>;
   try {
@@ -420,7 +357,6 @@ async function loadAnimations(index: number): Promise<SlideAnimationState | null
     else if (e.start === 1) last[last.length - 1].push(e);
     else last.push([e]);
   }
-  // Hidden before anything plays: each shape whose first effect is an entrance.
   const initial = new Set<number>();
   const seen = new Set<number>();
   for (const e of shown) {
@@ -436,7 +372,6 @@ function applyEffect(hidden: Set<number>, e: AnimationEffect): void {
   else if (e.cls === EXIT) hidden.add(e.node);
 }
 
-/// The shapes hidden once the first `clicks` clicks have played.
 function hiddenAfter(anim: SlideAnimationState, clicks: number): Set<number> {
   const hidden = new Set(anim.initial);
   for (const c of anim.clicks.slice(0, clicks)) for (const s of c) for (const e of s) applyEffect(hidden, e);
@@ -450,19 +385,17 @@ function drawHiding(index: number, hidden: Set<number>): Promise<string | null> 
     .then((r) => URL.createObjectURL(new Blob([r.png as BlobPart], { type: "image/png" })), () => null);
 }
 
-/// The slide as it stands after `clicks` clicks.
 function stateAt(index: number, anim: SlideAnimationState, clicks: number): Promise<string | null> {
   return drawHiding(index, hiddenAfter(anim, clicks));
 }
 
-/// A shape's part of a slide picture, placed exactly over the slide shown.
 function part(url: string, box: [number, number, number, number]): HTMLImageElement {
   const host = surfaceOf().show;
   const showImg = surfaceOf().showImg;
   const img = document.createElement("img");
   img.className = "show-part";
   img.alt = "";
-  img.style.visibility = "hidden";   // shown when its effect starts
+  img.style.visibility = "hidden";
   img.src = url;
   if (!host || !showImg || !state.deck) return img;
   const r = showImg.getBoundingClientRect();
@@ -479,7 +412,6 @@ function part(url: string, box: [number, number, number, number]): HTMLImageElem
   return img;
 }
 
-/// Play one step: its shapes leave the drawing and come back moving, as their effect.
 async function playStep(index: number, before: string | null, hidden: Set<number>, effects: AnimationEffect[]): Promise<Set<number>> {
   const after = new Set(hidden);
   for (const e of effects) applyEffect(after, e);
@@ -493,8 +425,6 @@ async function playStep(index: number, before: string | null, hidden: Set<number
     const src = e.cls === EXIT ? before : endUrl;
     if (src) parts.push([e, part(src, e.box)]);
   }
-  // Every part is decoded, and starts where its effect starts, before the drawing
-  // without them goes under, so nothing blinks.
   await Promise.all(parts.map(([, img]) => img.decode().catch(() => {})));
   const plays: Promise<Animation>[] = [];
   for (const [e, img] of parts) {
@@ -506,7 +436,7 @@ async function playStep(index: number, before: string | null, hidden: Set<number
       show.standIns.add("animations other than those the Animations tab offers");
     }
   }
-  show.baseUrl = null;            // `before` is still drawn from; released below
+  show.baseUrl = null;
   setBase(mid, `Slide ${index + 1}`);
   const longest = Math.max(0, ...effects.map((e) => e.ms + (e.delay || 0)));
   await Promise.race([Promise.all(plays), new Promise<void>((r) => window.setTimeout(r, longest + 150))]).catch(() => {});
@@ -517,7 +447,6 @@ async function playStep(index: number, before: string | null, hidden: Set<number
   return after;
 }
 
-/// Play the next click of the slide shown, and any click after it that starts by itself.
 async function playClick(): Promise<void> {
   if (!show) return;
   const anim = show.anim;
@@ -538,7 +467,6 @@ async function playClick(): Promise<void> {
   if (nextClick && nextClick[0][0].start !== 0) void playClick();
 }
 
-/// Back one click: the slide as it stood before it, at once.
 async function unplayClick(): Promise<void> {
   if (!show || !show.anim) return;
   const anim = show.anim;
@@ -561,13 +489,10 @@ function setBlank(colour: "black" | "white" | null): void {
   }
 }
 
-/* ── Moving ─────────────────────────────────────────────────────────────── */
-
 function next(): void {
   if (!show) return;
   if (show.index >= show.plan.length) { end(); return; }
   if (show.playing) return;
-  // A click plays the slide's next animation before it moves on.
   if (show.anim && show.anim.at < show.anim.clicks.length) { void playClick(); return; }
   show.index = step(show.index, 1);
   void draw(true);
@@ -582,15 +507,12 @@ function previous(): void {
   void draw(false);
 }
 
-/// Jump to slide `n`, counted from 1, hidden or not, as PowerPoint does.
 function jump(n: number): void {
   if (!show || !(n >= 1 && n <= show.plan.length)) return;
   show.index = n - 1;
   void draw(true);
 }
 
-/// Start the slide show at slide `from` (from 0). From the beginning, the first
-/// slide that is not hidden; from the current slide, that slide even if hidden.
 export async function start(from: number, { presenterView = false }: StartShowOptions = {}): Promise<void> {
   if (!state.deck || show) return;
   if (presenterView) status("Presenter View is not available in this window — use Full Screen Slide Show (F5).");
@@ -600,7 +522,7 @@ export async function start(from: number, { presenterView = false }: StartShowOp
   box.hidden = false;
   box.focus();
   changed();
-  try { await box.requestFullscreen?.(); } catch { /* shown as a window-filling layer instead */ }
+  try { await box.requestFullscreen?.(); } catch { }
   const plan = await loadPlan();
   if (!show) return;
   show.plan = plan;
@@ -608,7 +530,6 @@ export async function start(from: number, { presenterView = false }: StartShowOp
   void draw(false);
 }
 
-/// End the show, back to Normal view at the slide last shown.
 export function end(): void {
   if (!show) return;
   const last = Math.min(show.index, show.plan.length - 1);
@@ -628,29 +549,24 @@ export function end(): void {
   if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
   onEnd(Math.max(0, last));
   changed();
-  // What the show stood in for, so it is never silent.
   if (standIns.length) status(`Shown as a simple fade, not drawn yet: ${standIns.join(", ")}`);
 }
 
 let onEnd: (index: number) => void = () => {};
 
-/* ── Keys ───────────────────────────────────────────────────────────────── */
-
 const NEXT = new Set(["ArrowRight", "ArrowDown", "PageDown", " ", "n", "N"]);
 const BACK = new Set(["ArrowLeft", "ArrowUp", "PageUp", "Backspace", "p", "P"]);
 
-/// One key from the show. True if it was the show's.
 export function key(e: { key: string }): boolean {
   if (!show) return false;
   const k = e.key;
   if (k === "Escape" || k === "-") { end(); return true; }
-  if (!show.plan.length) return true;   // the plan is still loading
+  if (!show.plan.length) return true;
   if (/^[0-9]$/.test(k)) { show.typed = (show.typed + k).slice(-6); return true; }
   if (k === "Enter" && show.typed) { const n = Number(show.typed); show.typed = ""; if (show.blank) setBlank(null); jump(n); return true; }
   show.typed = "";
   if (k === "b" || k === "B" || k === ".") { setBlank(show.blank === "black" ? null : "black"); return true; }
   if (k === "w" || k === "W" || k === ",") { setBlank(show.blank === "white" ? null : "white"); return true; }
-  // On a blank screen any other key brings the slide back, and does nothing else.
   if (show.blank && (NEXT.has(k) || BACK.has(k) || k === "Enter" || k === "Home" || k === "End")) { setBlank(null); return true; }
   if (NEXT.has(k) || k === "Enter") { next(); return true; }
   if (BACK.has(k)) { previous(); return true; }
@@ -662,15 +578,11 @@ export function key(e: { key: string }): boolean {
 function click(forward: boolean): void {
   if (!show || !show.plan.length) return;
   if (show.blank) { setBlank(null); return; }
-  // On Mouse Click off (`@advClick="0"`): a click does not move the slide on.
   const p = show.plan[show.index];
   if (forward && p && p.onClick === false && !(show.anim && show.anim.at < show.anim.clicks.length)) return;
   if (forward) next(); else previous();
 }
 
-/* ── Wiring ─────────────────────────────────────────────────────────────── */
-
-/// `after(index)` is called with the slide last shown when the show ends.
 export function init(after: (index: number) => void): void {
   onEnd = after;
   const box = surfaceOf().show;
@@ -684,7 +596,6 @@ export function init(after: (index: number) => void): void {
     });
   }
   const signal = editorSignal();
-  // Leaving full screen with the browser's own Escape ends the show too.
   document.addEventListener("fullscreenchange", () => {
     if (!document.fullscreenElement && show) end();
   }, { signal });

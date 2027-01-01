@@ -22,11 +22,9 @@ export interface CsvImportDialogProps {
   env: BlockEnv;
   onClose(): void;
   onImport(csv: string): void;
-  /** Override the dialog title (default "Import CSV"). */
   title?: string;
 }
 
-/** Paste / drop / choose a CSV, preview detected field types, then hand the text back. */
 export function CsvImportDialog({ open, env, onClose, onImport, title }: CsvImportDialogProps) {
   ensureStyles();
   const [text, setText] = useState("");

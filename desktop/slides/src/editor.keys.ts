@@ -1,29 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// PowerPoint's keyboard shortcuts: one table from keys to command ids,
-// run through the registry, so a key does exactly what its ribbon button does and
-// another session's command (Find, Replace, Print, Hyperlink, Group) is bound the
-// moment it registers. A key whose command this build has not built yet still
-// belongs to PowerPoint, not to the browser: it is taken and the status bar says the
-// command is not available, as its greyed button does.
-//
-// Shaped after Misty Sheets's `bindKeys` in `webapp/editor.core.js` at `b23c67c`: keys
-// are matched on `KeyboardEvent.code` for punctuation, which is the same key on every
-// layout with Shift held or not, and on `key` for letters. Ctrl and Cmd are one.
-// The browser keeps what it never hands a page (Ctrl+N, Ctrl+T, Ctrl+W).
-//
-// `editor.core.js` calls `handle` for the stage and the panes, after the shape
-// selection's and New Slide's own keys; `editor.text.js` calls it for keys typed in
-// an open text box that it does not use itself.
-
 import { status } from "./editor.core";
 import { command, run } from "./commands";
 import * as text from "./editor.text";
 
 type ShortcutTarget = string | ((editing: boolean) => string);
 
-/// Keys to commands. A value may be a function of whether a text box is open, for a
-/// key whose verb depends on it, as Ctrl+] does.
 const SHORTCUTS = new Map<string, ShortcutTarget>([
   ["Ctrl+F", "edit.find"],
   ["Ctrl+H", "edit.replace"],
@@ -31,7 +13,6 @@ const SHORTCUTS = new Map<string, ShortcutTarget>([
   ["Ctrl+K", "insert.link"],
   ["Ctrl+G", "arrange.group"],
   ["Ctrl+Shift+G", "arrange.ungroup"],
-  // In text, the desktop's font size; on shapes, the web's layer order.
   ["Ctrl+]", (editing) => (editing ? "font.increase" : "arrange.bring-forward")],
   ["Ctrl+[", (editing) => (editing ? "font.decrease" : "arrange.send-backward")],
   ["Ctrl+Shift+]", "arrange.bring-to-front"],
@@ -76,7 +57,6 @@ const CODES: Record<string, string> = {
   Equal: "=",
 };
 
-/// The key as the table names it: modifiers in the order Ctrl, Alt, Shift, then the key.
 export function combo(e: KeyboardEvent): string {
   const mods: string[] = [];
   if (e.ctrlKey || e.metaKey) mods.push("Ctrl");
@@ -87,15 +67,12 @@ export function combo(e: KeyboardEvent): string {
   return [...mods, key].join("+");
 }
 
-/// The command a key runs, or null: for the table and for a test.
 export function commandFor(e: KeyboardEvent, editing = text.editing()): string | null {
   const v = SHORTCUTS.get(combo(e));
   if (!v) return null;
   return typeof v === "function" ? v(editing) : v;
 }
 
-/// Run the key's command, if it has one, and keep the key from the browser. A
-/// command this build has not built is named in the status bar instead.
 export function handle(e: KeyboardEvent): boolean {
   const id = commandFor(e);
   if (!id) return false;

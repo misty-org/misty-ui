@@ -1,36 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Custom worksheet functions: the editor's half.
-//
-// The engine never runs JavaScript. A recalculation that meets a call it has
-// no answer for evaluates the cell to `#BUSY!` and lists the call; this module
-// runs the call in the custom-function sandbox (`custom-functions.worker.js`)
-// and hands the answer back, and the engine recalculates the cell and what
-// reads it. Answers are not document data: nothing here is an edit, nothing is
-// sent to collaborators, and each client computes its own.
-//
-// ## When code runs
-//
-// Scripts never run on open. A workbook that arrives carrying
-// custom-function sources — opened, or joined over collaboration — keeps the
-// values its file cached (the engine shows a FILE_CACHED value for a formula it
-// cannot compute) until the person chooses **Enable** on the message bar. A
-// workbook that arrives without any, or whose functions the person writes in
-// the Macros window, is trusted for the rest of the tab: later source changes,
-// a peer's included, are registered as they arrive — they run in the same
-// sandbox, which can reach nothing but its arguments. Never where the mode
-// withholds `canRunMacros` (embedded, WOPI, the viewer) and never read-only.
-//
-// ## Bounds
-//
-// One call runs at a time, each timed from the moment the function is entered;
-// one that runs past `CUSTOM_FUNCTION_TIME_LIMIT_MS` is stopped by terminating
-// the worker — the only stop nothing inside it can prevent — and answers
-// `#VALUE!`, Excel's answer for a custom function that failed (an unhandled
-// exception is `#VALUE!` in Excel, which documents no
-// timeout of its own). The worker is then restarted for the next call. The
-// engine bounds how many calls wait at once, and the answers it keeps.
-
 import { draw, status, statusError, wasm } from "./editor.core";
 import { CallClock, serveNetwork } from "./editor.network";
 import { setSheetsUi } from "./sheetsUiStore";
@@ -78,33 +47,21 @@ interface CustomFunctionCall {
   [key: string]: unknown;
 }
 
-/// Per call. Generous for computation; a loop that never ends is cut off well
-/// before anybody wonders whether the editor has hung (it has not: the call
-/// runs off the main thread).
 export const CUSTOM_FUNCTION_TIME_LIMIT_MS = 2_000;
-/// For running the sources to register their functions.
 const LOAD_LIMIT_MS = 10_000;
 
 const cf: {
   limitMs: number;
-  /// What the last tick saw: `instance:generation`.
   seen: string | null;
-  /// Runtimes (workbook instances) whose functions may run.
   trusted: Set<number | string>;
-  /// Runtimes the person said "Not now" to.
   declined: Set<number | string>;
   worker: Worker | null;
-  /// The running call's clock, which a network request stops.
   clock: CallClock | null;
-  /// Stops answering the worker's network requests.
   stopNetwork: (() => void) | null;
-  /// The sources the worker was loaded with, for a restart.
   sources: CustomFunctionSource[];
   registering: boolean;
   pumping: boolean;
-  /// The registration's problems, for the Macros window.
   errors: CustomFunctionError[];
-  /// Bumped by every (re)registration; a pump from an older one stops.
   epoch: number;
 } = {
   limitMs: CUSTOM_FUNCTION_TIME_LIMIT_MS,
@@ -134,7 +91,6 @@ function librarySources(): CustomFunctionSource[] {
   }
 }
 
-/// Whether this editor may run a workbook's code at all.
 export function mayRunCustomFunctions(): boolean {
   let readOnly = false;
   try { readOnly = !!wasm.session_read_only(); } catch {}
@@ -148,9 +104,6 @@ function stopWorker(): void {
   cf.worker = null;
 }
 
-/// What the Security Notice calls the source `guid` asked from:
-/// the functions it registered, else its name. `null` for a guid this page
-/// did not load — the worker's word is not taken for who asked.
 function askerLabel(sources: CustomFunctionSource[], names: Map<string, string[]>, guid: string): string | null {
   const src = sources.find((s) => String(s.guid) === guid);
   if (!src) return null;
@@ -159,13 +112,11 @@ function askerLabel(sources: CustomFunctionSource[], names: Map<string, string[]
   return label.length > 120 ? `${label.slice(0, 117)}…` : label;
 }
 
-/// A fresh sandbox loaded with `sources`. Resolves `{functions, errors}`.
 function startWorker(sources: CustomFunctionSource[]): Promise<{ functions: CustomFunctionInfo[]; errors: CustomFunctionError[] }> {
   stopWorker();
   const worker = new Worker(new URL("./custom-functions.worker.ts", import.meta.url), { type: "module" });
   cf.worker = worker;
   cf.sources = sources;
-  /// guid → the function names it registered, filled when loading answers.
   const names = new Map<string, string[]>();
   cf.stopNetwork = serveNetwork(worker, {
     kind: "functions",
@@ -210,9 +161,6 @@ function errorMessage(e: unknown): string {
   return String(e);
 }
 
-/// Run the sources and register what they declare. A name a built-in already
-/// has is refused here and reported: the built-in would win in every formula
-/// anyway, and a function nobody can call should not look registered.
 async function register(): Promise<void> {
   cf.registering = true;
   cf.epoch++;
@@ -224,8 +172,6 @@ async function register(): Promise<void> {
       ({ functions, errors } = await startWorker(sources));
     } else {
       stopWorker();
-      // Nothing to register and nothing registered: registering "nothing"
-      // would recalculate the whole workbook for no change.
       if (!((readStatus()?.registered ?? 0) > 0)) { cf.errors = []; return; }
     }
     let builtins = new Set<string>();
@@ -258,7 +204,6 @@ async function register(): Promise<void> {
   draw();
 }
 
-/// One call in the sandbox. Resolves the answer the engine reads.
 function runCall(call: CustomFunctionCall): Promise<unknown> {
   return new Promise((resolve) => {
     const worker = cf.worker;
@@ -277,11 +222,7 @@ function runCall(call: CustomFunctionCall): Promise<unknown> {
       if (m.ticket !== call.ticket) return;
       if (m.type === "started") {
         if (timer !== null) clearTimeout(timer);
-        // The clock stops while the function waits on the page for a
-        // request: the person answering the Security Notice,
-        // or the site answering, is not the function running.
         clock = new CallClock(() => {
-          // Stopped from outside; the next call gets a new sandbox.
           if (cf.worker === worker) stopWorker();
           status.textContent = `custom function ${call.name} ran longer than ${cf.limitMs} ms and was stopped`;
           done({ error: "#VALUE!" });
@@ -294,14 +235,11 @@ function runCall(call: CustomFunctionCall): Promise<unknown> {
       }
     };
     worker.addEventListener("message", onMessage);
-    // Until the function is entered, the clock is the worker's start-up.
     timer = setTimeout(() => done({ error: "#VALUE!" }), LOAD_LIMIT_MS);
     worker.postMessage({ type: "call", ...call });
   });
 }
 
-/// Answer every call the engine is waiting on, one at a time, until it asks
-/// for no more.
 async function pump(): Promise<void> {
   if (cf.pumping) return;
   cf.pumping = true;
@@ -323,7 +261,6 @@ async function pump(): Promise<void> {
   } finally {
     cf.pumping = false;
   }
-  // A registration during the pump leaves calls for its own pump.
   if (cf.epoch !== epoch) queueMicrotask(customFunctionsTick);
 }
 
@@ -334,8 +271,6 @@ function scheduleDraw(): void {
   requestAnimationFrame(() => { drawQueued = false; draw(); });
 }
 
-/// Called after every frame the editor draws. Cheap when nothing changed: one
-/// small status read.
 export function customFunctionsTick(): void {
   const st = readStatus();
   if (!st || cf.registering) return;
@@ -347,9 +282,6 @@ export function customFunctionsTick(): void {
       cf.epoch++;
       stopWorker();
       cf.errors = [];
-      // A workbook that arrives with no functions has nothing to distrust:
-      // whatever is written into it later is written here, or by a peer
-      // into the same sandbox.
       if (!librarySources().length) cf.trusted.add(st.instance);
     }
     if (!mayRunCustomFunctions()) return;
@@ -365,7 +297,6 @@ export function customFunctionsTick(): void {
   }
 }
 
-/// The person wrote or edited custom functions here: trust this workbook's.
 export function trustCustomFunctions(): void {
   const st = readStatus();
   if (!st) return;
@@ -376,17 +307,13 @@ export function trustCustomFunctions(): void {
   customFunctionsTick();
 }
 
-/// The registration's problems, for the Macros window: `[{guid, message, line}]`.
 export function customFunctionErrors(): CustomFunctionError[] {
   return cf.errors.slice();
 }
 
-/// The registered functions: `[{name, description, params, returns, …}]`.
 export function customFunctionInfo(): CustomFunctionInfo[] {
   try { return JSON.parse(wasm.session_custom_functions()) as CustomFunctionInfo[]; } catch { return []; }
 }
-
-// ---- The offer --------------------------------------------------------------
 
 function hideOffer(): void {
   setSheetsUi({ cfBar: null });
@@ -414,9 +341,6 @@ function offer(instance: number | string): void {
   });
 }
 
-// ---- Test hooks -------------------------------------------------------------
-
-/// Resolves once nothing is registering, pumping or waiting.
 export async function customFunctionsSettledForTest(timeoutMs = 20_000): Promise<boolean> {
   const until = Date.now() + timeoutMs;
   for (;;) {

@@ -1,21 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The ribbon's content-parity commands (040, 041, 042, 043).
-//
-// Excel's Conditional Formatting menu, Function Library, Page Setup, Scale to
-// Fit, Sheet Options, Comments, Show, Zoom and Window groups, as commands the
-// ribbon (`ribbon.model.js`) and command search can reach. **Every one runs a
-// capability the editor or the engine already has** — a page-setup attribute,
-// a conditional-format rule kind, the Function Arguments step, the zoom — so
-// nothing here is a second implementation, and nothing is a button for a
-// feature that does not exist: Excel's controls whose features are not built
-// (Icon Sets, A Date Occurring, Red Border, Custom Format…, Background, Show
-// Comments, Spelling) are simply absent.
-//
-// Wording, order and preset colours are Excel for Microsoft 365's, en-US.
-// Where Microsoft's documentation does not state them they are from memory of
-// the product and marked so in the tracker rows.
-
 import { surfaceOf } from "./scope";
 import { setSheetsUi } from "./sheetsUiStore";
 import {
@@ -97,11 +81,6 @@ export interface RibbonCommandSpec {
 
 export type RibbonCommandRegistrar = (id: string, spec: RibbonCommandSpec) => void;
 
-/* ── Conditional Formatting ─────────────────────────────────── */
-
-/// Excel's "with" presets, in its order: a fill and a text colour each. Red
-/// Border and Custom Format… are left out — the engine's rule carries a fill
-/// and a font colour, not a border or a full format.
 export const CF_PRESETS: readonly (readonly [string, string, string])[] = [
   ["Light Red Fill with Dark Red Text", "FFC7CE", "9C0006"],
   ["Yellow Fill with Dark Yellow Text", "FFEB9C", "9C5700"],
@@ -110,8 +89,6 @@ export const CF_PRESETS: readonly (readonly [string, string, string])[] = [
   ["Red Text", "", "9C0006"],
 ];
 
-/// The quick-rule dialogs: title, the sentence over the value, and the engine
-/// rule kind each one writes.
 const QUICK: Record<string, QuickRuleSpec> = {
   "greater-than": { title: "Greater Than", lead: "Format cells that are GREATER THAN:", kind: "gt", op: ">" },
   "less-than": { title: "Less Than", lead: "Format cells that are LESS THAN:", kind: "lt", op: "<" },
@@ -127,7 +104,6 @@ const QUICK: Record<string, QuickRuleSpec> = {
   "below-average": { title: "Below Average", lead: "Format cells that are BELOW AVERAGE:", kind: "below", average: true },
 };
 
-/// A number typed in the value box, or `null`.
 const numberIn = (text: string): number | null => {
   const t = String(text).trim();
   if (!t) return null;
@@ -135,7 +111,6 @@ const numberIn = (text: string): number | null => {
   return Number.isFinite(n) ? n : null;
 };
 
-/// Write one rule over the selection. Returns the engine's refusal, if any.
 function addRule(kind: string, a: number, b: number, text: string, fill: string, font: string): string | null {
   const s = effectiveRange();
   try {
@@ -217,8 +192,6 @@ export function cfQuickRuleDialog(which: string): void {
   });
 }
 
-/// Data Bars › Solid Fill, in Excel's gallery order. The engine draws a solid
-/// bar; Gradient Fill is left out until it draws one.
 const DATA_BARS: readonly (readonly [string, string, string])[] = [
   ["blue", "Blue Data Bar", "638EC6"],
   ["green", "Green Data Bar", "63C384"],
@@ -228,9 +201,6 @@ const DATA_BARS: readonly (readonly [string, string, string])[] = [
   ["purple", "Purple Data Bar", "D6007B"],
 ];
 
-/// Color Scales, in Excel's gallery order. Named high value first, as Excel
-/// names them ("Green - Yellow - Red": the highest value green); the engine
-/// takes its stops low → high, so the colours are listed in that order.
 const GREEN = "63BE7B", YELLOW = "FFEB84", RED = "F8696B", WHITE = "FCFCFF", BLUE = "5A8AC6";
 const COLOR_SCALES: readonly (readonly [string, string, readonly string[]])[] = [
   ["green-yellow-red", "Green - Yellow - Red Color Scale", [RED, YELLOW, GREEN]],
@@ -247,8 +217,6 @@ const COLOR_SCALES: readonly (readonly [string, string, readonly string[]])[] = 
   ["yellow-green", "Yellow - Green Color Scale", [GREEN, YELLOW]],
 ];
 
-/* ── Page Layout ────────────────────────────────────────────── */
-
 const pageSetup = (): Record<string, string> => {
   try { return JSON.parse(wasm.session_page_setup(state.sheet)) as Record<string, string>; }
   catch { return {}; }
@@ -256,27 +224,22 @@ const pageSetup = (): Record<string, string> => {
 const setPage = (pairs: Record<string, string | number>): void => tryEdit(() => wasm.session_set_page_setup(
   state.sheet, Object.keys(pairs), Object.values(pairs).map((v) => String(v))));
 
-/// Excel's three margin presets, in inches: top, bottom, left, right, header,
-/// footer.
 const MARGINS: readonly (readonly [string, string, readonly number[]])[] = [
   ["normal", "Normal", [0.75, 0.75, 0.7, 0.7, 0.3, 0.3]],
   ["wide", "Wide", [1, 1, 1, 1, 0.5, 0.5]],
   ["narrow", "Narrow", [0.75, 0.75, 0.25, 0.25, 0.3, 0.3]],
 ];
 const MARGIN_KEYS = ["top", "bottom", "left", "right", "header", "footer"] as const;
-/// The paper sizes the Page Setup panel offers, by OOXML `paperSize`.
 const PAPERS: readonly (readonly [string, string])[] = [["1", "Letter"], ["5", "Legal"], ["8", "A3"], ["9", "A4"], ["11", "A5"]];
 
-/// Whether a manual break sits before the active cell's row / column.
 function breaksHere(): { b: PageBreaks; row: number; col: number; hasRow: boolean; hasCol: boolean } {
   let b: PageBreaks = { rows: [], cols: [] };
-  try { b = (JSON.parse(wasm.session_page_breaks(state.sheet)) as PageBreaks | null) || b; } catch { /* none */ }
+  try { b = (JSON.parse(wasm.session_page_breaks(state.sheet)) as PageBreaks | null) || b; } catch { }
   const r = effectiveRange();
   return { b, row: r.r0, col: r.c0, hasRow: b.rows.includes(r.r0), hasCol: b.cols.includes(r.c0) };
 }
-const NONE = 0xffffffff;   // "this axis, not at all" to `session_toggle_page_break`
+const NONE = 0xffffffff;
 
-/// Fit-to width or height: 0 is Automatic, as in OOXML.
 function fitValue(axis: "Width" | "Height"): number {
   const p = pageSetup();
   if (p["setupPr.fitToPage"] !== "1") return 0;
@@ -288,7 +251,6 @@ function setFit(axis: "Width" | "Height", n: number): void {
   const w = axis === "Width" ? n : fitValue("Width");
   const h = axis === "Height" ? n : fitValue("Height");
   if (!w && !h) {
-    // Both Automatic: back to scaling, which is what Excel's Scale box then does.
     setPage({ "setupPr.fitToPage": "", "page.fitToWidth": "", "page.fitToHeight": "" });
   } else {
     setPage({ "setupPr.fitToPage": "1", [`page.fitTo${axis}`]: String(n), [`page.fitTo${other}`]: String(axis === "Width" ? h : w), "page.scale": "" });
@@ -297,22 +259,14 @@ function setFit(axis: "Width" | "Height", n: number): void {
 const FIT_VALUES = [{ label: "Automatic", v: "0" }, ...Array.from({ length: 9 }, (_, i) => ({ label: `${i + 1} page${i ? "s" : ""}`, v: String(i + 1) }))];
 const fitLabel = (n: number): string => (n ? `${n} page${n > 1 ? "s" : ""}` : "Automatic");
 
-/* ── Review ▸ Comments ──────────────────────────────────────── */
-
-/// Every commented cell on the sheet, in reading order (row, then column).
 function commentedCells(): CommentCoord[] {
   let cells: CommentCoord[] = [];
   try { cells = JSON.parse(wasm.session_comments(state.sheet, 0, 0, 1048575, 16383)) as CommentCoord[]; } catch { cells = []; }
   return threadedOnly(cells).sort((x, y) => x.r - y.r || x.c - y.c);
 }
-/// Comments, not notes: Excel's Review ▸ Comments verbs act on threads, and a
-/// note is its own thing with its own group. `session_comments`
-/// lists every annotated cell, so the notes are filtered out here.
 function threadedOnly(cells: CommentCoord[]): CommentCoord[] {
   return cells.filter((c) => isThreadedComment(readThread(c.r, c.c)));
 }
-/// Previous / Next Comment: the commented cell before or after the active one,
-/// wrapping, with its thread opened beside the grid as Excel opens its card.
 function stepComment(dir: number): void {
   const cells = commentedCells();
   if (!cells.length) { status.textContent = "no comments on this sheet"; return; }
@@ -329,10 +283,6 @@ function commentsInSelection(): CommentCoord[] {
   try { return threadedOnly(JSON.parse(wasm.session_comments(state.sheet, s.r0, s.c0, s.r1, s.c1)) as CommentCoord[]); } catch { return []; }
 }
 
-/* ── View ───────────────────────────────────────────────────── */
-
-/// Zoom to Selection: the largest zoom at which the selection fits the grid,
-/// then scrolled to it — Excel's "Fit selection".
 function zoomToSelection(): void {
   const s = effectiveRange();
   const box = surfaceOf().grid?.getBoundingClientRect?.() || canvas.getBoundingClientRect();
@@ -367,9 +317,7 @@ export function zoomDialog(): void {
 const formulaBar = (): HTMLElement | null => surfaceOf().formulaBar;
 const frozen = (): boolean => !!(state.freeze && (state.freeze.fr || state.freeze.fc));
 
-/// Register every command above. `R` is the registry's `register`.
 export function registerRibbonCommands(R: RibbonCommandRegistrar): void {
-  // Conditional Formatting ▸ Highlight Cells Rules / Top/Bottom Rules.
   for (const [key, label] of [
     ["greater-than", "Greater Than…"], ["less-than", "Less Than…"], ["between", "Between…"],
     ["equal-to", "Equal To…"], ["text-contains", "Text that Contains…"], ["duplicate-values", "Duplicate Values…"],
@@ -378,8 +326,6 @@ export function registerRibbonCommands(R: RibbonCommandRegistrar): void {
   ] as const) {
     R(`format.cf.${key}`, { label, run: () => cfQuickRuleDialog(key) });
   }
-  // More Rules… and New Rule… are the rule editor this build has: the
-  // conditional-formatting panel, with every rule kind and the formula rule.
   R("format.cf.more-rules", { label: "More Rules…", run: () => openPanel("cf") });
   R("format.cf.new-rule", { label: "New Rule…", run: () => openPanel("cf") });
   R("format.cf.manage-rules", { label: "Manage Rules…", run: () => manageCfRules() });
@@ -389,12 +335,6 @@ export function registerRibbonCommands(R: RibbonCommandRegistrar): void {
   for (const [key, label, stops] of COLOR_SCALES) {
     R(`format.cf.color-scale.${key}`, { label, run: () => { const p = addRule("colorscale", 0, 0, stops.join(","), "", ""); if (p) statusError(p); } });
   }
-  // Clear Rules ›. "Selected Cells" removes every rule that touches the
-  // selection — the engine's clear, which drops a rule whole rather than
-  // trimming its range to the cells outside the selection as Excel does. A
-  // rule holds one rectangle, so trimming needs a multi-area range in the
-  // model first. Until then the status bar names each rule's whole range, so
-  // losing the part outside the selection is said, not silent (Ctrl+Z undoes).
   R("format.cf.clear-selected", { label: "Clear Rules from Selected Cells", run: () => {
     const s = effectiveRange();
     const rules = (): CfRuleSummary[] => { try { return JSON.parse(wasm.session_cf_rules(state.sheet)) as CfRuleSummary[]; } catch { return []; } };
@@ -410,9 +350,6 @@ export function registerRibbonCommands(R: RibbonCommandRegistrar): void {
     tryEdit(() => wasm.session_clear_cf(state.sheet, 0, 0, 1048575, 16383));
   } });
 
-  // Formulas ▸ Function Library. Each category drops the
-  // implemented functions in it; choosing one opens Function Arguments.
-  // Cube is left out of More Functions: the engine implements none of them.
   const library = (category: string) => async (): Promise<Array<RibbonCommandMenuEntry | "-">> => {
     const fns = await functionLibrary(category);
     return [
@@ -432,14 +369,12 @@ export function registerRibbonCommands(R: RibbonCommandRegistrar): void {
   ] as const) {
     R(`formulas.library.${key}`, { label, run: () => insertFunctionDialog(), entries: library(category) });
   }
-  // AutoSum ›, in Excel's order. More Functions… is Insert Function.
   for (const [key, label, fn] of [["sum", "Sum", "SUM"], ["average", "Average", "AVERAGE"],
     ["count-numbers", "Count Numbers", "COUNT"], ["max", "Max", "MAX"], ["min", "Min", "MIN"]] as const) {
     R(`formulas.autosum.${key}`, { label, shortcut: key === "sum" ? "Alt+=" : undefined, run: () => autoSum(fn) });
   }
   R("formulas.autosum.more-functions", { label: "More Functions…", run: () => insertFunctionDialog() });
 
-  // Page Layout ▸ Page Setup.
   for (const [key, label, values] of MARGINS) {
     R(`page.margins.${key}`, {
       label,
@@ -471,8 +406,6 @@ export function registerRibbonCommands(R: RibbonCommandRegistrar): void {
     tryEdit(() => wasm.session_set_print_area(state.sheet, r.r0, r.c0, r.r1, r.c1));
   } });
   R("page.print-area.clear", { label: "Clear Print Area", run: () => tryEdit(() => wasm.session_clear_print_area(state.sheet)) });
-  // Breaks ›. Insert adds what is not there; Remove takes away what is — the
-  // engine's toggle, told which axes to touch.
   R("page.breaks.insert", { label: "Insert Page Break", run: () => {
     const h = breaksHere();
     const row = state.selKind === "cols" || h.hasRow || h.row === 0 ? NONE : h.row;
@@ -495,16 +428,12 @@ export function registerRibbonCommands(R: RibbonCommandRegistrar): void {
     });
   } });
   R("page.print-titles", { label: "Print Titles", run: () => openPanel("page") });
-  // Scale to Fit: Width, Height and Scale, as Excel's three boxes.
   for (const axis of ["Width", "Height"] as const) {
     R(`page.fit.${axis.toLowerCase()}`, {
       label: axis,
       readOnly: true,
       values: () => FIT_VALUES,
       current: () => fitLabel(fitValue(axis)),
-      // No value — command search, the SDK's runCommand — is a no-op, as the
-      // font, size and number-format combos are; it would otherwise read as 0,
-      // Automatic, and rewrite the page setup unasked.
       run: (v) => { if (v === undefined) return; setFit(axis, Math.max(0, parseInt(v, 10) || 0)); },
     });
   }
@@ -512,7 +441,6 @@ export function registerRibbonCommands(R: RibbonCommandRegistrar): void {
     label: "Scale",
     values: () => [10, 25, 50, 75, 100, 125, 150, 200, 300, 400].map((n) => ({ label: `${n}%`, v: String(n) })),
     current: () => `${pageSetup()["page.scale"] || 100}%`,
-    // Excel greys Scale out while Width or Height fits the page.
     enabled: () => !fitValue("Width") && !fitValue("Height"),
     run: (v) => {
       if (v === undefined) return;
@@ -521,7 +449,6 @@ export function registerRibbonCommands(R: RibbonCommandRegistrar): void {
       setPage({ "page.scale": String(n), "setupPr.fitToPage": "" });
     },
   });
-  // Sheet Options: Gridlines and Headings, each to View and to Print.
   R("sheet.gridlines.view", {
     label: "View", title: "View Gridlines",
     checked: () => { try { return !wasm.session_gridlines_hidden(state.sheet); } catch { return true; } },
@@ -540,7 +467,6 @@ export function registerRibbonCommands(R: RibbonCommandRegistrar): void {
     });
   }
 
-  // Review ▸ Comments.
   R("review.delete-comment", {
     label: "Delete Comment",
     enabled: () => commentsInSelection().length > 0,
@@ -554,11 +480,8 @@ export function registerRibbonCommands(R: RibbonCommandRegistrar): void {
   R("review.previous-comment", { label: "Previous Comment", run: () => stepComment(-1) });
   R("review.next-comment", { label: "Next Comment", run: () => stepComment(1) });
 
-  // View ▸ Show, Zoom and Window.
   R("view.show.formula-bar", {
     label: "Formula Bar",
-    // A host that hid the formula bar (`?hide=formulabar`) decided it; there
-    // is nothing to toggle.
     hidden: () => { const b = formulaBar(); return !b || getComputedStyle(b).display === "none" && b.style.display !== "none"; },
     checked: () => formulaBar()?.style.display !== "none",
     run: () => { const b = formulaBar(); if (!b) return; b.style.display = b.style.display === "none" ? "" : "none"; resize(); },
@@ -566,7 +489,6 @@ export function registerRibbonCommands(R: RibbonCommandRegistrar): void {
   R("view.zoom.dialog", { label: "Zoom…", run: () => zoomDialog() });
   R("view.zoom.selection", { label: "Zoom to Selection", run: () => zoomToSelection() });
   R("view.freeze.panes", {
-    // Excel's first item becomes Unfreeze Panes while panes are frozen.
     get label() { return frozen() ? "Unfreeze Panes" : "Freeze Panes"; },
     run: () => setFreeze(frozen() ? "none" : "sel"),
   });

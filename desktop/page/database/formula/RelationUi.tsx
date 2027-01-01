@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Relation and rollup setup, and the related-rows picker.
-
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as Y from "yjs";
 import { Check, Plus } from "lucide-react";
@@ -61,7 +59,6 @@ export function RelationSetup({ doc, db, f, onAdd, onCancel }: {
   );
 }
 
-/** Pick related rows: a search list, linked rows on top with a check; clicking toggles. */
 export function RelationPicker({ doc, f, value, rowTitle, onChange, onDone, edit }: {
   doc: Y.Doc;
   f: DbField;
@@ -122,7 +119,6 @@ export function RelationPicker({ doc, f, value, rowTitle, onChange, onDone, edit
 
 const FN_LABEL: Record<RollFn, string> = { count: "Count all", sum: "Sum", percent: "Percent checked", earliest: "Earliest", latest: "Latest" };
 
-/** The calculations that fit a field type. */
 export function fnsFor(t: DbField | undefined): RollFn[] {
   if (!t) return ["count"];
   if (t.type === "checkbox") return ["count", "percent"];

@@ -1,21 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Every chart action, built once and offered on every surface.
-//
-// A selected chart gets a contextual Chart tab (Chart Elements, Edit Data,
-// chart type, styles, Advanced Settings), a right-hand chart settings panel,
-// and the same actions on the right-click menu, as Word does with Chart Design,
-// the Format pane and the chart's context menu. Four surfaces, one set of
-// actions: so the actions are declared HERE, once, as a command tree, and the
-// ribbon's dropdowns, the object right-click menu, the command palette and the
-// settings panel all read it. A surface cannot offer an action the others lack,
-// and an action cannot behave differently depending on where it was clicked.
-//
-// The bridge below is the only code that talks to the engine's `chartData` /
-// `setChartData`. Every write sends the WHOLE grid plus at most one formatting
-// change, through one serialised queue, as one undo step.
-//
-// Cost: building the tree is O(gallery + palettes + positions), all constant;
-// a write is one engine call, O(series × rows) in the one chart.
+
 import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { editRefusalMessage } from "./editErrors";
 import { LEGEND_LABEL_KEYS, patchFromView } from "./chartData";
@@ -139,9 +123,6 @@ export interface ChartCommand {
   submenu?: ChartCommand[];
 }
 
-/** The chart types in standard office picker order, grouped by family. The engine
- *  publishes the tokens (`view.kinds`); this only groups and labels them, and a
- *  token the engine adds that is not grouped here still appears, in "Other". */
 export const CHART_TYPE_GROUPS: readonly Readonly<ChartTypeGroup>[] = Object.freeze([
   Object.freeze({ key: "chart.familyColumn", kinds: ["column", "column-stacked", "column-percent"] }),
   Object.freeze({ key: "chart.familyLine", kinds: ["line", "line-markers", "line-stacked", "line-percent"] }),
@@ -151,7 +132,6 @@ export const CHART_TYPE_GROUPS: readonly Readonly<ChartTypeGroup>[] = Object.fre
   Object.freeze({ key: "chart.familyScatter", kinds: ["scatter", "scatter-smooth"] }),
 ]);
 
-/** Each type's catalogue key, spelled out so the locale extractor sees it. */
 export const CHART_TYPE_KEYS: Readonly<Record<string, string>> = Object.freeze({
   column: "chart.kind.column",
   "column-stacked": "chart.kind.columnStacked",
@@ -172,10 +152,8 @@ export const CHART_TYPE_KEYS: Readonly<Record<string, string>> = Object.freeze({
   "scatter-smooth": "chart.kind.scatterSmooth",
 });
 
-/** Legend positions and their keys — one list, `chartData.mjs`'s. */
 export const LEGEND_KEYS = LEGEND_LABEL_KEYS;
 
-/** Data-label position tokens and their keys. */
 export const LABEL_POSITION_KEYS: Readonly<Record<string, string>> = Object.freeze({
   outsideEnd: "chart.labels.outsideEnd",
   insideEnd: "chart.labels.insideEnd",
@@ -187,7 +165,6 @@ export const LABEL_POSITION_KEYS: Readonly<Record<string, string>> = Object.free
   right: "chart.labels.right",
 });
 
-/** Palette tokens and their keys. */
 export const PALETTE_KEYS: Readonly<Record<string, string>> = Object.freeze({
   colorful: "chart.palette.colorful",
   "mono-1": "chart.palette.mono1",
@@ -198,7 +175,6 @@ export const PALETTE_KEYS: Readonly<Record<string, string>> = Object.freeze({
   "mono-6": "chart.palette.mono6",
 });
 
-/** Trendline tokens and their keys, in Word's Chart Elements order. */
 export const TRENDLINE_KEYS: Readonly<Record<string, string>> = Object.freeze({
   none: "chart.trendline.none",
   linear: "chart.trendline.linear",
@@ -209,8 +185,6 @@ export const TRENDLINE_KEYS: Readonly<Record<string, string>> = Object.freeze({
   movingAvg: "chart.trendline.movingAvg",
 });
 
-/** Error-bar tokens and their keys. `cust` is shown, never offered: its
- *  lengths are per-point data this editor does not author. */
 export const ERROR_BAR_KEYS: Readonly<Record<string, string>> = Object.freeze({
   none: "chart.errorBars.none",
   stdErr: "chart.errorBars.stdErr",
@@ -220,8 +194,6 @@ export const ERROR_BAR_KEYS: Readonly<Record<string, string>> = Object.freeze({
   cust: "chart.errorBars.cust",
 });
 
-/** The amount Word's Chart Elements gives each error-bar kind it adds:
- *  5% for percentage, one standard deviation, and a fixed 1. */
 export const ERROR_BAR_DEFAULTS: Readonly<Record<string, string>> = Object.freeze({
   percentage: "5",
   stdDev: "1",
@@ -229,7 +201,6 @@ export const ERROR_BAR_DEFAULTS: Readonly<Record<string, string>> = Object.freez
   stdErr: "",
 });
 
-/** Line dash tokens and their keys. */
 export const DASH_KEYS: Readonly<Record<string, string>> = Object.freeze({
   solid: "chart.dash.solid",
   sysDot: "chart.dash.roundDot",
@@ -244,9 +215,6 @@ export const DASH_KEYS: Readonly<Record<string, string>> = Object.freeze({
   sysDashDotDot: "chart.dash.sysDashDotDot",
 });
 
-/** Word's Change Chart Type ▸ Combo presets, as the per-series kinds each
- *  writes for `n` series. Every preset keeps the last series apart, which is
- *  how Word builds all three. */
 export const COMBO_PRESETS: Readonly<Record<string, (n: number) => ComboSeriesKind[]>> = Object.freeze({
   columnLine: (n: number) =>
     Array.from({ length: n }, (_, i) => ({ kind: i === n - 1 ? "line" : "column", secondary: false })),
@@ -256,32 +224,25 @@ export const COMBO_PRESETS: Readonly<Record<string, (n: number) => ComboSeriesKi
     Array.from({ length: n }, (_, i) => ({ kind: i === n - 1 ? "column" : "area-stacked", secondary: false })),
 });
 
-/** Each combo preset's key. */
 export const COMBO_KEYS: Readonly<Record<string, string>> = Object.freeze({
   columnLine: "chart.combo.columnLine",
   columnLineSecondary: "chart.combo.columnLineSecondary",
   areaColumn: "chart.combo.areaColumn",
 });
 
-/** Word's own default title text for a chart that is given one. */
 const DEFAULT_TITLE_KEY = "chart.defaultTitle";
-/** Word's own default text for an axis title that is turned on. */
 const DEFAULT_AXIS_TITLE_KEY = "chart.defaultAxisTitle";
 
-/** The trendline every series that can carry one shares, as a token: one
- *  kind when they all agree, "" when they differ. */
 export function sharedSeriesValue<T, V>(series: readonly T[], read: (entry: T) => V): V | "" {
   const values = new Set(series.map(read));
   return values.size === 1 ? [...values][0] : "";
 }
 
-/** The title state as a token: "none", "above" or "overlay". */
 export function titleState(view: Pick<ChartView, "title" | "format">): "none" | "above" | "overlay" {
   if (!view.title) return "none";
   return view.format?.titleOverlay ? "overlay" : "above";
 }
 
-/** Groups the engine's type tokens for a picker, keeping any it adds. */
 export function groupedTypes(kinds: readonly string[]): ChartTypeGroup[] {
   const known = new Set(CHART_TYPE_GROUPS.flatMap((group) => group.kinds));
   const groups = CHART_TYPE_GROUPS.map((group) => ({
@@ -305,15 +266,6 @@ export interface ChartWriteOptions {
   onRefused?: (sentence: string) => void;
 }
 
-/** The talk-to-the-engine half every chart surface shares.
- *
- *  @param {object} io
- *  @param {() => any} io.doc
- *  @param {() => boolean} io.blocked          true (after saying why) when no edit may apply
- *  @param {(result: unknown) => Promise<unknown>} io.apply
- *  @param {(text: string, kind?: string) => void} io.setStatus
- *  @param {(key: string, params?: object) => string} io.t
- */
 export function createChartBridge(io: ChartBridgeIo) {
   const REFUSAL_KEYS: Record<string, string> = {
     "chart.partial-coverage": "chart.refused.partial",
@@ -328,7 +280,6 @@ export function createChartBridge(io: ChartBridgeIo) {
   };
   let queue: Promise<boolean> = Promise.resolve(true);
 
-  /** The authoring view of the chart at `node`, or null. O(series × rows). */
   function view(node: string | null | undefined): ChartView | null {
     const doc = io.doc();
     if (!doc || !node || typeof doc.chartData !== "function") return null;
@@ -342,10 +293,6 @@ export function createChartBridge(io: ChartBridgeIo) {
     }
   }
 
-  /** Writes `mutate(patch)` to the chart at `node`, serialised behind any write
-   *  already in flight. Resolves `true` when the chart changed, `false` when it
-   *  was refused (and the reason was handed to `onRefused`, or the status line)
-   *  or when nothing changed. */
   function write(node: string | null | undefined, mutate: ChartMutate, { onRefused }: ChartWriteOptions = {}): Promise<boolean> {
     queue = queue.then(
       () => writeNow(node, mutate, onRefused),
@@ -374,8 +321,6 @@ export function createChartBridge(io: ChartBridgeIo) {
     try {
       result = doc.setChartData(node, JSON.stringify(patch));
     } catch (err) {
-      // An unchanged chart is not a failure: a re-chosen type, a cell left as
-      // it was. The engine declines to push an undo step that undoes nothing.
       if ((err as { code?: unknown } | null | undefined)?.code === "chart.unchanged") return false;
       say(editRefusalMessage(err, { routeRefusal }));
       return false;
@@ -397,20 +342,6 @@ export interface ChartCommandsIo {
   blockedReason?: () => string;
 }
 
-/** The chart command tree for the chart at `view.node`.
- *
- *  Shape is the menu shape every surface already renders: `{id, label, group,
- *  icon?, shortcut?, enabled, disabledReason?, run}` leaves, `submenu` parents.
- *  A checked choice carries `shortcut: "✓"`, the convention the Wrap menu uses.
- *
- *  @param {object} view   the engine's `chartData` view
- *  @param {object} io
- *  @param {(key: string, params?: object) => string} io.t
- *  @param {(node: string) => void} io.openData      the data dialog
- *  @param {(node: string, section?: string) => void} io.openSettings  the settings panel, optionally scrolled to a section
- *  @param {(node: string, mutate: Function) => Promise<boolean>} io.write
- *  @param {() => string} [io.blockedReason]  why nothing may change now, or ""
- */
 export function buildChartCommands(view: ChartView, io: ChartCommandsIo): ChartCommand[] {
   const t = io.t;
   const node = view.node;
@@ -431,7 +362,6 @@ export function buildChartCommands(view: ChartView, io: ChartCommandsIo): ChartC
   const write = (mutate: ChartMutate) => void io.write(node, mutate);
   const withFormat = (change: ChartFormatPatch) => write((patch) => ({ ...patch, format: change }));
 
-  // One group per family, so the menu separates them the way a picker does.
   const typeMenu = groupedTypes(view.kinds ?? []).flatMap((group) =>
     group.kinds.map((kind) =>
       leaf(
@@ -532,8 +462,6 @@ export function buildChartCommands(view: ChartView, io: ChartCommandsIo): ChartC
       verticalAxis: { visible: !vertical.visible },
     }),
   ];
-  // Gridlines named by the direction they RUN, as both references name them:
-  // horizontal gridlines come from the vertical axis.
   const gridlinesMenu = [
     axisLeaf("chart.gridlines.horizontal", t("chart.gridlines.horizontal"), vertical.gridlines, {
       verticalAxis: { gridlines: !vertical.gridlines },
@@ -543,8 +471,6 @@ export function buildChartCommands(view: ChartView, io: ChartCommandsIo): ChartC
     }),
   ];
 
-  // Axis titles: Word's Chart Elements ▸ Axis Titles. Turning one on writes
-  // Word's own placeholder text, which the settings panel then edits.
   const axisTitleLeaf = (role: "horizontal" | "vertical", axis: ChartAxisFormat) =>
     axisLeaf(`chart.axisTitle.${role}`, t(role === "horizontal" ? "chart.axis.horizontal" : "chart.axis.vertical"), !!axis.title, {
       [`${role}Axis`]: { title: axis.title ? "" : t(DEFAULT_AXIS_TITLE_KEY) },
@@ -554,9 +480,6 @@ export function buildChartCommands(view: ChartView, io: ChartCommandsIo): ChartC
   if (vertical.present !== false) axisTitlesMenu.push(axisTitleLeaf("vertical", vertical));
   if (axisTitlesMenu.length === 0) axisTitlesMenu.push(axisTitleLeaf("vertical", vertical));
 
-  // Trendlines and error bars apply to every series that can carry one, as
-  // Word's Chart Elements does when no single series is selected; one series
-  // at a time is the settings panel's Series section.
   const allSeries = format.series ?? [];
   const seriesPatch = (admits: "admitsTrendline" | "admitsErrorBars", make: (entry: ChartSeriesFormat) => object) =>
     allSeries.flatMap((entry, index) => (entry[admits] ? [{ index, ...make(entry) }] : []));
@@ -606,8 +529,6 @@ export function buildChartCommands(view: ChartView, io: ChartCommandsIo): ChartC
     { ...leaf("chart.errorBars.more", t("chart.moreOptions"), () => io.openSettings(node)), enabled: true, group: "chart.more" },
   ];
 
-  // Combo presets: Word's Change Chart Type ▸ Combo. Two series at least —
-  // a combination of one series is not one.
   const combinable = new Set(format.combinable ?? []);
   const comboReason = allSeries.length < 2 ? t("chart.combo.needsTwoSeries") : "";
   for (const [preset, kinds] of Object.entries(COMBO_PRESETS)) {
@@ -650,8 +571,6 @@ export function buildChartCommands(view: ChartView, io: ChartCommandsIo): ChartC
       label: t("chart.editData"),
       group: "chart",
       icon: "tableLayout",
-      // Reading the data is useful when it cannot be changed; the dialog shows
-      // it read-only and says why.
       enabled: true,
       run: () => io.openData(node),
     },

@@ -1,13 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Sheet-level and document-level commands: tabs, saving, printing,
-// protection and personal views.
-//
-// Split out of the single `editor.js`. The shared state
-// stays in `editor.js` and is imported here as a live binding: every
-// function below only *reads* it, which is what made the move safe to do
-// without touching a single body.
-
 import { editorSignal } from "./domRoot";
 import { chromeSlice, maybeCurrentScope } from "./scope";
 import { setSheetsUi } from "./sheetsUiStore";
@@ -119,30 +111,16 @@ function errorPrep(e: unknown): PreparedOpen | undefined {
 export function setZoom(z: number): void {
   const next = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(z * 100) / 100));
   if (next === state.zoom) {
-    // Still redraw the widget. A slider dragged past the end, or a `−` at 25%,
-    // clamps to the level already in force — and the control that moved is
-    // showing the value it was dragged to, not the one that took effect. The
-    // early return is about the expensive relayout below, not about the chrome.
     renderZoom();
     return;
   }
   state.zoom = next;
-  // Text is measured in zoom-logical units, so every grown row's height changes.
   clearHeightMemo();
   invalidateGrowth();
   resize();
-  // No "zoom 120%" line: the readout beside the slider says it, which is the
-  // only place Excel says it.
   renderZoom();
 }
 
-/// The zoom readout in the status bar, redrawn from `state.zoom`.
-///
-/// Called from `setZoom` rather than from each control, because `setZoom` is
-/// the only writer of `state.zoom` in the editor — the View ▸ Zoom submenu,
-/// `Ctrl+Alt+0`, `Ctrl`+wheel, a trackpad pinch and these three controls all go
-/// through it. A widget that updated itself would be right for the two buttons
-/// beside it and stale for the four routes that are not.
 export function renderZoom(): void {
   const pct = Math.round((state.zoom || 1) * 100);
   const scope = maybeCurrentScope();
@@ -154,35 +132,6 @@ export function wireZoom(): void {
 }
 
 export function updateSheetNav(): void {}
-
-// ---------------------------------------------------------------------------
-// The pinned sheet-navigation rail.
-//
-// **The defect, from a running editor rather than from reading it.**
-// `renderTabs()` appends the add-sheet `+` and the all-sheets `☰` *into*
-// `#sheet-tabs`, which is the `overflow-x: auto` element. At 1280px the strip
-// is 796px wide and twelve default-named sheets are 897px of content, so both
-// controls are pushed past its right edge — and the strip has **no scroll
-// arrows**, so no control in the chrome brings them back. Measured: the
-// controls go out of reach at 8 sheets at 1024px, 12 at 1280px, 14 at 1440px,
-// 15 at 1512px and 20 at 1920px. A user with twelve sheets on a laptop could
-// not add a thirteenth.
-//
-// All four desktop competitors pin these outside the scroller, three of them on
-// the left, which is the only placement tabs cannot push away.
-//
-// **Why the rail adopts the buttons rather than building its own.** The two
-// buttons — and the all-sheets menu behind `☰` — are built by `renderTabs()` in
-// `editor.core.js`, which rebuilds them on every render. This moves those very
-// nodes into the rail, so there is exactly one add-sheet handler and one
-// all-sheets menu in the editor; a second pair here would be a second thing to
-// keep in step, and the first one to diverge. The move is driven by a
-// `MutationObserver` because `renderTabs()` has no hook this module can take.
-//
-// The layout properties below are set on the elements rather than in
-// `editor.css`, and everything *painted* — size, radius, hover, colour — comes
-// from the existing `.sheet-add` class, so the rail stays inside the token
-// system and no rule was added to the stylesheet for it.
 
 // Sheet tab navigation is rendered in React inside `SheetBar.tsx`.
 
@@ -261,17 +210,6 @@ export function setFreeze(kind: "gridlines" | "sel" | "row" | "col" | "none"): v
   else if (kind === "col") cols = 1;
   try {
     wasm.session_set_freeze(state.sheet, rows, cols);
-    // Excel keeps the view: Freeze Top Row, Freeze First Column and
-    // Unfreeze move the split, not the sheet, as the divider drag does. This
-    // used to reset both offsets, so freezing column A while reading row 300
-    // jumped back to A1.
-    //
-    // Up to the selection is the exception, on each axis it freezes: this
-    // model's frozen pane always starts at row 1 / column A, so the active
-    // cell sits just below the split only when that axis is unscrolled — kept
-    // scrolled, it would be hidden under the pane. Excel instead freezes the
-    // rows in view (its pane has its own top-left), which needs that origin in
-    // the model; the axis that freezes nothing keeps its scroll.
     if (kind === "sel") {
       if (rows) state.scrollY = 0;
       if (cols) state.scrollX = 0;
@@ -320,8 +258,6 @@ export function setCalculationMode(mode: string): void {
 }
 
 export function recalculateNow(budgetMs: number | undefined = undefined): void {
-  // An explicit recalculation is exactly when Excel rerolls `RAND` and moves
-  // `NOW` on, so the clock is refreshed first.
   syncVolatileClock();
   let outcome = "full";
   clearKeepWaiting();
@@ -335,10 +271,6 @@ export function recalculateNow(budgetMs: number | undefined = undefined): void {
     }
   });
   if (outcome === "cancelled" || outcome === "over-budget") {
-    // Not "recalculated": a stopped pass keeps what it computed, so the sheet
-    // is a mixture of fresh and stale values. Saying it finished would be the
-    // one thing a host must not do with a cancelled recalculation — the
-    // workbook still reports itself as needing one, and so does this.
     statusError("calculation stopped — some values are still out of date");
     offerKeepWaiting("calculating", () => recalculateNow(-1));
     return;
@@ -352,13 +284,7 @@ export function readOnly(): boolean {
 
 export function setReadOnly(on: boolean): void {
   try { wasm.session_set_read_only(!!on); } catch (e) { statusError(errText(e)); return; }
-  // Editing commands come off the menus and the toolbar, not just the
-  // keystroke path: a viewer offered Insert ▸ Chart and told "no" after
-  // clicking has been misled, twice.
   applyCommandRules();
-  // Editing chrome is pointless in a viewer, but hiding it is the *host's*
-  // call — the engine's refusal is what makes the mode real, so here we only
-  // repaint and let the mode word say so.
   invalidateGrowth();
   draw();
 }
@@ -373,13 +299,8 @@ export function printSheet(): void {
   if (!html) { status.textContent = "nothing to print"; return; }
   const w = window.open("", "_blank");
   if (!w) { statusError("the browser blocked the print window"); return; }
-  // misty-sheets-safe-html: `session_print_html` builds the page in Rust and escapes
-  // every workbook string through `push_html_escaped`. The markup is the
-  // engine's, not the file's.
-  // misty-sheets-safe-html: see the note above.
   w.document.write(html);
   w.document.close();
-  // Printing before the document has laid out gives a blank first page.
   w.addEventListener("load", () => { w.focus(); w.print(); });
 }
 
@@ -401,44 +322,20 @@ export function readThread(row: number, col: number): CommentThread | null {
 }
 
 export function clearAll(): void {
-  // One undo step however many ranges are selected.
   asOneUndoStep(allRanges(), (s) => wasm.session_clear_range(state.sheet, s.r0, s.c0, s.r1, s.c1));
   draw();
 }
 
-// --- Unsaved work -----------------------------------------------------------
-//
-// The document lives in wasm memory and nowhere else: there is no autosave, no
-// draft, and until now no `beforeunload`. Closing the tab, hitting Ctrl+R, or
-// pressing Back discarded an hour of work without a word.
-//
-// The dirty check asks the engine rather than keeping a tally here. A tally in
-// the editor is a list of every mutation it can perform, and this repository has
-// already learned twice what a rule that enumerates its subjects costs: it is
-// one omission away from being wrong, and the omission is always the write path
-// somebody added last.
 let savedAtEdits = 0;
 
 function editsApplied(): number {
   try {
     return wasm ? wasm.session_edits_applied() : 0;
   } catch {
-    // NaN compares unequal to everything, including itself, so a failed read
-    // reports *dirty*. That is the safe direction: a needless warning costs a
-    // click, and the other mistake costs the document.
     return Number.NaN;
   }
 }
 
-/// The document is now on disk, or freshly loaded: this is the state to compare
-/// against.
-///
-/// `written`, from [`writeBytes`], is the save that landed: the counter **when
-/// its copy was taken** and the document it was taken of. A save runs in a
-/// worker while the person keeps working, so an edit made during
-/// it is not in the file and must leave the document dirty; and a save of a
-/// document that has since been replaced by an open says nothing about the new
-/// one.
 export function markSaved(written?: SavedAt): void {
   if (written === undefined) {
     savedAtEdits = editsApplied();
@@ -447,21 +344,11 @@ export function markSaved(written?: SavedAt): void {
   }
 }
 
-/// Bumped whenever the session is replaced by another document.
 let documentGeneration = 0;
 
-/// The bytes of a save, written in a worker when one is available, on this
-/// thread otherwise.
-///
-/// `what` is `{ native: true }`, `{ ext }` or `{ delim, sheet, ext }`.
-/// Resolves with `{ bytes }` or `{ text }` plus what [`markSaved`] needs, or
-/// `null` when the person pressed Esc — nothing is written then. Throws on a
-/// failure, as the engine calls it replaces did.
 async function writeBytes(what: WriteRequest, name: string): Promise<WrittenBytes | null> {
   const written: SavedAt = { at: editsApplied(), generation: documentGeneration };
   const ext = what.native ? wasm.session_format() : what.ext;
-  // Opened and not edited: the bytes are the opened file's, a copy and no
-  // writer — nothing for a worker to do.
   const verbatim = !what.delim && wasm.session_save_is_verbatim(ext);
   if (!verbatim) {
     const r = await saveInWorker({ ext, delim: what.delim, sheet: what.sheet }, name);
@@ -469,36 +356,15 @@ async function writeBytes(what: WriteRequest, name: string): Promise<WrittenByte
     if (r.outcome === "cancelled") return null;
     if (r.outcome === "error") throw r.error;
     if (r.outcome === "busy") throw new Error("a file is already being opened or saved");
-    // `unavailable`: the main-thread path, exactly as before.
   }
   if (what.delim) return { ...written, text: wasm.session_save_delimited(what.sheet, what.delim) };
   return { ...written, bytes: what.native ? wasm.session_save_native() : wasm.session_save_as(ext) };
 }
 
-/// Whether anything has changed since the last save or load.
 export function isDirty(): boolean {
   return editsApplied() !== savedAtEdits;
 }
 
-// --- What this build can write ----------------------------------------------
-//
-// Earlier changes gave the engine ODS and macro-enabled `.xlsm`, and for a
-// while the editor could reach neither: `saveAs` knew four formats by name and
-// the Download submenu listed five entries by hand. That is the same shape the
-// shell's own format list had before — a second list,
-// drifting, greying out a format the engine reads perfectly — so the answer is
-// the same one: **ask the engine**.
-
-/// Extensions this build can write, as the engine reports them.
-///
-/// `writable_extensions()` is deliberately narrower than what the engine
-/// *reads*: `.tab` names the TAB delimiter, whose own extension is `tsv`, so it
-/// is a name this engine opens and does not write. Offering it would be a menu
-/// entry whose save then refuses.
-///
-/// The floor on failure is the document's own format rather than nothing: a
-/// build that cannot answer this question can still write the file it opened,
-/// and a Download submenu with no entries is worse than one with too few.
 export function writableFormats(): string[] {
   try {
     return (JSON.parse(wasm.writable_extensions()) as unknown[])
@@ -510,11 +376,6 @@ export function writableFormats(): string[] {
   }
 }
 
-/// What a human calls a format, for the Download submenu.
-///
-/// The four that existed keep their exact wording, because the command id is
-/// slugged from the label (`commandId()`), and a reworded entry is a renamed
-/// command that every host rule naming it stops matching.
 const FORMAT_LABELS: Record<string, string> = {
   xlsx: "Excel (.xlsx)",
   xlsm: "Excel macro-enabled (.xlsm)",
@@ -524,14 +385,6 @@ const FORMAT_LABELS: Record<string, string> = {
   psv: "Pipe-separated (.psv)",
 };
 
-/// The Download submenu, derived from the engine rather than written out.
-///
-/// "Same format as opened" leads and is named for what it does rather than for
-/// a format: it is the only one of these that gives back the kind of file that
-/// was opened. The others are conversions, and a conversion chosen by accident
-/// is how a `.csv` comes back as a package under its own name.
-///
-/// A format the engine learns appears here the day it does.
 export function downloadItems(): DownloadMenuItem[] {
   return [
     ["Same format as opened", () => saveAs("native", "download")],
@@ -542,17 +395,6 @@ export function downloadItems(): DownloadMenuItem[] {
   ];
 }
 
-/// Put the cost of a format to the user, **before** any bytes exist.
-///
-/// `session_save_loss_for` takes the format the person picked, not the one they
-/// opened — and that distinction is the whole of the user-facing half. A
-/// two-sheet workbook loses its other sheets to `.csv` and nothing to `.ods`; a
-/// macro workbook loses its macros to both. `session_save_loss()` could not tell
-/// those apart because it only ever answered about the session's own format, so
-/// `File ▸ Download ▸ Excel (.xlsx)` on a macro-enabled workbook said nothing at
-/// all while the VBA project was dropped.
-///
-/// Returns whether to go ahead. An empty report is not a question.
 async function confirmLoss(ext: string, verb: string): Promise<boolean> {
   let loss = "";
   try { loss = wasm.session_save_loss_for(ext); } catch {}
@@ -564,19 +406,12 @@ async function confirmLoss(ext: string, verb: string): Promise<boolean> {
   );
 }
 
-/// Write the document as `ext`, whatever it was opened from.
-///
-/// **Always a download, never a save.** This is the conversion path — the user
-/// picked a format that is not necessarily the document's — and the design is
-/// clear that a copy in another format is not where the document lives now. So
-/// it never acquires a save target and never moves one.
 export async function doSaveFormat(ext: string): Promise<boolean> {
   if (!(await confirmLoss(ext, "Download"))) return false;
   let written: string | null | undefined;
   let out: WrittenBytes | null;
   try {
     out = await writeBytes({ ext }, `misty-sheets.${ext}`);
-    // Esc while saving: nothing was written and nothing is said.
     if (!out || !out.bytes) { status.textContent = ""; return false; }
     written = await download(
       out.bytes,
@@ -587,7 +422,6 @@ export async function doSaveFormat(ext: string): Promise<boolean> {
     statusError(`could not save: ${errText(e)}`);
     return false;
   }
-  // `null` is a cancelled panel: not a failure, not a save, and nothing to say.
   if (written === null || written === undefined) {
     status.textContent = "";
     return false;
@@ -598,15 +432,6 @@ export async function doSaveFormat(ext: string): Promise<boolean> {
 }
 
 export async function doSaveDelimited(delim: number, ext: string): Promise<boolean> {
-  // Delimited text holds one sheet and no formatting. On a multi-sheet workbook
-  // that is a lossy export chosen by someone who may not realise it, so it is
-  // said before the download rather than after.
-  //
-  // **Not the generic `doSaveFormat` path**, and the reason is a feature:
-  // `session_save_delimited` writes the sheet the user is *looking at*, which
-  // `session_save_as("csv")` cannot express — it writes the first one. So this
-  // keeps its own writer and its own sentence, which names that sheet, and asks
-  // the engine for everything the sheet count does not cover.
   let sheets = 1;
   try { sheets = (JSON.parse(wasm.session_sheet_names()) as unknown[]).length; } catch {}
   let loss = "";
@@ -616,9 +441,6 @@ export async function doSaveDelimited(delim: number, ext: string): Promise<boole
     const others = sheets > 1
       ? `the other ${sheets - 1} sheet${sheets === 2 ? "" : "s"} and all formatting, formulas' styling and merges are not part of a ${ext.toUpperCase()} file`
       : `formatting, formulas' styling and merges are not part of a ${ext.toUpperCase()} file`;
-    // The engine's own sentence, appended rather than replacing this one: it
-    // knows about the macro project and this does not, and it does not know
-    // which sheet is on screen.
     const ok = await confirmModal(
       `.${ext} holds one sheet`,
       `Only "${name}" will be written — ${others}.${loss ? ` And ${loss}.` : ""}`,
@@ -635,28 +457,13 @@ export async function doSaveDelimited(delim: number, ext: string): Promise<boole
   }
   if (!out) { status.textContent = ""; return false; }
   const text = out.text ?? "";
-  // A BOM so spreadsheet apps open it as UTF-8 rather than guessing a codepage
-  // and turning every accented character into mojibake.
-  //
-  // The type comes from the engine: `text/csv` was written here for all three,
-  // and it is the right answer for exactly one of them.
   download("\ufeff" + text, "misty-sheets." + ext, wasm.format_content_type(ext));
-  // A delimited export holds one sheet and no formatting, so it is a save point
-  // only in the sense that the user has the data — which is what the warning is
-  // about. Marking it clean is the honest reading of "you have this on disk".
   markSaved(out);
   return true;
 }
 
-/// The document's own format, to its own file.
-///
-/// `intent` is which command asked. `"save"` is `Ctrl+S` and commits to the
-/// target, acquiring one through the panel when there is none. `"download"` is
-/// `File ▸ Download ▸ Same format as opened`, which writes a copy and leaves
-/// the target where it is.
 export async function doSaveNative(intent: "save" | "download" = "save"): Promise<boolean> {
   const ext = wasm.session_format();
-  // Said before the write, because afterwards the file is already on disk.
   const loss = wasm.session_save_loss();
   if (loss) {
     const ok = await confirmModal(
@@ -666,8 +473,6 @@ export async function doSaveNative(intent: "save" | "download" = "save"): Promis
     );
     if (!ok) return false;
   }
-  // The bytes, once, before either destination: written off the page's
-  // thread, and `null` when Esc stopped the save — nothing is written then.
   let out: WrittenBytes | null;
   try {
     out = await writeBytes({ native: true }, openedName || `misty-sheets.${ext}`);
@@ -693,13 +498,6 @@ export async function doSaveNative(intent: "save" | "download" = "save"): Promis
     status.textContent = "Saved";
     return true;
   }
-  // **`markSaved()` only after the bytes have landed.** It used to run
-  // immediately after `download()`, so a failed write cleared the dirty bullet
-  // and disarmed the close warning while nothing had been written.
-  //
-  // `null` means the user cancelled, which is not a failure and not a save:
-  // the document stays dirty and nothing is reported, because they know what
-  // they did. A thrown error is a failure and is named.
   let written: string | null | undefined;
   try {
     written = await download(
@@ -716,33 +514,18 @@ export async function doSaveNative(intent: "save" | "download" = "save"): Promis
     return false;
   }
   markSaved(out);
-  // A download is not a save, and the status must not claim otherwise.
   status.textContent = `downloaded .${ext}`;
   return true;
 }
 
-/// The window is showing a different document now.
-///
 export function newDocument(): void {
   openedName = null;
   documentGeneration += 1;
 }
 
-/// The one entry point every save route goes through.
-///
-/// `fmt` is `"native"` — the document's own format — or any extension
-/// [`writableFormats`] reports. It is no longer a list of four names this
-/// function knows: `.ods` and `.xlsm` reach the engine because the engine says
-/// it writes them, not because anybody remembered to add a branch.
-///
-/// `intent` distinguishes `Ctrl+S` from `File ▸ Download` and applies only to
-/// `"native"`; every other format is a conversion, and a conversion is a
-/// download whichever command asked for it.
 export async function saveAs(fmt: string, intent: "save" | "download" = "save"): Promise<void> {
   try {
     if (fmt === "native") { await doSaveNative(intent); return; }
-    // Delimited text writes the sheet on screen, which the generic path cannot
-    // express — see `doSaveDelimited`.
     const delim = fmt === "csv" ? 44 : fmt === "tsv" ? 9 : fmt === "psv" ? 124 : 0;
     if (delim) {
       if (await doSaveDelimited(delim, fmt)) status.textContent = "downloaded ." + fmt;
@@ -776,7 +559,6 @@ export function switchSheet(i: number, keepEdit = false): void {
   if (i === state.sheet) return;
   saveSheetView();
   state.sheet = i;
-  // The map is per sheet.
   invalidateGrowth();
   if (!keepEdit) endInline();
   const nextName = sheetNameAt(i);
@@ -790,7 +572,7 @@ export function switchSheet(i: number, keepEdit = false): void {
     state.ranges = [];
     draw();
   } else {
-    resetView(); // first visit to this sheet starts at A1
+    resetView();
   }
   renderTabs();
 }
@@ -824,30 +606,12 @@ export function commitRenameSheet(i: number, newName: string | null): void {
   renderTabs();
 }
 
-/// The name of the document that is open, or null for one that never came
-/// from a file.
-///
-/// The editor did not keep this: `openBytes` took a name and used it only to
-/// choose a reader. In a browser tab nothing needed it — the tab title is the
-/// application's. A desktop window's title bar is the document's, so the name
-/// has to outlive the open that carried it.
 let openedName: string | null = null;
 
-/// What a title bar should call the current document.
 export function documentName(): string | null {
   return openedName;
 }
 
-/// Rename the document.
-///
-/// This is the *name*, not a file: nothing is written anywhere, and the next
-/// Save As still asks. What it changes is what the strip says, what the desktop
-/// window's title bar says, and what a later save offers as the default — which
-/// is the whole of what a rename means before there is a file on disk.
-///
-/// An empty or whitespace-only name is refused rather than stored. A document
-/// called "" reads as untitled everywhere it is shown, so storing it would be a
-/// state the user cannot see and cannot get out of except by renaming again.
 export function setDocumentName(name: string | null | undefined): boolean {
   const trimmed = (name ?? "").trim();
   if (!trimmed) return false;
@@ -855,22 +619,9 @@ export function setDocumentName(name: string | null | undefined): boolean {
   return true;
 }
 
-/// What an open needs to know before it reads a byte: the format the name
-/// asks for, whether it is text, and the bytes the engine should be handed.
-///
-/// Throws when the build cannot open that format, which the callers report as
-/// they report any failed open.
 function prepareOpen(raw: Uint8Array, name: string): PreparedOpen {
   const dot = name.lastIndexOf(".");
-  // No extension at all means a package — `openBytes(bytes)` names nothing and
-  // that is what it has always meant. An extension the engine does *not* know
-  // is a different thing and is refused below rather than guessed at: guessing
-  // is how a file gets opened as a package and saved back under its own name.
   const ext = dot > 0 ? name.slice(dot + 1).toLowerCase() : "xlsx";
-  // Which format an extension names is the SDK's answer, asked for here rather
-  // than copied into a table of the page's own. The copy is the defect: it
-  // opened exactly the formats it was last told about, so a
-  // `.csv` was openable through the WOPI service and not in the editor.
   const prep: PreparedOpen = { ext, isText: false, bytes: raw };
   let canonical = "";
   try {
@@ -878,8 +629,6 @@ function prepareOpen(raw: Uint8Array, name: string): PreparedOpen {
     prep.isText = !!canonical && wasm.format_is_text(ext);
   } catch {}
   if (!canonical) throw Object.assign(new Error(`.${ext} is not a format this build can open`), { prep });
-  // Delimited text carries no encoding declaration, so it is decoded here; a
-  // package declares its own and must be handed over byte for byte.
   if (prep.isText) {
     try { prep.bytes = decodeTextBytes(raw); } catch (e) {
       throw Object.assign(e instanceof Error ? e : new Error(String(e)), { prep });
@@ -888,10 +637,6 @@ function prepareOpen(raw: Uint8Array, name: string): PreparedOpen {
   return prep;
 }
 
-/// Everything an open does after the engine has answered, whichever thread
-/// read the file. `err` is the failure, or null for a workbook now installed.
-/// `clockSet` when the installed workbook was already settled under the
-/// host's clock (the worker path), so the full pass is not run again here.
 function finishOpen(
   raw: Uint8Array,
   name: string,
@@ -911,44 +656,19 @@ function finishOpen(
     ok = false;
   }
   invalidateGrowth();
-  // Part paths repeat across workbooks — every file has an
-  // `xl/media/image1.png` — so a cache kept across a load shows the previous
-  // file's pictures.
   imageCache.clear();
   if (!clockSet) syncClock();
-  // Open on the sheet the file was left on, not always the first: a workbook
-  // records which tab its author was looking at, and a summary sheet at the
-  // end is put there deliberately.
   try { state.sheet = wasm.session_active_sheet(); } catch { state.sheet = 0; }
   state.scrollX = state.scrollY = 0;
   renderTabs();
   select(0, 0);
-  // After the bookkeeping, so the offer is appended to the message that is
-  // actually left standing. A stopped open loaded nothing, so what is on screen
-  // is still whole — this hands back the choice the limit took, rather than
-  // leaving a big file permanently unopenable.
   if (stopped) offerKeepWaiting(`opening ${name}`, retry);
-  // Only a successful open renames the window. A failed one leaves the
-  // previous document's name in place, because the previous document is what
-  // is still on screen.
   if (ok) { openedName = name; documentGeneration += 1; }
-  // An opened file is known by its bytes until an earlier change gives it a
-  // carried id, so a network grant is for this file and no other.
   if (ok) noteOpenedBytes(raw);
-  // A workbook whose macros ask to run on open is *offered* them on
-  // a message bar — never run from here. A failed open leaves the previous
-  // document, whose offer (if any) was already made.
   if (ok) offerAutostartMacros(name);
   return ok;
 }
 
-/// Open `raw` as the file `name`, on this thread, synchronously.
-///
-/// The path every open took earlier and still the one a host or a
-/// test that needs an answer *now* calls. The editor's own File ▸ Open, drag
-/// and drop, the desktop picker, a recovered draft and the SDK's `open()` go
-/// through [`openBytesAsync`], which reads the file in a worker and falls back
-/// to this.
 export function openBytes(
   raw: Uint8Array,
   name = "workbook.xlsx",
@@ -961,10 +681,6 @@ export function openBytes(
     stopMarch();
     const prepared = prepareOpen(raw, name);
     prep = prepared;
-    // A wall-clock limit, so a workbook that is inside every admission bound
-    // and simply enormous cannot hold the tab's one thread until it finishes.
-    // Cleared afterwards: the budget bounds this job, not the
-    // next one.
     wasm.session_set_time_budget_ms(budgetMs === undefined ? openBudgetMs : budgetMs);
     try {
       wasm.session_open_as(prepared.ext, prepared.bytes);
@@ -979,19 +695,6 @@ export function openBytes(
   return finishOpen(raw, name, prep.isText, err, () => openBytes(raw, name, -1));
 }
 
-/// Whether the last [`openBytesAsync`] ended because the person pressed Esc.
-///
-/// A separate question because `false` from an open has always meant "the
-/// file could not be read", and a recovered draft is marked unreadable on it;
-/// a cancelled open says nothing about the file.
-
-/// Open `raw` as `name` **without freezing the editor**: the file
-/// is read in a worker under the same bounds and time budget, and installed
-/// here in parts between frames. Resolves with what [`openBytes`] returns.
-///
-/// While it runs the status bar shows Excel's "Opening 'name'" and a progress
-/// bar, and Esc stops it — leaving the workbook on screen exactly as it was.
-/// Falls back to [`openBytes`] where a worker cannot run.
 export async function openBytesAsync(
   raw: Uint8Array,
   name = "workbook.xlsx",
@@ -1007,7 +710,6 @@ export async function openBytesAsync(
   }
   const before = editsApplied();
   const budget = budgetMs === undefined ? openBudgetMs : budgetMs;
-  // The clock the worker settles the workbook under, and the page adopts.
   const clock = clockReading();
   const r = await openInWorker(prep.bytes, prep.ext, name, budget, clock);
   if (r.outcome === "unavailable") return openBytes(raw, name, budgetMs);
@@ -1016,17 +718,12 @@ export async function openBytesAsync(
     return false;
   }
   if (r.outcome === "cancelled") {
-    // Nothing was installed; what is on screen is the workbook as it was.
     status.textContent = "";
     return false;
   }
   if (r.outcome === "error") {
     return finishOpen(raw, name, prep.isText, r.error, () => openBytesAsync(raw, name, -1));
   }
-  // The editor stayed live while the file was read, so the workbook on
-  // screen may have changed since the open was asked for. Replacing it would
-  // discard that work without a word; ask, as an open over unsaved changes
-  // always asks.
   if (editsApplied() !== before && !(await confirmModal(
     "Open another workbook?",
     `This workbook changed while ${name} was opening. Opening it discards those changes, and undo will not bring them back.`,
@@ -1039,17 +736,10 @@ export async function openBytesAsync(
   let err: unknown = null;
   try {
     r.install();
-    // The worker already ran the full pass that settles the volatile
-    // functions under `clock` — on this thread it was the longest single step
-    // left (24 ms for 250,000 cells) — so the page takes the same clock
-    // without repeating it.
     wasm.session_adopt_clock(clock.serial, clock.seed);
   } catch (e) {
     err = e;
   }
-  // The install and the redraw in separate frames, so the two do not add up
-  // to one long one; nothing is drawn in between, because the grid is only
-  // painted when asked.
   await yieldFrame();
   return finishOpen(raw, name, prep.isText, err, () => openBytesAsync(raw, name, -1), !err);
 }

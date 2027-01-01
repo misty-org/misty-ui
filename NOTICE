@@ -60,10 +60,13 @@ Interface components
   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
   SOFTWARE.
 
-Canvas, Docs, Sheets and Slides
-  The editors in desktop/ (canvas/, docs/, sheets/ and slides/) are adapted from OpenCanvas, OpenDoc, OpenCalc
-  and OpenPresent (https://github.com/CasualOffice) and changed for Misty. Apache License 2.0, in the
-  LICENSE beside each. Copyright 2026 CasualOffice; Copyright 2026 the OpenSlide authors, CasualOffice.
+CasualOffice: OpenDoc, OpenCalc, OpenPresent and OpenCanvas (https://github.com/CasualOffice)
+  Misty's Docs, Sheets, Slides and page editors (desktop/docs, sheets, slides and page) are heavily
+  based on CasualOffice's work: they started from its code, and Misty has changed them since. Thank
+  you to everyone who works on CasualOffice. If these editors are useful to you, please support
+  their projects too. Apache License 2.0, with its license and notice beside each editor.
+  Copyright 2026 CasualOffice; Copyright CasualOffice contributors; Copyright 2026 the OpenSlide
+  authors, CasualOffice.
 
 MapLibre GL JS (https://github.com/maplibre/maplibre-gl-js)
   PhotoMap draws with MapLibre GL JS, a package this library depends on. BSD 3-Clause License,

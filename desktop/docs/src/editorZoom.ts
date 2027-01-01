@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Zoom: the editable percentage, Fit width / Fit page, and Ctrl+scroll.
-// setZoom, setZoomMode and stepZoom stay in main.js, which hands them to the
-// view-zoom control at boot. Moved out of `main.js` unchanged; it
-// reaches the rest of the editor only through the context `ed`.
 import { closePopover, registerPopover } from "./popoverManager";
 import { fitPageIndex, fitZoomFactor, parseZoomInput, reflectZoomMenu } from "./viewZoom";
 import { TWIPS_PER_INCH } from "./units";
@@ -49,37 +45,20 @@ export interface EditorZoomEd extends PageInViewEd {
   setStatus(text: string, kind?: string): void;
 }
 
-/** Installs this domain on the editor context `ed` and returns what the rest
- *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createZoom(ed: EditorZoomEd) {
   const scope = currentScope();
   const signal = editorSignal();
   const clampZoom = (z: number) => Math.min(ed.ZOOM_MAX, Math.max(ed.ZOOM_MIN, z));
 
-  /** Fit-to-viewport factor for the CARET's page, not page 0. Fitting page 0 on a
-   *  document whose later section turns landscape sized the view to the portrait
-   *  page and let every landscape page overflow sideways — a "Fit width" that does
-   *  not fit. The page index comes from the ruler, so the two cannot disagree
-   *  about which page the user is on. The arithmetic is `viewZoom.mjs`. */
   function computeFitZoom(mode: string) {
     if (!ed.doc) return ed.zoomFactor;
-    const size = ed.doc.pageSize(fitPageIndex(ed.rulerView.builtForPage() ?? 0, ed.doc.pageCount)); // the ENGINE bounds it, not the view
+    const size = ed.doc.pageSize(fitPageIndex(ed.rulerView.builtForPage() ?? 0, ed.doc.pageCount));
     const factor = fitZoomFactor(mode, size, ed.viewportEl.getBoundingClientRect(), { dpi: ed.BASE_DPI, twipsPerInch: TWIPS_PER_INCH });
     size.free();
     return clampZoom(factor);
   }
 
-  // ---- Zoom anchoring (`zoomAnchor.mjs`) -----
-  // The anchor, then the side-gutter cap for a page wider than the window.
-  // `renderAll` calls `updateZoomDisplay` once the new factor is decided and
-  // BEFORE it lays the band out again, and the relayout after it is synchronous.
-  // So this is the one place that sees every zoom change, whatever asked for it
-  // (the status bar, the View band, the palette, a chord, a fit recompute):
-  // capture the anchor here against the OLD geometry, and restore it in a
-  // microtask, which runs once the relayout has published the new pages.
   let laidOutAt: number | null = null;
-  // The document that layout was for: a zoom that comes with a newly opened
-  // document has no point to keep.
   let laidOutDoc: WasmDocument | null = null;
   let wheelPointer: { x: number; y: number } | null = null;
   let restorePending = false;
@@ -113,8 +92,6 @@ export function createZoom(ed: EditorZoomEd) {
     const { dx, dy } = anchorScrollDelta(anchor, rect, sx, sy);
     ed.viewportEl.scrollLeft += dx;
     ed.viewportEl.scrollTop += dy;
-    // A page wider than the window shows at most a 24px gutter beside it:
-    // measured once more, after the scroll above.
     const view = ed.viewportEl.getBoundingClientRect();
     const left = view.left + ed.viewportEl.clientLeft;
     const now = ed.scaleOf(page).rect;
@@ -146,29 +123,21 @@ export function createZoom(ed: EditorZoomEd) {
     ed.viewZoom.reflect();
   }
 
-  // Ctrl/⌘+scroll over the document zooms (a fixed % centered on the pointer's
-  // intent), the desktop-editor convention. Passive:false so we can preventDefault
-  // the page zoom the browser would otherwise do.
   ed.viewportEl.addEventListener(
     "wheel",
     (e) => {
       if (!(e.ctrlKey || e.metaKey) || !ed.doc) return;
       e.preventDefault();
       const base = ed.zoomMode === "custom" ? ed.zoomFactor : computeFitZoom(ed.zoomMode);
-      // The point under the pointer stays where it is: Word's Ctrl+wheel, and a
-      // trackpad pinch, which arrives as this.
       wheelPointer = { x: e.clientX, y: e.clientY };
       ed.setZoom(clampZoom(base * (e.deltaY < 0 ? 1.1 : 1 / 1.1)));
     },
     { passive: false },
   );
 
-  // Re-fit on viewport resize while a fit mode is active.
   let fitResizeRaf = 0;
   window.addEventListener("resize", () => {
     if (ed.zoomMode === "custom") {
-      // The zoom is unchanged but the window is not: a different viewport height
-      // needs different sheets and gives the scroll mapping a new travel.
       ed.updatePageWindow({ force: true });
       ed.paintPagesInView();
       return;
@@ -177,12 +146,6 @@ export function createZoom(ed: EditorZoomEd) {
     fitResizeRaf = requestAnimationFrame(() => ed.renderAll());
   }, { signal });
 
-  // A FILE dragged anywhere in the window is the editor's. The
-  // handlers sat on the viewport only, so a file let go over the header, the
-  // ribbon or the status bar fell through to the browser, which opened it in
-  // place of the editor tab. Google Docs and Word catch it anywhere. On the
-  // document: one overlay over the whole window, one open path. Only drags that
-  // carry files are claimed — text dragged within a field keeps its own default.
   const carriesFiles = (event: DragEvent) => [...(event.dataTransfer?.types ?? [])].includes("Files");
   const setDragging = (on: boolean) => setRootClass("body", "file-dragging", on);
   document.addEventListener("dragover", (event) => {
@@ -190,8 +153,6 @@ export function createZoom(ed: EditorZoomEd) {
     event.preventDefault();
     setDragging(true);
   }, { signal });
-  // Leaving the WINDOW (no element to go to) ends the hover; moving between
-  // elements inside it fires `dragleave` too, and must not flicker the overlay.
   document.addEventListener("dragleave", (event) => {
     if (!event.relatedTarget) setDragging(false);
   }, { signal });
@@ -199,16 +160,12 @@ export function createZoom(ed: EditorZoomEd) {
     if (!carriesFiles(event)) return;
     event.preventDefault();
     setDragging(false);
-    // `handleFile` reports every failure it can name; this catch is for the ones
-    // it cannot, so a dropped file can never fail into silence.
     ed.handleFile(event.dataTransfer?.files?.[0]).catch((err) => {
       console.error("open failed:", err);
       ed.setStatus("That file could not be opened", "error");
     });
   }, { signal });
 
-  // "Page X of Y" follows the page in view while scrolling.
-  // Here because this module already owns the viewport's other listeners.
   createPageInView(ed);
 
   const zoomMenu = { close: () => {}, open: () => {}, isOpen: () => false };

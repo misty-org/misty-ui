@@ -1,44 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The table CELL SELECTION — one rectangle of cells, and everything the editor
-// asks of it (the UI half).
-//
-// ## One representation, not two
-//
-// The editor used to carry `tableSelection = { node, mode }`, where `mode` was
-// one of three degenerate rectangles — a row, a column, or the whole table. A
-// drag across two cells had no representation at all, so there was no way to
-// say it, paint it, merge it or format it, and the cell-format controls refused
-// with *"put the caret in the cell to format it"* precisely because this type
-// did not exist.
-//
-// Everything is now ONE rectangle, `{ anchorNode, focusNode }`, two paragraph
-// node ids the engine normalises into a cell rectangle. Row / column / table
-// selection is that same rectangle with its endpoints taken from
-// `tableSelectionAnchorNodes(node, mode)`, so there is a single painter, a
-// single containment test, a single merge and a single formatting path. The house
-// rule: *prefer one mechanism over two — when a design needs a parallel path,
-// that is evidence the abstraction is wrong.*
-//
-// ## Competitive standard
-//
-// **Google Docs**: press in a cell and drag — the rectangle highlights, and it
-// grows to swallow any merged cell it clips; Shift+Arrow extends it; formatting
-// applies to every selected cell at once. **Word**: the same drag and the same
-// Shift+Arrow, and it additionally allows a non-rectangular multi-select with
-// Ctrl. **We followed Docs**: one rectangle, expanded over merges. Ctrl
-// multi-select is deliberately out of scope — the engine's `CellRange` is a
-// rectangle, and a second, discontiguous selection type would be exactly the
-// parallel path the paragraph above refuses.
-//
-// ## Complexity
-//
-// Every engine query here is O(document) to find the table plus O(cells in the
-// range) — the cost every table facade query already pays. What this module adds
-// is the MEMO: a pointer drag re-asks only when the endpoint pair changes, i.e.
-// when the pointer crosses a cell edge, not on every move. The memo is dropped
-// by `invalidate()` from the one overlay repaint, the same lifetime rule
-// `tableChrome.mjs` uses for page geometry, because a repaint is the only thing
-// that can change what a range covers.
+
 import type { WasmDocument } from "../pkg/misty_docs_wasm";
 
 export type TableRangePage = object;
@@ -91,47 +52,24 @@ export interface TableRangeGesture {
   cellRange?: boolean;
 }
 
-/** The catalogue key per selection mode. Glueing a translated noun onto a fixed
- *  English verb is what a key per mode avoids. */
 const MODE_STATUS: Readonly<Record<string, string>> = Object.freeze({
   row: "table.selectedRow",
   column: "table.selectedColumn",
   table: "table.selectedTable",
 });
 
-/**
- * Creates the cell-selection store bound to one editor host.
- *
- * @param {object} host
- * @param {() => object|null} host.doc          the live engine wrapper
- * @param {() => Array} host.pages              the page records
- * @param {(page) => {rect:DOMRect,sx:number,sy:number}} host.scaleOf
- * @param {(fn, options?) => unknown} host.runEdit
- * @param {(text:string, kind?:string) => void} host.status
- * @param {(key:string, params?:object) => string} host.t
- * @returns {object} the store
- */
 export function createTableRange(host: TableRangeHost) {
-  /** `{ anchorNode, focusNode, mode }` or `null`. `mode` is only a LABEL for the
-   *  announcement — "row", "column", "table" or "cells" — never a second
-   *  representation of the rectangle. */
   let selection: TableRangeSelection | null = null;
-  /** The memoised `tableCellRange` answer for `selection`, or `null`. */
   let memo: TableRangeInfo | null = null;
-  /** The memoised flat rects for `selection`, or `null`. */
   let memoRects: Int32Array | number[] | null = null;
-  /** The rectangle the accessibility mirror was last built for. */
   let mirrored = "";
 
-  /** Reads `tableCellRange` at most once per endpoint pair per repaint. */
   function info(): TableRangeInfo | null {
     if (!selection) return null;
     if (memo) return memo;
     const doc = host.doc();
     if (!doc?.tableCellRange) return null;
     const answer = doc.tableCellRange(selection.anchorNode, selection.focusNode);
-    // The wasm getter object is copied into a plain record: the caller may hold
-    // it past the next edit, and a plain record cannot be dangling.
     memo = {
       found: !!answer.found,
       table: answer.table,
@@ -147,7 +85,6 @@ export function createTableRange(host: TableRangeHost) {
     return memo;
   }
 
-  /** The flat `[page, x, y, w, h, …]` rectangles, memoised alongside the info. */
   function rects(): Int32Array | number[] {
     if (!selection) return [];
     if (memoRects) return memoRects;
@@ -158,10 +95,6 @@ export function createTableRange(host: TableRangeHost) {
     return memoRects;
   }
 
-  /** The endpoint pair for a `"row"`/`"column"`/`"table"` selection around
-   *  `node`, from the engine's own anchor list — never re-derived here, which is
-   *  the whole reason `tableSelectionAnchorNodes` exists. `null` when the mode
-   *  cannot produce one (a column of a merged table). */
   function endpointsForMode(node: string, mode: string): { anchorNode: string; focusNode: string } | null {
     const doc = host.doc();
     const anchors = doc?.tableSelectionAnchorNodes?.(node, mode) ?? [];
@@ -170,23 +103,15 @@ export function createTableRange(host: TableRangeHost) {
   }
 
   return {
-    /** Drops the memo. Called from the one overlay repaint, for the same reason
-     *  `tableChrome.mjs` drops its page cache there. */
     invalidate(): void {
       memo = null;
       memoRects = null;
     },
 
-    /** The selection record, or `null`. */
     get(): TableRangeSelection | null {
       return selection;
     },
 
-    /** The selection plus the engine's reading of it — what a command tree needs
-     *  to decide enablement without a second `tableInfo` walk of its own. The
-     *  range already knows which table it is in, which is the question
-     *  `plainTableInfo(tableSelection.node)?.table` used to cost a document walk
-     *  to answer. */
     descriptor(): TableRangeDescriptor | null {
       if (!selection) return null;
       const range = info();
@@ -201,36 +126,24 @@ export function createTableRange(host: TableRangeHost) {
       };
     },
 
-    /** Whether a cell selection exists AND covers more than one cell — the
-     *  precondition merge states in its own refusal. */
     mergeable(): boolean {
       return (info()?.cells ?? 0) > 1;
     },
 
-    /** How many cells are selected (0 when there is no selection). */
     cellCount(): number {
       return info()?.cells ?? 0;
     },
 
-    /** Whether the engine grew the rectangle past the gesture to swallow whole
-     *  merged regions. */
     expanded(): boolean {
       return info()?.expanded === true;
     },
 
-    /** Forgets the selection. */
     clear(): void {
       selection = null;
       memo = null;
       memoRects = null;
     },
 
-    /** Sets the rectangle from two cell endpoints. `mode` labels it for the
-     *  announcement only. Returns whether a rectangle was produced.
-     *
-     *  `quiet` suppresses the engine's refusal sentence, for the callers that
-     *  PROBE — Shift+Arrow asks "is there a cell that way?" and a wall is an
-     *  answer, not an error worth a toast. */
     set(anchorNode: string, focusNode: string, mode = "cells", quiet = false): boolean {
       if (!anchorNode || !focusNode) return false;
       selection = { anchorNode, focusNode, mode };
@@ -247,10 +160,6 @@ export function createTableRange(host: TableRangeHost) {
       return true;
     },
 
-    /** Moves the focus end, keeping the anchor — what a drag and Shift+Arrow
-     *  both do. A focus the engine will not accept (the probe walked out of the
-     *  table) leaves the selection exactly as it was: an extension that finds a
-     *  wall must not destroy what the user already had. */
     extendTo(focusNode: string): boolean {
       if (!selection) return false;
       const previous = selection;
@@ -261,11 +170,6 @@ export function createTableRange(host: TableRangeHost) {
       return false;
     },
 
-    /** Selects the whole row / column / table around `node`.
-     *
-     *  Returns the i18n key of the refusal, or `""`. A column of a merged table
-     *  has no anchor list, so it refuses with the catalogue's existing sentence
-     *  rather than painting an empty selection. */
     selectMode(node: string, mode: string): string {
       const ends = endpointsForMode(node, mode);
       if (!ends) return "table.reason.merged";
@@ -273,19 +177,12 @@ export function createTableRange(host: TableRangeHost) {
       return "";
     },
 
-    /** The endpoint of a whole row/column, used to square off a strip drag: the
-     *  FIRST cell for the anchor end, the LAST for the focus end. */
     endpointOf(node: string, mode: string, end: string): string {
       const ends = endpointsForMode(node, mode);
       if (!ends) return "";
       return end === "last" ? ends.focusNode : ends.anchorNode;
     },
 
-    /** The sentence the status bar says for the current selection.
-     *
-     *  Two facts, in one line: how many cells, and — only when it happened —
-     *  that the rectangle GREW past the gesture to contain whole merged cells.
-     *  Saying that is what stops an expanded selection reading as a bug. */
     announce(): void {
       const range = info();
       if (!range?.found) return;
@@ -296,34 +193,17 @@ export function createTableRange(host: TableRangeHost) {
       host.status(range.expanded ? `${text} — ${host.t("table.selectionExpanded")}` : text);
     },
 
-    /** One anchor paragraph per selected cell — what a per-cell command needs.
-     *  Not memoised: only the commands that iterate cells ask for it. */
     anchorNodes(): string[] {
       if (!selection) return [];
       const doc = host.doc();
       return doc?.tableCellRangeAnchorNodes?.(selection.anchorNode, selection.focusNode) ?? [];
     },
 
-    /**
-     * Extends the selection one cell in `dir` (`"up"`/`"down"`/`"left"`/
-     * `"right"`) — the keyboard twin of the drag.
-     *
-     * The neighbour is found by PROBING the layout just outside the focus cell's
-     * painted box rather than by index arithmetic over the grid. That is what
-     * makes it correct on a merged table, where "the cell below row 2, column 1"
-     * is not a grid coordinate at all, and it costs one page-scoped hit test
-     * instead of a walk of the table's cells. A probe that lands outside the
-     * table is a WALL: the key is consumed, the selection is untouched, and
-     * nothing is said.
-     *
-     * Returns whether the key was consumed. `false` means "not a cell move at
-     * all" and the caller's ordinary text extension runs.
-     */
     extendByStep(dir: string): boolean {
       const step = ({ up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] } as Record<string, [number, number] | undefined>)[dir];
       const doc = host.doc();
       if (!step || !selection || !doc) return false;
-      const rect = doc.cellRect(selection.focusNode); // [page, x, y, w, h] or []
+      const rect = doc.cellRect(selection.focusNode);
       if (rect.length < 5) return false;
       const [page, x, y, w, h] = rect;
       const px = step[0] === 0 ? x + Math.floor(w / 2) : step[0] < 0 ? x - 1 : x + w + 1;
@@ -336,15 +216,6 @@ export function createTableRange(host: TableRangeHost) {
       return true;
     },
 
-    /**
-     * Turns a drag that left its starting cell into a rectangular selection.
-     * Returns whether the drag is a CELL drag, so the caller can skip the text
-     * path.
-     *
-     * `gesture` is the caller's own pointer-gesture record, used as the memo:
-     * the engine is asked once per CELL the pointer enters, not once per pointer
-     * move. That distinction is the whole performance story of this gesture.
-     */
     dragTo(press: string, focusNode: string, gesture: TableRangeGesture): boolean {
       if (!press || !focusNode || !gesture) return false;
       if (focusNode !== gesture.lastCellProbe) {
@@ -359,10 +230,6 @@ export function createTableRange(host: TableRangeHost) {
       return gesture.cellRange === true;
     },
 
-    /** Whether the selected RECTANGLE has changed since this was last asked —
-     *  the trigger for rebuilding the accessibility mirror, which is O(window)
-     *  and must not run on every caret move. O(1) with no selection, one memoised
-     *  engine read with one. */
     mirrorChanged(): boolean {
       const rect = this.gridRect();
       const key = rect
@@ -373,12 +240,8 @@ export function createTableRange(host: TableRangeHost) {
       return true;
     },
 
-    /** The flat rectangles, for the painter and the containment test. */
     rects,
 
-    /** Whether the client point falls inside the painted selection — the test a
-     *  click uses to decide whether it is confirming the selection or replacing
-     *  it. O(1) when nothing is selected. */
     containsClientPoint(clientX: number, clientY: number): boolean {
       if (!selection) return false;
       const flat = rects();
@@ -400,8 +263,6 @@ export function createTableRange(host: TableRangeHost) {
       return false;
     },
 
-    /** The selected rectangle in grid coordinates, for the accessibility mirror,
-     *  or `null`. */
     gridRect(): TableRangeGridRect | null {
       const range = info();
       if (!range?.found) return null;
@@ -413,16 +274,6 @@ export function createTableRange(host: TableRangeHost) {
       };
     },
 
-    /**
-     * Runs one of the three RANGE cell-property writes over the selection, or
-     * over the caret's own cell when nothing is selected.
-     *
-     * `apply(anchorNode, focusNode)` is the engine call. Passing the same node
-     * twice is a one-cell range, so the caret case is the same code path rather
-     * than a second one — which is what removes the old refusal instead of
-     * papering over it. ONE action, therefore ONE undo entry for the whole
-     * block.
-     */
     formatRange(apply: (anchorNode: string, focusNode: string) => unknown, caretNode: string): boolean {
       const ends = selection
         ? [selection.anchorNode, selection.focusNode]

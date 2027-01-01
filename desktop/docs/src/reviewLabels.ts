@@ -1,16 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The words a review item is shown and announced by.
-//
-// Attribution tooltips, the change-type vocabulary and the accessible name of a
-// comment/suggestion card are all pure string building over the engine's review
-// payload, and all three are read by a screen reader — so they are exactly the
-// strings a localisation seam will need next, and exactly
-// the ones that should be provable without booting a browser.
-
 import { t } from "./i18n";
 
-/** The author fields a review item carries (a comment or a revision). */
 export interface ReviewAuthored {
   author?: unknown;
   initials?: unknown;
@@ -42,17 +33,12 @@ export interface ReviewFormattingChange {
   after?: unknown;
 }
 
-/** The human display name for an author, matching the sidebar's existing
- *  convention: name, else initials, else "You" (an unattributed local edit). */
 export function reviewAuthorDisplay(item: ReviewAuthored | null | undefined): string {
   return (
     String(item?.author ?? "").trim() || String(item?.initials ?? "").trim() || "You"
   );
 }
 
-/** A short, locale-formatted date for an attribution line. Returns "" for a
- *  missing date and the raw value for one the platform cannot parse, so an
- *  unexpected engine value is shown rather than silently dropped. */
 export function formatReviewDate(value: unknown): string {
   if (!value) return "";
   const date = new Date(value as string | number | Date);
@@ -65,7 +51,6 @@ export function formatReviewDate(value: unknown): string {
   }).format(date);
 }
 
-/** The change-type label used in an attribution tooltip. */
 export function reviewChangeTypeLabel(kind: string | null | undefined): string {
   switch (kind) {
     case "insertion": return "Insertion";
@@ -75,9 +60,6 @@ export function reviewChangeTypeLabel(kind: string | null | undefined): string {
     case "move": return "Move";
     case "move_from": return "Move (source)";
     case "move_to": return "Move (destination)";
-    // Paragraph-level revisions. A paragraph mark is the pilcrow that
-    // ends a paragraph, so inserting one is a new paragraph break and deleting
-    // one joins the paragraph to the next when accepted.
     case "paragraph_mark_insertion": return "Paragraph break added";
     case "paragraph_mark_deletion": return "Paragraph break deleted";
     case "paragraph_format": return "Paragraph formatting";
@@ -85,8 +67,6 @@ export function reviewChangeTypeLabel(kind: string | null | undefined): string {
   }
 }
 
-/** The `author · type · date` attribution string shown on hover of a tracked
- *  change (its inline marker and its sidebar card). Omits empty segments. */
 export function reviewRevisionTooltip(revision: ReviewRevisionLabelled): string {
   return [
     reviewAuthorDisplay(revision),
@@ -95,7 +75,6 @@ export function reviewRevisionTooltip(revision: ReviewRevisionLabelled): string 
   ].filter(Boolean).join(" · ");
 }
 
-/** The `author · date` attribution string for a comment marker/card. */
 export function reviewCommentTooltip(comment: ReviewCommentLabelled): string {
   return [
     reviewAuthorDisplay(comment),
@@ -104,9 +83,6 @@ export function reviewCommentTooltip(comment: ReviewCommentLabelled): string {
   ].filter(Boolean).join(" · ");
 }
 
-/** A descriptive accessible name for a review card — who, what kind, and a short
- *  text snippet — so a screen reader announces the card's content and role
- *  rather than a nameless generic article. */
 export function reviewCardAriaLabel(item: ReviewCardItem): string {
   const author = reviewAuthorDisplay(item.data) || "You";
   const snippet = String(item.data.text || "").replace(/\s+/g, " ").trim().slice(0, 80);
@@ -123,15 +99,8 @@ export function reviewCardAriaLabel(item: ReviewCardItem): string {
   return `Suggested ${kind} by ${author}${suffix}`;
 }
 
-/** One side of a tracked formatting change, in Word's words.
- *
- *  Moved out of the shell with `reviewFormattingDescription` below it: between
- *  them they hold twenty-five property NAMES and every value's rendering, all
- *  of it pure string work over plain objects, and none of it anything the
- *  editor shell has to be running to be tested. */
 export function reviewFormattingValue(property: string, value: unknown): string {
   if (value == null) return "inherited";
-  // The model's logical alignment names, in Word's words ("Formatted: Centered").
   if (property === "alignment") {
     return ({ start: "Left", end: "Right", center: "Centered", justify: "Justified" } as Record<string, string>)[String(value)] ?? String(value);
   }
@@ -166,7 +135,6 @@ export function reviewFormattingDescription(changes: readonly (ReviewFormattingC
     color: "Text color",
     highlight: "Highlight",
     verticalAlignment: "Vertical alignment",
-    // Paragraph properties, from a tracked `w:pPrChange`.
     style: "Style",
     alignment: "Alignment",
     numbering: "List",
@@ -191,46 +159,21 @@ export function reviewFormattingDescription(changes: readonly (ReviewFormattingC
   }).join("\n");
 }
 
-// --- Per-author review color ------------------------
-//
-// Word and Google Docs give each distinct reviewer a stable, auto-assigned color
-// so overlapping authors are distinguishable at a glance. We mirror
-// that: a fixed cycling palette, keyed deterministically by the author's stable
-// identity, assigned in the webapp only — presentation, never persisted into the
-// model (the engine keeps just the opaque `author` string). The projection
-// (`listComments`/`listRevisions`) exposes the author *name* (and comment
-// initials), which is the stable key the design specifies hashing.
-//
-// Here rather than in `main.js` because it is the same kind of thing as the rest
-// of this module: a pure function of one review item, with no DOM and no engine,
-// which is what makes the mapping provable without booting a browser. It moved to
-// pay for the watermark dialog's lines under the `module_seams` ratchet, and this
-// is a better home for it than the file it came out of.
-
-// Ten hues chosen to stay legible over the white document canvas and, as a solid
-// avatar fill with white text, in both light and dark themes. Deliberately not
-// the theme accent, so author colors never collide with selection/UI chrome.
 const REVIEW_AUTHOR_PALETTE = [
-  "#1a73e8", // blue
-  "#188038", // green
-  "#d93025", // red
-  "#9334e6", // purple
-  "#e37400", // orange
-  "#0b8043", // deep green
-  "#a50e0e", // dark red
-  "#8430ce", // violet
-  "#b06000", // amber-brown
-  "#12805c", // teal
+  "#1a73e8",
+  "#188038",
+  "#d93025",
+  "#9334e6",
+  "#e37400",
+  "#0b8043",
+  "#a50e0e",
+  "#8430ce",
+  "#b06000",
+  "#12805c",
 ];
 
-// The neutral fallback for an item with no author at all ("You"/"Unknown"): a
-// grey that is not part of the palette, so an unattributed change never masquer-
-// ades as a specific reviewer's color.
 const REVIEW_AUTHOR_FALLBACK_COLOR = "#5f6368";
 
-/** The stable per-author key: the author name, else the initials, else empty
- *  (the unattributed "You"/"Unknown" bucket). Case-folded so "Ada"/"ada" share
- *  one color. */
 export function reviewAuthorKey(item: ReviewAuthored | null | undefined): string {
   const name = String(item?.author ?? "").trim();
   if (name) return name.toLowerCase();
@@ -239,13 +182,8 @@ export function reviewAuthorKey(item: ReviewAuthored | null | undefined): string
   return "";
 }
 
-/** A deterministic palette color for an author key. Empty key → neutral
- *  fallback. Same key always yields the same color within and across sessions
- *  (pure function of the key), so an author's insertions, deletions, and
- *  comments all render in one color. */
 export function reviewAuthorColor(key: string): string {
   if (!key) return REVIEW_AUTHOR_FALLBACK_COLOR;
-  // FNV-1a-style rolling hash — stable, order-sensitive, no dependencies.
   let hash = 0x811c9dc5;
   for (let i = 0; i < key.length; i++) {
     hash ^= key.charCodeAt(i);

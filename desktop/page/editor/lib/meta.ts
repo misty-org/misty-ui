@@ -35,10 +35,8 @@ export function useMeta(doc: Y.Doc): Meta {
   return meta;
 }
 
-/** Origin of title / icon / colour changes a person makes: the editor's undo tracks it. */
 export const META_ORIGIN = { source: "misty-canvas-meta" };
 
-/** `origin` null = a change the app makes on its own (first-open title), which undo must not revert. */
 export function setMeta(doc: Y.Doc, patch: Partial<Meta>, origin: unknown = META_ORIGIN) {
   const m = metaMap(doc);
   doc.transact(() => {
@@ -46,7 +44,6 @@ export function setMeta(doc: Y.Doc, patch: Partial<Meta>, origin: unknown = META
   }, origin);
 }
 
-/** Last time the content changed (any author), for the header meta row. */
 export function useLastEdit(doc: Y.Doc): number | null {
   const [at, setAt] = useState<number | null>(null);
   useEffect(() => {
@@ -76,7 +73,6 @@ export function rel(ms: number | null | undefined, now = Date.now()): string {
   return new Date(ms).toLocaleDateString(undefined, { month: "short", day: "numeric" });
 }
 
-/** Re-renders every `ms` so relative times stay fresh. */
 export function useTick(ms = 15000): number {
   const [n, setN] = useState(0);
   useEffect(() => {

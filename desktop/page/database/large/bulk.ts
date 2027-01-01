@@ -1,8 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Bulk edit: one field to one value, or delete, applied in batches of 2,000
-// so other people's edits interleave, and undone as one step.
-
 import * as Y from "yjs";
 import { DB_ORIGIN, getDbMap } from "../model";
 import type { CellValue } from "../types";
@@ -10,7 +7,6 @@ import type { CellValue } from "../types";
 export const BATCH = 2000;
 
 export interface BulkRun {
-  /** Rows changed so far. */
   done: number;
   total: number;
   cancelled: boolean;
@@ -18,11 +14,6 @@ export interface BulkRun {
 
 const tick = () => new Promise<void>((r) => setTimeout(r, 0));
 
-/**
- * Runs `step` over `ids` in batches, each batch one transaction with the database's origin.
- * The undo manager merges every batch into one stack item (its capture window is held open for
- * the run), so one Ctrl+Z reverts all of it, also after a cancel.
- */
 async function batched(doc: Y.Doc, um: Y.UndoManager | null, ids: string[], step: (m: Y.Map<unknown>, batch: string[]) => void, onProgress: (r: BulkRun) => void, cancelled: () => boolean, dbId: string): Promise<BulkRun> {
   const run: BulkRun = { done: 0, total: ids.length, cancelled: false };
   const keep = um?.captureTimeout;
@@ -68,7 +59,6 @@ export function bulkDelete(doc: Y.Doc, dbId: string, ids: string[], um: Y.UndoMa
     const order = m.get("order") as Y.Array<string>;
     const gone = new Set(batch);
     for (const id of batch) rows.delete(id);
-    // Delete from the end so indexes stay valid; contiguous runs in one call.
     const arr = order.toArray();
     for (let i = arr.length - 1; i >= 0; ) {
       if (!gone.has(arr[i])) {

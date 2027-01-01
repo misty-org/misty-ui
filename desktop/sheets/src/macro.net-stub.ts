@@ -1,25 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// What a macro or custom function calls `fetch`.
-//
-// **Not a network primitive.** The sandbox (`macro.sandbox.js`) still removes
-// `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`, `importScripts` and
-// `navigator` from the worker, and this module never touches any of them. The
-// stub writes the request down as plain data and posts it to the page; the
-// page decides whether to make it, asks the person, makes it with options it
-// fixes itself, and posts back a bounded copy of the reply. So no lockdown
-// escape inside the worker turns into network access: there is nothing here
-// to escape *to*.
-//
-// The stub is handed to the user's source as a parameter called `fetch`
-// (`new Function("Api", "fetch", source)`), so a script's plain `fetch(…)`
-// resolves to it lexically. The global `fetch` stays a refused door — a
-// script that goes looking for the real one (`self.fetch`, the prototype
-// chain, `Function("return this")()`) finds `SandboxViolation`, not this.
-//
-// Each source gets its own stub, which names it to the page (`asker`); the
-// page does not take the worker's word for anything else.
-
 import { MacroError } from "./macro.api";
 
 export interface NetStubRequest {
@@ -63,8 +43,6 @@ function isNetReply(data: unknown): data is NetReplyMessage {
   return data !== null && typeof data === "object" && (data as { type?: unknown }).type === "net-reply";
 }
 
-/// `{ post, listen }` are the worker's `postMessage` and `addEventListener`,
-/// taken before the lockdown. Returns `stubFor(asker)`.
 export function networkStubs(
   post: (message: unknown) => void,
   listen: (type: "message", listener: (ev: MessageEvent) => void) => void,
@@ -87,15 +65,11 @@ export function networkStubs(
     }
   });
   stubFor.pending = (): number => waiting.size;
-  /// Resolves when no request is waiting on the page.
   stubFor.idle = (): Promise<void> => (waiting.size === 0 ? Promise.resolve() : new Promise((r) => quiet.push(r)));
   return stubFor;
   function stubFor(asker: unknown): NetStubFetch {
     const who = String(asker ?? "");
     return function fetch(input: unknown, init?: NetStubFetchInit | null): Promise<NetStubResponse> {
-      // Read everything into primitives here, once: what is posted is plain
-      // data, and a getter the script planted on `init` runs now, in the
-      // script's own world, not during the structured clone.
       let request: NetStubRequest;
       try {
         const o: NetStubFetchInit = init ?? {};
@@ -123,8 +97,6 @@ export function networkStubs(
   }
 }
 
-/// A reply as the script sees it: `status`, `ok`, `text()` and `json()` and
-/// nothing else — no headers, no body stream, no URL.
 function response(status: unknown, text: unknown): NetStubResponse {
   const body = String(text ?? "");
   const s = Number(status) | 0;

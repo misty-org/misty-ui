@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Locale, message lookup, and user-facing wording of errors and tips.
-
 import {
   locale,
   messages,

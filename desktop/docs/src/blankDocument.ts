@@ -1,31 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// The blank document the editor makes when you ask for a new one.
-//
-// Extracted from `main.js`: it is a self-contained builder with
-// one input and one output, and the module it lived in is 93% of the webapp.
-// Nothing here touches the DOM or the engine, which is what lets the package it
-// produces be checked byte for byte rather than by opening it and looking.
 
-// ---- New blank document ---------------------------
-//
-// Until now the editor could only ever edit a file that already existed: there
-// was no `file.new` on any surface, so the most basic thing a word processor
-// does — start a document — was the one thing this one could not do.
-//
-// The engine exposes `open(bytes)` and nothing that manufactures a document, and
-// the plain-text importer would give us a body with no styles at all (see
-// `document_from_text`: `Definitions::default()`), so a "blank document" made
-// that way would have no Normal, no headings, and no section geometry. So the
-// host hands the engine what it hands every other document: a real, minimal
-// DOCX package. It is built here rather than shipped as a binary asset so the
-// blank document is readable, reviewable text in this file, needs no fetch (and
-// therefore works with the network off, which is the whole local-first point),
-// and cannot drift away from what the importer expects without this code
-// changing.
-//
-// Deliberately NOT included: `w:rFonts`. Naming Calibri would make every new
-// document start by asking for a face the engine has to substitute and report;
-// omitting it lets the engine use the default it is certain to have.
 export interface BlankStyleMetric {
   readonly sizePt: number;
   readonly beforePt: number;
@@ -64,14 +38,8 @@ export const UNTITLED_DOCUMENT_NAME = "Untitled document.docx";
 
 const BLANK_DOCX_XMLNS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"';
 
-/** Page geometry of every document this module writes: US Letter at 1in
- *  margins, Word's en-US default. In points, the unit the OOXML below wants in
- *  twentieths, so the thumbnail and the package cannot describe two pages. */
 export const BLANK_PAGE = Object.freeze({ widthPt: 612, heightPt: 792, marginPt: 72 });
 
-/** Every paragraph style the package defines, in points. `styles.xml` is
- *  generated from this table and so is the template thumbnail, so a change to a
- *  heading size moves both together instead of leaving the preview lying. */
 export const BLANK_STYLE_METRICS: Readonly<Record<BlankStyleId, BlankStyleMetric>> = Object.freeze({
   Normal: Object.freeze({ sizePt: 11, beforePt: 0, afterPt: 8, bold: false, italic: false }),
   Title: Object.freeze({ sizePt: 28, beforePt: 0, afterPt: 4, bold: false, italic: false }),
@@ -81,15 +49,10 @@ export const BLANK_STYLE_METRICS: Readonly<Record<BlankStyleId, BlankStyleMetric
   Heading3: Object.freeze({ sizePt: 12, beforePt: 14, afterPt: 4, bold: true, italic: false }),
 });
 
-/** Points to half-points, the unit `w:sz` carries. */
 const halfPoints = (pt: number): number => Math.round(pt * 2);
-/** Points to twentieths of a point, the unit `w:spacing` and `w:pgSz` carry. */
 const twips = (pt: number): number => Math.round(pt * 20);
-/** `w:sz` and `w:szCs`, the pair Word wants for one run size. */
 const runSize = (pt: number): string => `<w:sz w:val="${halfPoints(pt)}"/><w:szCs w:val="${halfPoints(pt)}"/>`;
 
-/** One heading style, neutral: size and weight only. A blank document should
- *  not arrive carrying somebody's brand colours. */
 function blankHeadingStyle(id: BlankStyleId, name: string, level: number): string {
   const metrics = BLANK_STYLE_METRICS[id];
   return (
@@ -102,9 +65,6 @@ function blankHeadingStyle(id: BlankStyleId, name: string, level: number): strin
   );
 }
 
-/** The parts of the blank package, in the order they are written. Letter at 1in
- *  margins is Word's en-US default; the user can change it in Page setup, and
- *  the choice is recorded here rather than hidden in a binary. */
 export const BLANK_DOCX_PARTS: ZipPart[] = [
   [
     "[Content_Types].xml",
@@ -162,8 +122,6 @@ export const BLANK_DOCX_PARTS: ZipPart[] = [
   ],
 ];
 
-/** CRC-32 over `bytes`, the one checksum a ZIP local header needs. Table built
- *  once, lazily — a blank document is not created on the hot path. */
 const CRC: { table: Uint32Array | null } = { table: null };
 function crc32(bytes: Uint8Array): number {
   if (!CRC.table) {
@@ -181,13 +139,6 @@ function crc32(bytes: Uint8Array): number {
   return (crc ^ 0xffffffff) >>> 0;
 }
 
-/** Writes `parts` ([name, utf-8 text]) as a STORED (uncompressed) ZIP.
- *
- *  Stored, not deflated, because the package is ~3 KB of XML that is read once
- *  and thrown away; adding a compressor to the editor to save two kilobytes
- *  would be the wrong trade. Timestamps are fixed at zero so the same blank
- *  document produces the same bytes every time — determinism is a property this
- *  repo holds everywhere else and there is no reason to break it here. */
 export function zipStore(parts: Iterable<ZipPart>): Uint8Array {
   const encoder = new TextEncoder();
   const chunks: Uint8Array[] = [];
@@ -201,8 +152,8 @@ export function zipStore(parts: Iterable<ZipPart>): Uint8Array {
     const data = encoder.encode(text);
     const crc = crc32(data);
     const header = [
-      ...u32(0x04034b50), ...u16(20), ...u16(0), ...u16(0), // signature, version, flags, STORED
-      ...u16(0), ...u16(0), // dos time, dos date — fixed for determinism
+      ...u32(0x04034b50), ...u16(20), ...u16(0), ...u16(0),
+      ...u16(0), ...u16(0),
       ...u32(crc), ...u32(data.length), ...u32(data.length),
       ...u16(nameBytes.length), ...u16(0),
     ];
@@ -242,10 +193,6 @@ export function zipStore(parts: Iterable<ZipPart>): Uint8Array {
   return out;
 }
 
-
-/** XML-escapes text going into a `w:t`. Template text is authored here, not
- *  typed by a user, but a stray `&` in a placeholder would still produce a
- *  package Word refuses to open. */
 function xmlText(value: unknown): string {
   return String(value)
     .replace(/&/g, "&amp;")
@@ -253,26 +200,12 @@ function xmlText(value: unknown): string {
     .replace(/>/g, "&gt;");
 }
 
-/** One paragraph: `[styleId, text]`, or `[styleId]` for an empty one. */
 function templateParagraph([style, text]: TemplateParagraph): string {
   const properties = style ? `<w:pPr><w:pStyle w:val="${style}"/></w:pPr>` : "";
   const run = text ? `<w:r><w:t xml:space="preserve">${xmlText(text)}</w:t></w:r>` : "";
   return `<w:p>${properties}${run}</w:p>`;
 }
 
-/**
- * The starter documents offered by File ▸ New.
- *
- * The set is deliberately small: four shapes that this editor can
- * actually render well today — headings, a title, body text and lists — rather
- * than a gallery that would need images, tables and theming to look like
- * anything.
- *
- * Each one is the same minimal package the blank document uses, with content.
- * They are built here rather than shipped as binaries for the same reason the
- * blank one is: readable, reviewable, no fetch, and they cannot drift away
- * from what the importer expects without this file changing.
- */
 export const DOCUMENT_TEMPLATES: readonly DocumentTemplate[] = Object.freeze<readonly DocumentTemplate[]>([
   Object.freeze<DocumentTemplate>({
     id: "blank",
@@ -339,16 +272,6 @@ export const DOCUMENT_TEMPLATES: readonly DocumentTemplate[] = Object.freeze<rea
   }),
 ]);
 
-/**
- * The template's first page as something the UI can draw at any scale: the same
- * `[styleId, text]` body {@link templateBytes} writes, resolved against
- * {@link BLANK_STYLE_METRICS}. Every measurement is in points, so a caller
- * scales the page once instead of re-deriving a size per paragraph — and a
- * preview built from this cannot show a document the `.docx` would not open as.
- *
- * @param {string} id one of `DOCUMENT_TEMPLATES`; anything else is the blank.
- * @returns {{widthPt: number, heightPt: number, marginPt: number, blocks: object[]}}
- */
 export function templateThumbnail(id: string): TemplateThumbnail {
   const template =
     DOCUMENT_TEMPLATES.find((candidate) => candidate.id === id) ?? DOCUMENT_TEMPLATES[0];
@@ -359,12 +282,6 @@ export function templateThumbnail(id: string): TemplateThumbnail {
   return Object.freeze({ ...BLANK_PAGE, blocks: Object.freeze(blocks) });
 }
 
-/**
- * The package bytes for one template.
- *
- * @param {string} id one of `DOCUMENT_TEMPLATES`; anything else is the blank.
- * @returns {Uint8Array} a `.docx` the engine can open.
- */
 export function templateBytes(id: string): Uint8Array {
   const template =
     DOCUMENT_TEMPLATES.find((candidate) => candidate.id === id) ?? DOCUMENT_TEMPLATES[0];
@@ -375,7 +292,6 @@ export function templateBytes(id: string): Uint8Array {
   return zipStore(parts);
 }
 
-/** The file name a new document from `id` opens under. */
 export function templateName(id: string): string {
   const template = DOCUMENT_TEMPLATES.find((candidate) => candidate.id === id);
   return template && template.id !== "blank"

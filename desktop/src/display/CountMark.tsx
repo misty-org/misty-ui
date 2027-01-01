@@ -6,15 +6,15 @@ export function countText(count: number): string {
   return count > 99 ? "99+" : String(Math.max(0, Math.floor(count)));
 }
 
-/** The quiet tag a count is drawn in, shared by CountMark and IndicatorDot's count. */
+/** The small bare number a count is drawn as, shared by CountMark and IndicatorDot's count. */
 export const countTagClass = cn(
-  "inline-flex shrink-0 items-center justify-center rounded-sm px-1",
-  "bg-control-active text-cream text-micro leading-none font-normal tabular-nums",
+  "inline-flex shrink-0 items-center justify-center",
+  "text-cream text-[10px] leading-none font-normal tabular-nums",
 );
 
 /**
- * How many messages wait at a row's end: a small grey tag holding the number, quiet enough that a
- * sidebar of them never shouts. It counts things to read (unread messages, mentions,
+ * How many messages wait at a row's end: a small number with no fill behind it, quiet enough that
+ * a sidebar of them never shouts. It counts things to read (unread messages, mentions,
  * join requests, invitations) and nothing else: a state (an agent working, waiting on the person or
  * holding new results) is a `StateMark` dot, never a number, and a count is never amber. Past 99
  * it reads "99+". It shows nothing at zero. `label` is its tooltip and accessible name ("3

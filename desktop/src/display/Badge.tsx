@@ -17,8 +17,8 @@ const badgeVariants = cva(
         default: "bg-charcoal-active text-cream-bright",
         secondary: "bg-charcoal-card text-cream",
         outline: "bg-row-hover text-cream",
-        /** A count over an icon or beside a filter: a small round bubble. */
-        count: "h-4 min-w-4 rounded-full bg-charcoal-active px-1 text-micro text-cream-bright",
+        /** A count over an icon or beside a filter: a small bare number, with no fill. */
+        count: "h-4 min-w-4 px-0 text-[10px] leading-none tabular-nums text-cream-bright",
       },
     },
     defaultVariants: {

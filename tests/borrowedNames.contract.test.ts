@@ -16,7 +16,7 @@ const allowed =
   /^\W*Copyright 2026 .*CasualOffice\W*$|org\.casualoffice\.normalized-json|vnd\.casualoffice\.document\+json|^\s*"Orca",$/gm;
 
 // NOTICE names the projects by law, and the spelling lists hold ordinary words.
-const skipped = /(^|\/)NOTICE$|lock\.json$|^desktop\/docs\/dict\/|borrowed_names\.contract\.test\.ts$/;
+const skipped = /(^|\/)NOTICE$|lock\.json$|^desktop\/docs\/dict\/|borrowedNames\.contract\.test\.ts$/;
 const media = /\.(?:ttf|woff2|png|jpg|ico)$/;
 
 function trackedFiles(): string[] {

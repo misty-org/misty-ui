@@ -21,8 +21,6 @@ export interface DocsSurfaceRefs {
   a11yDocument: HTMLDivElement | null;
 }
 
-/** One open document's editor: its state, its page and its controller. Two documents open at once have two scopes
- *  and share nothing. */
 export interface DocsScope {
   readonly html: HTMLElement;
   readonly body: HTMLElement;

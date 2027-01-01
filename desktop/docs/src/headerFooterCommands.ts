@@ -1,30 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Header and footer commands that act on ONE band of the page in view: Link to
-// Previous, Remove, and the six page-number positions.
-//
-// ---- THE SHAPE, FROM THE REFERENCES ----------------------------------------
-//
-//   * Word: Header & Footer ▸ Link to Previous on the contextual tab; Insert ▸
-//     Page Number ▸ Top / Bottom of Page; Header ▸ Remove Header.
-//   * Google Docs: the band carries its own small chrome while it is open — a
-//     "Different first page" checkbox and an Options menu with Page numbers and
-//     Remove header — rather than a ribbon tab.
-//
-// This editor has no contextual Header & Footer tab to spend (the ribbon must
-// fit 1280px, `ribbon-width-budget.spec.mjs`), so it takes Docs' shape for the
-// in-place chrome (`editorHeaderFooter.mjs` draws it on the open band) and
-// Word's command set. Every command here is ALSO an Insert-menu
-// row and a palette row, from this one table, so none is reachable from one
-// surface only.
-//
-// The ids are band-explicit (`layout.header.linkToPrevious`,
-// `layout.footer.linkToPrevious`) because linkage is per band and per variant:
-// a section whose header is inherited while its footer is
-// its own is a real document, and one command for "this band" would be
-// meaningless from the palette, where no band is open.
-//
-// Pure: no DOM, no document. Complexity O(1) per row.
 import { t } from "./i18n";
 
 export type RunningBand = "header" | "footer";
@@ -56,9 +31,6 @@ export interface BandLabelState {
   footerLinked?: boolean;
 }
 
-/** The six page-number positions, in the order Word's
- *  Top of Page / Bottom of Page submenus list them. `band` and `align` are the
- *  engine's own `insertRunningPageNumber` vocabulary. */
 export const PAGE_NUMBER_POSITIONS: readonly PageNumberPosition[] = Object.freeze([
   Object.freeze({ command: "layout.pageNumber.topLeft", band: "header", align: "left", labelKey: "pageNumber.topLeft" }),
   Object.freeze({ command: "layout.pageNumber.topCenter", band: "header", align: "center", labelKey: "pageNumber.topCenter" }),
@@ -68,10 +40,6 @@ export const PAGE_NUMBER_POSITIONS: readonly PageNumberPosition[] = Object.freez
   Object.freeze({ command: "layout.pageNumber.bottomRight", band: "footer", align: "right", labelKey: "pageNumber.bottomRight" }),
 ]);
 
-/** Word's "Page X of Y" (Insert ▸ Page Number ▸ Bottom of Page ▸ Page X of Y),
- *  centred in the footer. The words come from `pageNumber.ofTotalPattern`, in
- *  the editor's language: they become DOCUMENT text, and the editor's language
- *  is the best guess this host has of the document's. */
 export const PAGE_OF_TOTAL: PageNumberPosition = Object.freeze({
   command: "layout.pageNumber.pageOfTotal",
   band: "footer",
@@ -79,11 +47,6 @@ export const PAGE_OF_TOTAL: PageNumberPosition = Object.freeze({
   labelKey: "pageNumber.pageOfTotal",
 });
 
-/** Splits a "Page {page} of {pages}" pattern into the three runs around the two
- *  fields. The placeholders may come in either order in the TEXT ("{pages}
- *  中の {page} ページ" would be legal) but the fields are always PAGE then
- *  NUMPAGES, so a pattern that puts `{pages}` first, or lacks either, falls back
- *  to the English shape rather than writing the fields in the wrong order. */
 export function splitPageOfTotal(pattern: unknown): { before: string; between: string; after: string } {
   const text = typeof pattern === "string" ? pattern : "";
   const page = text.indexOf("{page}");
@@ -96,7 +59,6 @@ export function splitPageOfTotal(pattern: unknown): { before: string; between: s
   };
 }
 
-/** Link to Previous and Remove, one row per band. */
 export const BAND_COMMANDS: readonly BandCommand[] = Object.freeze([
   Object.freeze({ command: "layout.header.linkToPrevious", band: "header", action: "link" }),
   Object.freeze({ command: "layout.footer.linkToPrevious", band: "footer", action: "link" }),
@@ -104,9 +66,6 @@ export const BAND_COMMANDS: readonly BandCommand[] = Object.freeze([
   Object.freeze({ command: "layout.footer.remove", band: "footer", action: "remove" }),
 ]);
 
-/** The engine's `runningLinkState` answer, parsed. `null` when there is no
- *  document or the answer cannot be read; `linked: null` on the first section's
- *  pages, which have no previous section. */
 export function parseLinkState(raw: unknown): RunningLinkState | null {
   if (typeof raw !== "string" || raw === "null") return null;
   try {
@@ -124,10 +83,6 @@ export function parseLinkState(raw: unknown): RunningLinkState | null {
   }
 }
 
-/** The palette label of one row. A link row reads as a SWITCH with its state,
- *  the way the two variant toggles do ("Different first page: on"), because the
- *  palette has no checkbox to show it. Whole sentences per state, for the reason
- *  `enStrings.mjs` gives at `headerFooter.firstPageOn`. */
 export function bandCommandLabel(
   row: Pick<BandCommand, "band" | "action">,
   state: Pick<RunningLinkState, "linked"> | null | undefined,
@@ -142,9 +97,6 @@ export function bandCommandLabel(
   return on ? t("headerFooter.linkFooterOn") : t("headerFooter.linkFooterOff");
 }
 
-/** Why a row cannot run on this page, or `""` when it can. Shared by the
- *  palette's `disabledReason`, the menu row and the band checkbox's title, so
- *  the three faces give one reason. */
 export function bandCommandReason(
   row: Pick<BandCommand, "band" | "action">,
   state: Pick<RunningLinkState, "linked" | "shown"> | null | undefined,
@@ -157,9 +109,6 @@ export function bandCommandReason(
   return "";
 }
 
-/** The band label Word draws ("Header -Section 2-", "Same as Previous"), as
- *  data: one sentence per case, because word order around the number differs by
- *  language. One section shows the bare name, as Word does. */
 export function bandLabel(band: string, bands: BandLabelState | null | undefined): string {
   const header = band === "header";
   if (!bands || (bands.sectionCount ?? 1) <= 1) {

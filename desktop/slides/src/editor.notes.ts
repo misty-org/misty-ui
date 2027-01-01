@@ -135,8 +135,6 @@ export function placeNotesCaret(anchor: number, focus = anchor): void {
   try { sel.setBaseAndExtent(an, ao, fn, fo); } catch { /* pane re-rendered */ }
 }
 
-/* ── Editing ────────────────────────────────────────────────────────────── */
-
 function queue(fn: () => Promise<void>): Promise<void> {
   busy++;
   chain = chain.then(fn).catch((e: unknown) => status(`The notes could not be edited: ${errorMessage(e)}`)).finally(() => { busy--; });

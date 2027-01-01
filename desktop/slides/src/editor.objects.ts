@@ -78,8 +78,6 @@ async function redraw(select?: number | null): Promise<void> {
   changed();
 }
 
-/* ── Insert ─────────────────────────────────────────────────────────────── */
-
 function insertTable(rows: number, cols: number): Promise<void> {
   return guarded("insert the table", async () => {
     if (!state.deck) return;
@@ -125,8 +123,6 @@ function chartPicker(): void {
     })),
   });
 }
-
-/* ── Tables ─────────────────────────────────────────────────────────────── */
 
 async function tableShape(node: number): Promise<TableGeometry> {
   const v = Array.from(await ask<ArrayLike<number>>("table_shape", [state.current, node]));
@@ -263,8 +259,6 @@ function pickTableStyle(name: string): Promise<void> {
     await redraw(s.node);
   });
 }
-
-/* ── Charts: Edit Data ──────────────────────────────────────────────────── */
 
 function editData(nodeArg?: number): Promise<void> {
   return guarded("read the chart's data", async () => {

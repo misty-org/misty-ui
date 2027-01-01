@@ -150,7 +150,6 @@ export function DocsModalHost() {
     );
   }
 
-  // About
   if (modal.kind === "about") {
     return (
       <OfficeDialog open title="About Misty Docs" size="sm" cancelLabel="Close" onOpenChange={(o) => !o && close()}>
@@ -164,7 +163,6 @@ export function DocsModalHost() {
     );
   }
 
-  // Shortcuts
   if (modal.kind === "shortcuts") {
     return (
       <OfficeDialog open title="Keyboard Shortcuts" size="md" cancelLabel="Close" onOpenChange={(o) => !o && close()}>
@@ -182,7 +180,6 @@ export function DocsModalHost() {
     );
   }
 
-  // Word Count
   if (modal.kind === "wordCount") {
     const figures = ed?.wordCount?.figures?.();
     const d = figures?.document;
@@ -213,7 +210,6 @@ export function DocsModalHost() {
     );
   }
 
-  // Hyperlink
   if (modal.kind === "link") {
     return (
       <OfficeDialog
@@ -249,7 +245,6 @@ export function DocsModalHost() {
     );
   }
 
-  // Insert Table
   if (modal.kind === "tableInsert") {
     return (
       <OfficeDialog
@@ -281,7 +276,6 @@ export function DocsModalHost() {
     );
   }
 
-  // Split Cell
   if (modal.kind === "splitCell") {
     return (
       <OfficeDialog
@@ -347,7 +341,6 @@ export function DocsModalHost() {
     );
   }
 
-  // Page Setup
   if (modal.kind === "pageSetup") {
     return (
       <OfficeDialog
@@ -391,7 +384,6 @@ export function DocsModalHost() {
     );
   }
 
-  // Watermark
   if (modal.kind === "watermark") {
     return (
       <OfficeDialog
@@ -413,7 +405,6 @@ export function DocsModalHost() {
     );
   }
 
-  // Bookmark
   if (modal.kind === "bookmark") {
     return (
       <OfficeDialog
@@ -435,7 +426,6 @@ export function DocsModalHost() {
     );
   }
 
-  // Field
   if (modal.kind === "field") {
     return (
       <OfficeDialog
@@ -463,7 +453,6 @@ export function DocsModalHost() {
     );
   }
 
-  // Compatibility Findings
   if (modal.kind === "compatFindings") {
     return (
       <OfficeDialog
@@ -536,7 +525,6 @@ export function DocsModalHost() {
     );
   }
 
-  // Text Language
   if (modal.kind === "textLanguage") {
     return (
       <OfficeDialog

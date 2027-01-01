@@ -1,39 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Cut, Copy, Paste and Duplicate; formatted paste from other applications and Paste
-// Special; copy and paste of whole slides.
-//
-// Copied in approach from Misty Sheets's `webapp/editor.clipboard.js` at `b23c67c`: the
-// engine keeps its own copy of what was copied, which carries everything the system
-// clipboard's plain text cannot, and the page writes a plain-text stand-in to the
-// system clipboard. A paste uses the engine's copy while the system clipboard still
-// holds that stand-in (or cannot be read), and the system clipboard's text otherwise,
-// as Misty Sheets's `doPaste` decides between `session_clip_paste` and
-// `session_paste_tsv`. What changes for slides: the copy is shapes, slides or text, not
-// cells; text pasted from another application while no box is open becomes a new text
-// box, as PowerPoint's; and the engine's copy lives outside the open deck, so shapes
-// and slides paste into a new one.
-//
-// Keys come as the browser's own `copy`, `cut` and `paste` events, which carry the
-// system clipboard without asking for a permission; the ribbon's buttons use the
-// async clipboard API for writing only. Paste from the ribbon uses the engine's copy,
-// since reading the system clipboard there would ask the user for permission.
-//
-// Formatted text: the clipboard's `text/html` is read as Misty Sheets's
-// `cellsFromClipboardHtml` (`webapp/editor.core.js` at `b23c67c`, the design there)
-// reads it: `DOMParser` gives a document with no browsing context, so nothing in it
-// runs or fetches; its nodes are never put in the page; only text and the `style`
-// attribute, read as text, are consulted. Bold, italic, underline, size, colour and
-// lists pass, one engine call and one undo step. Paste Special re-pastes the last
-// paste as Keep Source Formatting, Use Destination Theme (bold, italic, underline and
-// lists, no size or colour) or Keep Text Only; Ctrl+Shift+V pastes text only. A
-// picture on the clipboard from another application pastes as a picture.
-//
-// Slides: with the thumbnail pane the last place pressed, Copy and Cut take
-// the current slide and any added with Ctrl+click or Shift+click there, and Paste puts
-// the engine's slides after the current one: in this deck as copies, in another as
-// PowerPoint's Use Destination Theme, its layouts by name.
-
 import { state, request, status, changed } from "./editor.core";
 import { register } from "./commands";
 import * as slides from "./editor.slides";
@@ -82,22 +48,18 @@ interface BuildResult<T = unknown> {
 
 const errMsg = (e: unknown): string => (e instanceof Error ? e.message : String(e));
 
-/// A new text box for pasted text: PowerPoint's default, 4 by 0.4 inches.
 const PASTED_BOX: readonly [number, number] = [3657600, 365760];
-/// The most HTML a paste reads, in characters: past this the plain text is pasted.
 const MAX_HTML = 2_000_000;
 
-let lastClipText: string | null = null;   // the stand-in written for the engine's last copy
-let held = 0;                             // shapes the engine's clipboard holds
-let heldSlides = 0;                       // slides it holds
-let clipKind: "shapes" | "slides" = "shapes";   // what the engine's last copy was: "shapes" or "slides"
-let paneActive = false;                   // the thumbnail pane was the last place pressed
-const extraSlides = new Set<number>();    // slides added to the pane's selection
-/// The last paste from another application, so Paste Special can redo it another way.
-let lastPaste: LastPaste | null = null;   // { html, text, mode, range: the selection it replaced, count }
-let plainNext = false;                    // Ctrl+Shift+V: the coming paste is text only
+let lastClipText: string | null = null;
+let held = 0;
+let heldSlides = 0;
+let clipKind: "shapes" | "slides" = "shapes";
+let paneActive = false;
+const extraSlides = new Set<number>();
+let lastPaste: LastPaste | null = null;
+let plainNext = false;
 
-/// Whether keys and events belong to the slide editor, not a dialog or a field.
 function ours(target: EventTarget | null): boolean {
   if (!state.deck || isModalOpen() || slides.showing()) return false;
   if (text.editing()) return true;
@@ -111,8 +73,6 @@ async function call<T = unknown>(fn: string, args: unknown[]): Promise<BuildResu
   return (await request({ op: "build", fn, args }, { priority: 9 })) as unknown as BuildResult<T>;
 }
 
-/// The text of the selected shapes, joined by line feeds: the system clipboard's
-/// stand-in for them, as PowerPoint puts a shape's text there.
 async function shapesText(shapes: { part?: number | null; node: number }[]): Promise<string> {
   const parts: string[] = [];
   for (const s of shapes) {
@@ -124,21 +84,16 @@ async function shapesText(shapes: { part?: number | null; node: number }[]): Pro
         const sliceRes = (await request({ op: "text", fn: "text_slice", args: [s.part, s.node, 0, n] }, { priority: 9 })) as unknown as { value: string };
         parts.push(sliceRes.value.replace(/\v/g, "\n"));
       }
-    } catch { /* no text */ }
+    } catch { }
   }
   return parts.join("\n");
 }
 
-/* ── Slides in the thumbnail pane ────────────────────────────── */
-
-/// The slides the pane has selected, in order: the current one and any added.
 function paneSlides(): number[] {
   const all = new Set([state.current, ...extraSlides]);
   return [...all].filter((i) => i >= 0 && i < (state.deck?.count || 0)).sort((a, b) => a - b);
 }
 
-/// Copy and Cut act on slides while the pane was the last place pressed and no text
-/// box is open.
 const slidesFocused = (): boolean => paneActive && !text.editing() && !!state.deck?.count;
 
 function markExtra(): void {
@@ -196,10 +151,6 @@ async function pasteSlides(): Promise<void> {
   }
 }
 
-/* ── Copy, Cut, Paste ───────────────────────────────────────────────────── */
-
-/// Copy: the open box's selected text, the pane's slides, or the selected shapes.
-/// Returns the stand-in text for the system clipboard, or null when nothing was copied.
 async function copy(): Promise<string | null> {
   if (text.editing()) {
     const t = await text.selectedText();
@@ -235,7 +186,6 @@ async function cut(): Promise<string | null> {
   return t;
 }
 
-/// Paste the engine's shapes onto the current slide and select them.
 async function pasteShapes(): Promise<void> {
   const index = state.current;
   try {
@@ -250,8 +200,6 @@ async function pasteShapes(): Promise<void> {
   }
 }
 
-/// Text from another application, with no box open: a new text box holding it,
-/// formatted as `rich` says when given.
 async function pasteTextBox(t: string, rich: RichPasteArgs | null): Promise<void> {
   const deck = state.deck;
   if (!deck) return;
@@ -276,7 +224,6 @@ async function pasteTextBox(t: string, rich: RichPasteArgs | null): Promise<void
   }
 }
 
-/// A picture from another application: inserted at its own proportions, centred.
 async function pastePicture(file: File): Promise<void> {
   const deck = state.deck;
   if (!deck) return;
@@ -288,7 +235,7 @@ async function pastePicture(file: File): Promise<void> {
       const bmp = await createImageBitmap(new Blob([bytes]));
       ratio = bmp.height / Math.max(1, bmp.width);
       bmp.close();
-    } catch { /* the engine refuses what is not a picture */ }
+    } catch { }
     const W = deck.width, H = deck.height;
     let cx = W * 0.6, cy = cx * ratio;
     if (cy > H * 0.8) { cy = H * 0.8; cx = cy / ratio; }
@@ -303,10 +250,6 @@ async function pastePicture(file: File): Promise<void> {
   }
 }
 
-/* ── Formatted text from other applications ──────────────────── */
-
-/// A colour as `RRGGBB`, from `#rgb`, `#rrggbb` or `rgb()`. Misty Sheets's `hex` in
-/// `cellsFromClipboardHtml`: named colours are dropped rather than guessed.
 function hex(value: string | null | undefined): string | null {
   if (!value) return null;
   const t = String(value).trim().toLowerCase();
@@ -319,8 +262,6 @@ function hex(value: string | null | undefined): string | null {
   return null;
 }
 
-/// An element's `style` attribute as declarations, read as text: Misty Sheets's
-/// `declarations`. Never `getComputedStyle`, which needs the node in the page.
 function declarations(el: Element): Record<string, string> {
   const out: Record<string, string> = {};
   for (const part of (el.getAttribute("style") ?? "").split(";")) {
@@ -331,7 +272,6 @@ function declarations(el: Element): Record<string, string> {
   return out;
 }
 
-/// A CSS font size in hundredths of a point, or null.
 function fontSize(value: string | null | undefined): number | null {
   const m = /^(\d+(?:\.\d+)?)\s*(pt|px)?/.exec(String(value || "").trim());
   if (!m) return null;
@@ -342,15 +282,12 @@ function fontSize(value: string | null | undefined): number | null {
 const BLOCKS = new Set(["P", "DIV", "LI", "H1", "H2", "H3", "H4", "H5", "H6", "TR", "BLOCKQUOTE", "PRE", "UL", "OL", "TABLE", "SECTION", "ARTICLE", "HEADER", "FOOTER"]);
 const SKIP = new Set(["SCRIPT", "STYLE", "HEAD", "TITLE", "META", "LINK", "TEMPLATE", "NOSCRIPT", "SVG", "MATH", "OBJECT", "IFRAME"]);
 
-/// The clipboard's HTML as runs and paragraphs: `{ runs: [{ text, b, i, u, size,
-/// color }], paras: [[list, level]] }`, list 0 plain, 1 bulleted, 2 numbered. Null
-/// when it holds no text.
 export function richFromHtml(html: string): RichText | null {
   let doc: Document;
   try { doc = new DOMParser().parseFromString(html, "text/html"); } catch { return null; }
   const runs: RichRun[] = [];
   const paras: [number, number][] = [[0, 0]];
-  let atStart = true;   // nothing yet in the current paragraph
+  let atStart = true;
   const newParagraph = (list: number, level: number) => {
     if (atStart && runs.length) { paras[paras.length - 1] = [list, level]; return; }
     if (!runs.length) { paras[0] = [list, level]; return; }
@@ -404,14 +341,11 @@ export function richFromHtml(html: string): RichText | null {
     if (block && !atStart) newParagraph(0, 0);
   };
   walk(doc.body || doc.documentElement, {}, [], false);
-  // No empty paragraph left at the end, as PowerPoint pastes.
   while (runs.length && runs[runs.length - 1].text === "\n") { runs.pop(); paras.pop(); }
   if (!runs.some((r) => r.text.trim())) return null;
   return { runs, paras };
 }
 
-/// What `text_paste_rich` takes for `rich` pasted as `mode`: `keep` (Keep Source
-/// Formatting), `theme` (Use Destination Theme) or `text` (Keep Text Only).
 export function richArgs(rich: RichText, mode: PasteMode): RichPasteArgs {
   const texts: string[] = [], looks: number[] = [], lists: number[] = [];
   const flag = (v: boolean | undefined) => (v === undefined ? (mode === "keep" ? 0 : -1) : v ? 1 : 0);
@@ -436,8 +370,6 @@ const PASTE_LABELS: Record<PasteMode, string> = {
   text: "Keep Text Only",
 };
 
-/// Paste text from another application: formatted from its HTML unless `mode` is
-/// `text` or there is none.
 async function pasteForeign(html: string, plain: string | null, mode: PasteMode): Promise<void> {
   const rich = html && html.length <= MAX_HTML ? richFromHtml(html) : null;
   const args = rich ? richArgs(rich, mode) : null;
@@ -447,7 +379,6 @@ async function pasteForeign(html: string, plain: string | null, mode: PasteMode)
     if (args) { if (!(await text.pasteRich(args))) return; }
     else if (plain) { text.pasteText(plain); return; }
     else return;
-    // Paste Special redoes this paste only while it is the box's last edit.
     lastPaste = { html, text: plain, mode, range, count: text.editCount() };
   } else if (args || plain) {
     await pasteTextBox(plain || "", args);
@@ -455,10 +386,8 @@ async function pasteForeign(html: string, plain: string | null, mode: PasteMode)
   if (args && mode !== "keep") status(`Pasted: ${PASTE_LABELS[mode]}`);
 }
 
-let pendingMode: PasteMode | null = null;   // Paste Special chosen with nothing to redo: the next paste's mode
+let pendingMode: PasteMode | null = null;
 
-/// Paste Special: paste the last paste again as `mode`, in its place, as PowerPoint's
-/// Paste Options do; with no paste to redo, the next paste is made as `mode`.
 async function pasteAs(mode: PasteMode): Promise<void> {
   const last = lastPaste;
   const range = text.openRange();
@@ -474,8 +403,6 @@ async function pasteAs(mode: PasteMode): Promise<void> {
   status(`${PASTE_LABELS[mode]}: press Ctrl+V to paste`);
 }
 
-/// Paste: `osText` is the system clipboard's text, or null when it could not be read;
-/// `html` its HTML, and `image` a picture file on it.
 async function paste(osText: string | null, html = "", image: File | null = null): Promise<void> {
   const mode: PasteMode = plainNext ? "text" : pendingMode || "keep";
   plainNext = false;
@@ -508,8 +435,6 @@ async function duplicate(): Promise<void> {
   }
 }
 
-/// The ribbon's Copy and Cut: the system clipboard is written through the async
-/// API, which needs no permission inside a click.
 async function viaRibbon(fn: () => Promise<string | null>): Promise<void> {
   const t = await fn();
   if (t == null) return;
@@ -517,7 +442,6 @@ async function viaRibbon(fn: () => Promise<string | null>): Promise<void> {
   changed();
 }
 
-/// The picture a paste carries from another application, if any.
 function imageOf(data: DataTransfer | null): File | null {
   for (const f of data?.files || []) if (/^image\/(png|jpeg)$/.test(f.type)) return f;
   return null;
@@ -530,7 +454,6 @@ export function init(): void {
   const canPaste = () => !!state.deck && (held > 0 || heldSlides > 0 || text.editing());
   register("edit.paste", { label: "Paste", shortcut: "Ctrl+V", enabled: canPaste, run: () => paste(null) });
   register("edit.duplicate", { label: "Duplicate", shortcut: "Ctrl+D", enabled: () => !!state.deck && selection.hasSelection() && !text.editing(), run: duplicate });
-  // Paste Special.
   const canSpecial = () => !!state.deck;
   register("edit.paste-keep-source", { label: "Keep Source Formatting", enabled: canSpecial, run: () => pasteAs("keep") });
   register("edit.paste-dest-theme", { label: "Use Destination Theme", enabled: canSpecial, run: () => pasteAs("theme") });
@@ -538,13 +461,10 @@ export function init(): void {
 
   const signal = editorSignal();
 
-  // The keys: the browser's own events, which carry the system clipboard.
   document.addEventListener("copy", (e: ClipboardEvent) => {
     if (!ours(e.target)) return;
     if (!text.editing() && !selection.hasSelection() && !slidesFocused()) return;
     e.preventDefault();
-    // The event's clipboard must be written now; the engine answers later, so
-    // the stand-in follows through the async API.
     copy().then((t) => { if (t != null) navigator.clipboard.writeText(t).catch(() => {}); changed(); });
   }, { signal });
   document.addEventListener("cut", (e: ClipboardEvent) => {
@@ -560,17 +480,13 @@ export function init(): void {
     const d = e.clipboardData;
     paste(d ? d.getData("text/plain") : null, d ? d.getData("text/html") : "", imageOf(d));
   }, { capture: true, signal });
-  // Ctrl+Shift+V: the browser fires a paste; it pastes text only.
   document.addEventListener("keydown", (e: KeyboardEvent) => {
     const mod = (e.ctrlKey || e.metaKey) && !e.altKey;
     if (mod && e.shiftKey && (e.key === "v" || e.key === "V")) plainNext = true;
   }, { capture: true, signal });
 
-  // The thumbnail pane's selection: a press there makes Copy and Paste
-  // act on slides; Ctrl+click adds or removes a slide, Shift+click a range.
   document.addEventListener("pointerdown", (e: PointerEvent) => {
     if (!(e.target instanceof Element)) return;
-    // A press in the pane closes the open text box, as PowerPoint's.
     if (e.target.closest("#slide-pane")) { paneActive = true; if (text.editing()) text.stop(); }
     else if (e.target.closest("#stage")) paneActive = false;
   }, { capture: true, signal });

@@ -1,8 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Styles for the database block. Injected once into document.head on first mount.
-// Uses only design tokens from @misty/canvas/ui/tokens.css; light and dark come free.
-
 import { ADV_CSS } from "./formula/styles";
 import { LARGE_CSS } from "./large/styles";
 

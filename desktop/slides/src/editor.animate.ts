@@ -131,8 +131,6 @@ async function edited(redraw = true): Promise<void> {
   if (redraw) await slides.redrawSlide(state.current);
 }
 
-/* ── Transitions ────────────────────────────────────────────────────────── */
-
 function setTransition(kind: number, ms = TRANSITION_MS[kind], option = 99): Promise<void> {
   return guarded("set the transition", async () => {
     await call("set_slide_transition", [state.current, kind, option, ms]);
@@ -246,8 +244,6 @@ function secondsDialog(title: string, seconds: number, min: number, apply: (ms: 
     onSubmit: (v) => { closeModal(); apply(Math.round(v * 1000)); },
   });
 }
-
-/* ── Animations ─────────────────────────────────────────────────────────── */
 
 const GALLERY_EFFECTS: Record<string, number> = Object.fromEntries(EFFECTS.filter((e) => e.cls !== "Exit").map((e) => [e.name, e.code]));
 

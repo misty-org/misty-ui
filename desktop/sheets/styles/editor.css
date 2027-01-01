@@ -99,7 +99,6 @@
   border: 1px solid var(--misty-theme-border-strong);
 }
 
-/* Formula bar */
 .misty-sheets-html .formula-bar {
   position: relative;
   display: flex;

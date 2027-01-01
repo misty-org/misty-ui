@@ -1,27 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-// Draw Table: a pointer MODE.
-//
-// ## The references
-//
-// * **Word** — Insert ▸ Table ▸ Draw Table, and Layout ▸ Draw Table: the
-//   pointer becomes a pencil; dragging on the page draws a table's outline, and
-//   dragging inside a table draws a row or column line that splits the cells it
-//   crosses. The mode stays on until Esc or the button is pressed again.
-// * **Google Docs** — no pencil.
-//
-// **Followed: Word.** A drawn outline becomes a one-cell table of the drawn size,
-// FLOATING at the drawn place (`w:tblpPr` against the page, the engine's
-// `drawTable`), inserted after the paragraph where the drag began. A drag that
-// starts inside a table draws a line: mostly horizontal splits the row it
-// crosses, mostly vertical splits the column at the line's x, and the cells the
-// line does not cross stay whole (`drawTableLine`). Each gesture is one undo
-// step. Deliberate difference from Word: an outline drawn INSIDE a table cell is
-// a nested table in line with the cell's text, not a floating one, because the
-// layout floats top-level body tables only.
-//
-// PERFORMANCE. The gesture reads nothing from the document while it runs: one
-// hit test at the press, then every pointermove writes four numbers into one
-// preview node. O(1) per move, in a document of any size.
 
 import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 import { setRootData } from "./rootState";
@@ -77,23 +54,18 @@ interface TableDrawDrag {
   box: HTMLDivElement;
 }
 
-/** Below this (in twips, 1/10 in) a press-and-release is a click, not a drag. */
 export const MIN_DRAG = 144;
 
-/** The rectangle between two points, normalised. O(1). */
 export function drawnBox(start: TwipPoint, end: TwipPoint): DrawnBox {
   const left = Math.min(start.x, end.x);
   const top = Math.min(start.y, end.y);
   return { left, top, width: Math.abs(end.x - start.x), height: Math.abs(end.y - start.y) };
 }
 
-/** Whether a drag is a line along `vertical` or `horizontal`: whichever way it
- *  went further, which is how Word straightens a hand-drawn pencil line. O(1). */
 export function lineOrientation(start: TwipPoint, end: TwipPoint): "vertical" | "horizontal" {
   return Math.abs(end.y - start.y) > Math.abs(end.x - start.x) ? "vertical" : "horizontal";
 }
 
-/** The straightened line a drag draws, as `[x0, y0, x1, y1]`. O(1). */
 export function straightLine(start: TwipPoint, end: TwipPoint): [number, number, number, number] {
   if (lineOrientation(start, end) === "vertical") {
     const x = Math.round((start.x + end.x) / 2);
@@ -103,7 +75,6 @@ export function straightLine(start: TwipPoint, end: TwipPoint): [number, number,
   return [Math.round(start.x), y, Math.round(end.x), y];
 }
 
-/** Whether a point sits inside a `[page, x, y, w, h]` cell box on `page`. O(1). */
 export function insideCell(
   box: readonly number[] | null | undefined,
   page: number,
@@ -120,8 +91,6 @@ function activeIn(scope: DocsScope | null): TableDrawModeInstance | null {
   return scope ? drawLocal(scope).active : null;
 }
 
-/** The mode as the ribbon, the menu, the palette and the pointer reach it. Every
- *  member is a no-op before the editor boots. */
 export const tableDrawMode = Object.freeze({
   toggle: (scope: DocsScope | null = maybeCurrentScope()) => activeIn(scope)?.toggle() ?? false,
   armed: (scope: DocsScope | null = maybeCurrentScope()) => activeIn(scope)?.armed() ?? false,
@@ -132,15 +101,6 @@ export const tableDrawMode = Object.freeze({
   finish: (scope: DocsScope | null = maybeCurrentScope()) => activeIn(scope)?.finish() ?? false,
 });
 
-/**
- * Builds the mode and installs it behind `tableDrawMode`.
- *
- * `io`: `pointToTwip(page, event)`, `scaleOf(page)`, `anchorAt(page, event)`,
- * `doc()`, `runEdit(fn, options)`, `status(text, kind)`, `t(key)`,
- * `buttons()` (the controls that toggle it, to reflect `aria-pressed`),
- * `blocked()` (true when the document may not change, with its own message),
- * `afterEdit()`.
- */
 export function createTableDrawMode(io: TableDrawModeIo): TableDrawModeInstance {
   const scope = currentScope();
   let on = false;
@@ -182,8 +142,6 @@ export function createTableDrawMode(io: TableDrawModeIo): TableDrawModeInstance 
     style.height = `${Math.max(1, box.height * sy)}px`;
   }
 
-  // Esc leaves the mode, ahead of every other Escape handler: a mode you cannot
-  // leave is the worst kind (the shape pencil's rule).
   document.addEventListener(
     "keydown",
     (event) => {
@@ -211,7 +169,6 @@ export function createTableDrawMode(io: TableDrawModeIo): TableDrawModeInstance 
     disarm,
     dragging: () => !!drag,
 
-    /** Begins a gesture; false when the mode is off, so the press falls through. */
     tryBegin(page: TableDrawPage, event: PointerEvent) {
       if (!on || event.button !== 0) return false;
       const doc = io.doc();
@@ -237,8 +194,6 @@ export function createTableDrawMode(io: TableDrawModeIo): TableDrawModeInstance 
       paint();
     },
 
-    /** Finishes the gesture: one engine call, then the mode stays on for the
-     *  next line, as Word's pencil does. */
     finish() {
       if (!drag) return false;
       const { page, start, current, kind, node, box } = drag;

@@ -4,8 +4,8 @@ import { countTagClass, countText } from "./CountMark";
 /**
  * A mark pinned to the corner of an icon or picture. Without `count` it is a small dot for a state
  * (`state`: failed in red, waiting on the person in amber, working in blue, new results in green,
- * or a plain neutral dot for "needs a look", such as out of sync). With `count` it is the grey
- * count tag instead, holding how many messages wait there (up to "99+"); at zero it shows nothing.
+ * or a plain neutral dot for "needs a look", such as out of sync). With `count` it is the bare
+ * count instead, holding how many messages wait there (up to "99+"); at zero it shows nothing.
  * A count and a state never share one mark. Drawn cleanly without a dark halo ring so it blends
  * over any row, hover wash, or rail surface. The parent is the positioning box (`relative`);
  * the mark carries no label of its own, so the control it marks says what it means.

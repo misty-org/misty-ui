@@ -1,26 +1,18 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Recent and remembered variants: one small record in this
-// browser's localStorage. Never sent anywhere. Every access is in try/catch:
-// a private window or blocked storage just means no Recent band.
-
 export interface RecentEntry {
   block: string;
   variant?: string;
   uses: number;
-  /** YYYY-MM-DD */
   last: string;
 }
 
 export interface RecentRec {
   recent: RecentEntry[];
-  /** The remembered variant per block (only from the menu, never from markdown). */
   variant: Record<string, string>;
 }
 
-/** At most this many entries are kept. */
 export const RECENT_CAP = 24;
-/** At most this many are shown. */
 export const RECENT_SHOWN = 4;
 const HALF_AFTER_DAYS = 14;
 
@@ -53,17 +45,14 @@ export function saveRecent(rec: RecentRec): void {
   try {
     localStorage.setItem(KEY, JSON.stringify(rec));
   } catch {
-    /* blocked or full: the menu works the same */
   }
 }
 
-/** Uses, with a use counting half once the entry is older than 14 days. */
 export function score(e: RecentEntry, now: number): number {
   const age = (now - Date.parse(e.last + "T00:00:00Z")) / 86_400_000;
   return e.uses * (age > HALF_AFTER_DAYS ? 0.5 : 1);
 }
 
-/** One insert from the menu: counts the use and remembers the variant. */
 export function recordUse(rec: RecentRec, block: string, variant: string | undefined, now: number): RecentRec {
   const recent = rec.recent.map((e) => ({ ...e }));
   const hit = recent.find((e) => e.block === block && e.variant === variant);
@@ -79,5 +68,4 @@ export function ranked(list: RecentEntry[], now: number): RecentEntry[] {
   return [...list].sort((a, b) => score(b, now) - score(a, now) || b.last.localeCompare(a.last));
 }
 
-/** Clear empties the list at once (no dialog); remembered variants stay. */
 export const clearRecent = (rec: RecentRec): RecentRec => ({ recent: [], variant: { ...rec.variant } });

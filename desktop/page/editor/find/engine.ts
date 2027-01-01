@@ -1,20 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Find and replace in a canvas: client-side over the live
-// document, so it sees every collaborator's latest text. Replace is ordinary editing.
-//
-// Where it looks, in document order: text blocks (never inside a mention chip, a date chip or
-// a link's address), database cells and board text at the place their block sits, and comments at
-// the end when asked (find only: replace never rewrites someone's words).
 import type { Node as PMNode } from "@tiptap/pm/model";
 import type { Editor } from "@tiptap/core";
 import * as Y from "yjs";
 import { blockMap } from "../lib/blocks";
 
 export const MAX_MATCHES = 10_000;
-/** Time budget of one pass over the canvas for a pattern. */
 export const BUDGET_MS = 50;
-/** Undo origin of replace writes outside the text (cells, board shapes). */
 export const FIND_ORIGIN = { source: "@misty/canvas/find" };
 
 export interface Scope {
@@ -39,7 +31,6 @@ export const DEFAULT_OPTIONS: Options = {
 interface Base {
   start: number;
   end: number;
-  /** The matched text and, for patterns, its groups (for `$1` in the replacement). */
   groups: string[];
 }
 export type Match =
@@ -52,7 +43,6 @@ export type Compiled = { ok: true; re: RegExp } | { ok: false; error: string };
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** The query as a global regular expression, or why it does not parse. */
 export function compile(q: string, o: Pick<Options, "caseSensitive" | "wholeWord" | "regex">): Compiled {
   if (!q) return { ok: false, error: "" };
   let src = o.regex ? q : escapeRe(q);
@@ -61,14 +51,12 @@ export function compile(q: string, o: Pick<Options, "caseSensitive" | "wholeWord
     return { ok: true, re: new RegExp(src, "gu" + (o.caseSensitive ? "" : "i")) };
   } catch (e) {
     const m = e instanceof Error ? e.message : String(e);
-    // "Invalid regular expression: /(SSO|/gu: Unterminated group" -> "Unterminated group".
     return { ok: false, error: m.replace(/^Invalid regular expression: \/.*\/[a-z]*: /, "") || "Invalid pattern" };
   }
 }
 
 export class TooSlow extends Error {}
 
-/** Scans one string; `push` returns false once the cap is reached. */
 function scan(re: RegExp, s: string, deadline: number, push: (start: number, end: number, groups: string[]) => boolean) {
   if (!s) return true;
   re.lastIndex = 0;
@@ -85,7 +73,6 @@ function scan(re: RegExp, s: string, deadline: number, push: (start: number, end
   }
 }
 
-/** Text of a textblock with a position per character; atoms read as U+FFFC so no match spans them. */
 function textOf(node: PMNode, pos: number): { s: string; at: number[] } {
   let s = "";
   const at: number[] = [];
@@ -150,7 +137,6 @@ function hiddenFields(db: Y.Map<unknown>): Set<string> {
   const hidden = (p as { hidden?: unknown } | null)?.hidden;
   return new Set(Array.isArray(hidden) ? hidden.map(String) : []);
 }
-/** A cell as the reader sees it: option labels, people's names left as ids (find runs on text). */
 function cellText(f: Field, v: unknown): string {
   if (v == null) return "";
   if (typeof v === "string") return v;
@@ -166,7 +152,6 @@ function shapeOrder(board: Y.Map<unknown>): string[] {
   if (shapes instanceof Y.Map) for (const k of shapes.keys()) if (!ids.includes(k)) ids.push(k);
   return ids;
 }
-/** Board text in reading order: top to bottom, then left to right. */
 function readingOrder(board: Y.Map<unknown>): { id: string; m: Y.Map<unknown> }[] {
   const shapes = board.get("shapes");
   if (!(shapes instanceof Y.Map)) return [];
@@ -178,11 +163,9 @@ function readingOrder(board: Y.Map<unknown>): { id: string; m: Y.Map<unknown> }[
 }
 export interface FindResult {
   matches: Match[];
-  /** More than [`MAX_MATCHES`]: the count reads "10,000+". */
   capped: boolean;
 }
 
-/** Every match of `re` in the canvas, in document order. Throws [`TooSlow`] past the budget. */
 export function findAll(doc: PMNode, ydoc: Y.Doc, re: RegExp, scope: Scope, budgetMs = BUDGET_MS): FindResult {
   const deadline = performance.now() + budgetMs;
   const matches: Match[] = [];
@@ -263,26 +246,18 @@ export function findAll(doc: PMNode, ydoc: Y.Doc, re: RegExp, scope: Scope, budg
   return { matches, capped };
 }
 
-/** The replacement for one match: `$&` and `$1`-`$9` for patterns, the text as is otherwise. */
 export function expand(replacement: string, m: Match, regex: boolean): string {
   if (!regex) return replacement;
   return replacement.replace(/\$(\$|&|\d)/g, (_, c: string) => (c === "$" ? "$" : c === "&" ? m.groups[0] ?? "" : m.groups[Number(c)] ?? ""));
 }
 
-/** Whether replace may change this match. */
 export const replaceable = (m: Match) => m.kind === "text" || m.kind === "shape" || (m.kind === "cell" && m.editable);
 
 export interface ReplaceSummary {
   replaced: number;
-  /** Read-only cells (options, people, numbers, dates): found, not changed. */
   skipped: number;
 }
 
-/**
- * Replaces `targets` (every match, or the current one) as **one transaction and one undo
- * step**: the text in one ProseMirror transaction, cells and shapes in one Yjs transaction
- * with [`FIND_ORIGIN`], with the undo manager's capture boundary around both.
- */
 export function replaceMatches(editor: Editor, ydoc: Y.Doc, targets: Match[], replacement: string, regex: boolean, um?: Y.UndoManager | null): ReplaceSummary {
   const sum: ReplaceSummary = { replaced: 0, skipped: 0 };
   const text = targets.filter((m): m is Extract<Match, { kind: "text" }> => m.kind === "text");
@@ -310,7 +285,6 @@ export function replaceMatches(editor: Editor, ydoc: Y.Doc, targets: Match[], re
     editor.view.dispatch(tr);
   }
   if (other.length) {
-    // Per string: replace from the end so earlier offsets stay valid.
     const groups = new Map<string, Match[]>();
     for (const m of other) {
       const k = m.kind === "cell" ? `c\u0000${m.dbId}\u0000${m.rowId}\u0000${m.fieldId}` : m.kind === "shape" ? `s\u0000${m.boardId}\u0000${m.shapeId}\u0000${m.key}` : "";
@@ -346,14 +320,12 @@ export function replaceMatches(editor: Editor, ydoc: Y.Doc, targets: Match[], re
   return sum;
 }
 
-/** "3 of 12", "10,000+", "No results". */
 export function counter(current: number, total: number, capped: boolean): string {
   if (!total) return "No results";
   const n = capped ? `${MAX_MATCHES.toLocaleString("en-US")}+` : total.toLocaleString("en-US");
   return current >= 0 ? `${(current + 1).toLocaleString("en-US")} of ${n}` : n;
 }
 
-/** Stable identity of a match across recomputes (to keep the current one while others type). */
 export function matchKey(m: Match): string {
   switch (m.kind) {
     case "text":
@@ -367,12 +339,10 @@ export function matchKey(m: Match): string {
   }
 }
 
-/** Where a match sits in document order (comments last). */
 export function orderOf(m: Match): number {
   return m.kind === "text" ? m.from : m.kind === "comment" ? Number.MAX_SAFE_INTEGER : m.pos;
 }
 
-/** The index to show after a recompute: the same match if it still exists, else the next one. */
 export function keepCurrent(prev: Match | null, next: Match[]): number {
   if (!next.length) return -1;
   if (!prev) return 0;
@@ -384,7 +354,6 @@ export function keepCurrent(prev: Match | null, next: Match[]): number {
   return after >= 0 ? after : 0;
 }
 
-/** The line under the counter for a match outside plain text. */
 export function where(m: Match | null): string | null {
   if (!m) return null;
   if (m.kind === "cell") return m.hidden ? `In a hidden column: ${m.fieldName}` : `In ${m.dbName} · column ${m.fieldName}`;

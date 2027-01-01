@@ -1,8 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// What each insert-menu entry inserts. Existing / commands (slash.ts) do the work where
-// they exist, so the old ids, their behaviour and their tests are unchanged; the new variants
-// (callout styles, 4 columns and sidebar, database views, diagram types) are added here.
 import type { Editor, JSONContent, Range } from "@tiptap/core";
 import { bridge, docOf } from "../../lib/bridge";
 import { loadDatabase } from "../blockdata";
@@ -24,11 +21,6 @@ const CALLOUT: Record<string, { tone: string; icon: string }> = {
   decision: { tone: "purple", icon: "circle-check" },
 };
 
-/**
- * Inserts a block whose package loads first. The position is taken before the await and mapped
- * through every transaction meanwhile (a collaborator's edit, or the block's own Y.Doc write
- * syncing back), so the block lands where the "/" was, not wherever the selection ended up.
- */
 export function later(editor: Editor, range: Range | null, make: () => Promise<JSONContent[]>): Promise<void> {
   if (range) editor.chain().focus().deleteRange(range).run();
   let pos = editor.state.selection.from;
@@ -47,7 +39,6 @@ export function later(editor: Editor, range: Range | null, make: () => Promise<J
     });
 }
 
-/** Inserts a row's block with its shown variant where the "/" was (or at the selection). */
 export function runRow(editor: Editor, range: Range | null, row: Row): void {
   const b = row.block;
   const key = b.key + (row.variant ? ":" + row.variant.id : "");

@@ -1,8 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// pdf.js, loaded on first use with its worker from this origin (CSP `script-src 'self'`,
-// `worker-src 'self'`): never part of the initial JS. No eval (fonts are drawn
-// without `new Function`), no scripting, no external resources.
 import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
 
 type PdfJs = typeof import("pdfjs-dist");
@@ -23,14 +20,12 @@ export function loadPdfJs(): Promise<PdfJs> {
 
 const docs = new Map<string, Promise<PDFDocumentProxy>>();
 
-/** Opens (and caches, per URL) a PDF. Rejects when it can't be fetched or parsed. */
 export function openPdf(src: string): Promise<PDFDocumentProxy> {
   let p = docs.get(src);
   if (!p) {
     p = loadPdfJs().then((m) => m.getDocument({ url: src, isEvalSupported: false, enableXfa: false, withCredentials: false }).promise);
     p.catch(() => docs.delete(src));
     docs.set(src, p);
-    // Keep a handful of documents around (thumbnails + one open viewer).
     if (docs.size > 8) {
       const [k, old] = docs.entries().next().value as [string, Promise<PDFDocumentProxy>];
       docs.delete(k);
@@ -47,10 +42,6 @@ export interface Rendered {
   done: Promise<void>;
 }
 
-/**
- * Draws a page into `canvas` at `cssWidth` CSS pixels wide (sharp on HiDPI). With a
- * `textLayer` element, the page's text is laid over it for selection.
- */
 export function renderPage(page: PDFPageProxy, canvas: HTMLCanvasElement, cssWidth: number, textLayer?: HTMLElement | null): Rendered {
   const base = page.getViewport({ scale: 1 });
   const scale = cssWidth / base.width;

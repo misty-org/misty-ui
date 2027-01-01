@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
+
 import type { EditResult, WasmDocument } from "../pkg/misty_docs_wasm";
 
 export interface TextCheckboxReplacement {
@@ -7,8 +8,6 @@ export interface TextCheckboxReplacement {
   text: string;
 }
 
-// DOCX text checklists (including sample.docx) have no form-control state.
-// Only a leading ballot box followed by whitespace is a click target.
 export function textCheckboxReplacement(text: string, offset: number): TextCheckboxReplacement | null {
   if (!Number.isInteger(offset) || offset < 0 || offset > 3) return null;
   if (!/^[☐☑☒](?:\s|$)/u.test(text)) return null;
@@ -25,7 +24,6 @@ export function toggleTextCheckboxAt(
   const text = doc.copyText(node, 0, node, doc.paragraphLength(node));
   const replacement = textCheckboxReplacement(text, offset ?? 0);
   if (!replacement) return false;
-  // Use the normal transaction for formatting, review mode, export and undo.
   runEdit(() => doc.replaceSelection(node, replacement.start, node, replacement.end, replacement.text));
   return true;
 }

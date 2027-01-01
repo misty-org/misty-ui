@@ -1,29 +1,20 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The database block's snapshot cache (DB100K): a change that only edits cells re-reads
-// those rows and keeps every other row object, instead of reading all rows again. Anything else
-// (fields, order, views, rows added or removed, notes) reads the whole database as before.
-
 import * as Y from "yjs";
 import { readDb } from "./model";
 import type { CellValue, DbRow, DbSnapshot } from "./types";
 
 export interface SnapCache {
-  /** Bumped on every change; the snapshot is current when `at === ver`. */
   ver: number;
   at: number;
   snap: DbSnapshot | null;
-  /** Something other than cell values changed since the last snapshot. */
   full: boolean;
-  /** Rows whose cells changed since the last snapshot. */
   dirty: Set<string>;
-  /** Row id → index in `snap.rows`. */
   index: Map<string, number> | null;
 }
 
 export const newSnapCache = (): SnapCache => ({ ver: 0, at: -1, snap: null, full: true, dirty: new Set(), index: null });
 
-/** Records what a change touched: `rows.<id>` paths are cell edits, the rest needs a full read. */
 export function noteChange(c: SnapCache, events?: readonly Y.YEvent<Y.AbstractType<unknown>>[]) {
   c.ver++;
   if (!events) {
@@ -40,10 +31,6 @@ export function noteChange(c: SnapCache, events?: readonly Y.YEvent<Y.AbstractTy
 const sameVal = (a: CellValue | undefined, b: CellValue | undefined) =>
   a === b || (Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((x, i) => x === b[i]));
 
-/**
- * Keep the previous snapshot's row and field objects when they did not change, so memoised
- * rows skip rendering: with 1,000 rows one edit re-renders one row, not the whole table.
- */
 export function reuse(prev: DbSnapshot | null, next: DbSnapshot): DbSnapshot {
   if (!prev || prev.id !== next.id) return next;
   const old = new Map(prev.rows.map((r) => [r.id, r]));
@@ -58,7 +45,6 @@ export function reuse(prev: DbSnapshot | null, next: DbSnapshot): DbSnapshot {
   return { ...next, rows, fields };
 }
 
-/** The previous snapshot with only `dirty` rows re-read; null when it cannot be patched. */
 export function patchRows(prev: DbSnapshot, m: Y.Map<unknown>, dirty: Iterable<string>, index: Map<string, number>): DbSnapshot | null {
   const rowsMap = m.get("rows");
   if (!(rowsMap instanceof Y.Map)) return null;
@@ -73,7 +59,6 @@ export function patchRows(prev: DbSnapshot, m: Y.Map<unknown>, dirty: Iterable<s
   return rows ? { ...prev, rows } : prev;
 }
 
-/** The current snapshot, read incrementally when only cells changed. */
 export function currentSnapshot(c: SnapCache, dbId: string, m: Y.Map<unknown> | null): DbSnapshot | null {
   if (c.at === c.ver) return c.snap;
   if (!m) {

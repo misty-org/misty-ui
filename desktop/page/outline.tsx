@@ -95,7 +95,6 @@ export function PageOutline({
         .setTextSelection(Math.min(pos + 2, editor.state.doc.content.size))
         .run();
     } catch {
-      // ignore
     }
   };
 

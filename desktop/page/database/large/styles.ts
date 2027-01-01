@@ -1,8 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Styles for large tables and boards (prototype large-tables 1-4). Tokens only; no animation on
-// scroll paths; the busy state tints instead of fading so text keeps its contrast.
-
 export const LARGE_CSS = `
 .mcdb-lt{position:relative}
 .mcdb-lt-top{display:flex;align-items:center;gap:.5rem;min-height:0}

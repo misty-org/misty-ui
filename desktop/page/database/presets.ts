@@ -20,11 +20,6 @@ export type DbPreset =
   | "onboarding"
   | "kanban";
 
-
-/**
- * Sample people referenced by preset rows. Person values are user ids; when the host's
- * user list does not contain these ids the block falls back to this table for display.
- */
 export const DEMO_PEOPLE: CanvasUser[] = [
   { id: "priya", name: "Priya Shah", color: "#2a5ad7" },
   { id: "asha", name: "Asha Rao", color: "#7a45f0" },

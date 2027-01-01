@@ -11,21 +11,13 @@ export type ExportFormat = "md" | "html" | "mistycanvas" | "json" | "docx" | "pd
 
 /** What an app gives the editor it renders in its own page. */
 export interface CanvasHostApi {
-  /** Stores a file and returns the reference the document keeps. */
   upload(file: File, onProgress?: (p: number) => void): Promise<Uploaded>;
-  /** Downloads the canvas in a format; absent turns exports off. */
   exportFile?(format: ExportFormat, title: string): void;
-  /** The people who may be mentioned or assigned (`""` lists everyone). */
   members?(query: string): Promise<CanvasUser[] | null>;
-  /** From a stored reference to a URL this viewer can show. */
   resolveAsset?(src: string): string | null;
-  /** Link-card previews. */
   unfurl?(url: string): Promise<Preview | null>;
-  /** A link was clicked in the canvas. */
   linkClick?(url: string): void;
-  /** Answers the editor's `/v1/…` server calls (history, links, imports, icons, board exports), or null to leave one unanswered. */
   api?(url: URL, init: RequestInit | undefined): Promise<Response> | null;
-  /** Every other message the editor sends its host (`App_LoadingStatus`, `UI_OpenFile`). */
   message?(id: string, values: Record<string, unknown>): void;
 }
 
@@ -35,7 +27,6 @@ export interface EmbedOptions {
   user: { id: string; name: string; color: string; avatar?: string | null };
   role: Role;
   file: { id: string; name: string };
-  /** The app's own name, where the editor names its host ("Stored in …"). */
   hostName: string;
   host: CanvasHostApi;
   importFormats?: ImportFormat[];

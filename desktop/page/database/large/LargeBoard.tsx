@@ -1,10 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The board for large databases (prototype 1d, DB-A5): lanes by the group field, each lane's
-// cards virtualized in its own scroller, a sticky lane header with the lane's full count, lanes
-// that collapse to their header. Cards open the row; moving a card is done in the row or by
-// bulk edit at this size.
-
 import { memo, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 import { groupField, sortsOf, titleField } from "../query";

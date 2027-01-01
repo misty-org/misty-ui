@@ -1,14 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Arrange: Bring to Front, Bring Forward, Send Backward, Send to Back (Ctrl+Shift+],
-// Ctrl+], Ctrl+[, Ctrl+Shift+[ as PowerPoint for the web), and Rotate: Rotate Right
-// 90°, Rotate Left 90°, Flip Vertical, Flip Horizontal. Each is one engine op and one
-// undo step, on the selected shape; the menu parents (Arrange, Align, Rotate) open
-// their menus and run nothing of their own. Group (Ctrl+G) and Ungroup (Ctrl+Shift+G):
-// two or more shapes at the top of the slide into one group,
-// or the selected group back into its shapes, each one undo step; as PowerPoint,
-// placeholders and tables are not grouped.
-
 import { register } from "./commands";
 import { state, request, status } from "./editor.core";
 import { errorDialog } from "./editor.dialogs";
@@ -27,7 +18,7 @@ const ORDER: Record<ArrangeOrder, number> = {
 };
 const ROT_UNIT = 60000;
 
-const GROUP = 64, PLACEHOLDER = 128, TABLE = 256;   // `ShapeBox`'s flags
+const GROUP = 64, PLACEHOLDER = 128, TABLE = 256;
 
 const one = (): boolean => !!state.deck && selection.selectedNodes().length === 1 && selection.selectedNode() != null;
 
@@ -64,7 +55,6 @@ function rotate(by: number): Promise<void> | undefined {
   });
 }
 
-/// Two or more shapes selected at the top of the slide, none a placeholder or a table.
 function groupable(): boolean {
   if (!state.deck) return false;
   const chosen = selection.selectedShapes();
@@ -122,7 +112,6 @@ export function init(): void {
   register("arrange.flip-horizontal", { label: "Flip Horizontal", enabled: one, run: () => flip(true) });
 }
 
-/// Ctrl+] and Ctrl+[ (with Shift, to the front or back), from the editor's keys.
 export function onKey(e: KeyboardEvent): boolean {
   const mod = e.ctrlKey || e.metaKey;
   if (!mod || e.altKey || !one()) return false;

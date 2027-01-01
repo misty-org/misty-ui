@@ -1,63 +1,4 @@
 // SPDX-License-Identifier: Apache-2.0
-// Host-owned web font manifest — served from OUR OWN ORIGIN, hash-verified.
-//
-// These are the faces the editor fetches at runtime and registers into the
-// document engine through `registerFont`/`registerFallbackFont`. They are
-// deliberately not imported by Rust and therefore cannot become part of the
-// WASM binary; the engine's bundled base (Roboto, Caladea, Carlito, the
-// Liberation families and the monochrome Noto Emoji) stays small, which is the
-// owner's font-provisioning decision: desktop uses OS system fonts, the browser
-// fetches faces over the network, a bundled base is always there, and ONE
-// dynamic registry seam serves both.
-//
-// ## Why the origin matters
-//
-// Every face here used to be fetched from `cdn.jsdelivr.net`. That is a
-// third-party runtime dependency for *document rendering*, and it cost three
-// things at once:
-//
-//   1. **Local-first.** A deployment behind a firewall, on an air-gapped
-//      network, or simply with jsdelivr blocked could not render a CJK, Arabic,
-//      Indic or Thai document at all — and the demo fixture's own ☐/☒ checklist
-//      markers needed a third-party request to draw.
-//   2. **Supply chain.** The URLs were pinned to an upstream commit, which
-//      fixes *which revision* is asked for but not *what bytes come back*. There
-//      was no integrity check anywhere: whatever the CDN returned was handed
-//      straight to the shaper.
-//   3. **Privacy.** Every reader's IP, and a profile of which scripts their
-//      documents contain, went to a third party on open.
-//
-// `tests/chrome_fonts.test.mjs` has long asserted that the *chrome* fonts carry
-// no `fonts.googleapis.com`/`fonts.gstatic.com` reference. It did not catch this
-// because jsdelivr is neither of those hosts and because document fonts are not
-// chrome fonts. `tests/web_fonts.test.mjs` went further and actively *asserted*
-// the jsdelivr URLs, so the guard pinned the defect in place.
-//
-// ## The shape now
-//
-// Each face declares a `file` under `FONT_ORIGIN` — this module's own origin, so
-// it resolves correctly for the editor, for the GitHub Pages site, and for an
-// embedder serving the directory from anywhere — plus its exact `bytes` and
-// `sha256`.
-//
-// `local: true` means the file is committed to this repository and served from
-// our origin with no network third party involved at all — 20 of the 24 faces,
-// covering every script but CJK and colour emoji. `local: false` means the file
-// is too large to commit (`selfHostingBytes()` has the figures) and is fetched
-// from a pinned upstream `mirror` until a deployment provisions it locally
-// and declares it through
-// `MISTY_DOCS_PROVISIONED_FONTS`.
-//
-// Either way the bytes are verified against `sha256` before they reach the
-// engine, so a mirror cannot substitute a different face and a truncated
-// download is refused rather than registered.
-//
-// A face is asked of our own origin whenever we actually have it, and of its
-// mirror otherwise — never speculatively. An earlier version of this module
-// asked our origin first for everything and fell back on failure, which reads
-// as the stronger rule and is not: on an unprovisioned checkout it cost one
-// failed request and one console error per mirrored face. See
-// `declaredProvisioned`.
 
 import { scriptFontUrl } from "./assetUrls";
 import { sha256Hex as digestHex } from "./webCrypto";
@@ -125,43 +66,12 @@ export const NOTO_CJK_REVISION = "f8d157532fbfaeda587e826d4cd5b21a49186f7c";
 const NOTO_EMOJI = `https://cdn.jsdelivr.net/gh/googlefonts/noto-emoji@${NOTO_EMOJI_REVISION}/fonts`;
 const NOTO_CJK = `https://cdn.jsdelivr.net/gh/notofonts/noto-cjk@${NOTO_CJK_REVISION}/Sans/OTF`;
 
-/** Whether this deployment has provisioned the non-committed faces into
- *  `assets/fonts/script/`, declared by the host as either `true` (all of them)
- *  or an array of filenames.
- *
- * This exists because asking our own origin for a file we know is not in the
- * repository is a guaranteed 404. The first version of this module did exactly
- * that — primary URL always our origin, fall back to the mirror on failure —
- * and it cost one failed request per mirrored face per session plus a console
- * error, which reddened `emoji-rendering.spec.mjs`'s `consoleErrors` guard the
- * moment it was run against an UNPROVISIONED checkout. That is the state CI and
- * a fresh clone are in, so the regression would have shipped as "works on the
- * machine that happened to have the fonts".
- *
- * So the rule is: our origin is asked first for every face this repository
- * actually has, and for the rest only when the deployment says it has them.
- * Nothing speculates.
- *
- *     <script>window.MISTY_DOCS_PROVISIONED_FONTS = true;</script>
- *
- * before the editor's module graph, on a deployment that has put
- * those files in place. See `assets/fonts/script/README.md`.
- */
 function declaredProvisioned(file: string): boolean {
   const declared = (globalThis as { MISTY_DOCS_PROVISIONED_FONTS?: unknown }).MISTY_DOCS_PROVISIONED_FONTS;
   if (declared === true) return true;
   return Array.isArray(declared) && declared.includes(file);
 }
 
-/** The PRIMARY url for a face — the one `main.js` reads to fetch, and to name a
- *  face in a warning.
- *
- * A committed face: always our own origin. A mirrored one: our origin when the
- * deployment has declared it provisioned, and the pinned upstream otherwise,
- * because that is where the file truthfully is.
- *
- * Exported so a test can exercise both branches without reloading the module.
- */
 export function primaryUrlFor({ file, mirror }: { file: string; mirror?: string | null }): string {
   const own = scriptFontUrl(file);
   return (mirror === null || mirror === undefined || declaredProvisioned(file)) && own !== null
@@ -169,11 +79,6 @@ export function primaryUrlFor({ file, mirror }: { file: string; mirror?: string 
     : mirror ?? own ?? file;
 }
 
-// `url` is STORED, not an accessor: every entry below spreads its face into a
-// bucket object, and a spread copies an accessor's value rather than carrying
-// the accessor. So the global is read once, at module evaluation. A host sets it
-// from a classic `<script>`, which always runs before a module graph evaluates,
-// so that ordering is the normal case rather than a constraint.
 const face = (file: string, bytes: number, sha256: string, mirror: string | null): Readonly<WebFontFile> =>
   Object.freeze({
     file,
@@ -189,65 +94,6 @@ const local = (file: string, bytes: number, sha256: string) => face(file, bytes,
 const mirrored = (file: string, bytes: number, sha256: string, mirror: string) =>
   face(file, bytes, sha256, mirror);
 
-/** Named Latin/Greek/Cyrillic families provisioned before the first paint.
- *
- * Two variable faces cover the complete upright/italic weight family without
- * downloading a separate static file per weight.
- *
- * These are the only faces fetched eagerly, so they are the ones a reader waits
- * on — which is exactly why they are COMMITTED (9.28 MB) rather than mirrored.
- * A mirrored face costs a 404 against our own origin and then a third-party
- * round trip, on every single editor load, for every reader, whatever script
- * their document is in. The CJK faces are only fetched by CJK documents; these
- * are fetched by all of them.
- *
- * ## What the eager set actually buys, measured 2026-10-06
- *
- * This comment used to say the editor "paints from the bundled
- * metric-compatible substitutes first and upgrades when these land", which
- * reads as though these faces are the real version of what the first paint
- * approximates. They are not, and the distinction decides whether fetching
- * 9.28 MB before anyone asks is right.
- *
- * `registerFonts` hands these to `misty-docs-wasm`'s `register_font`, which
- * registers a face **by family name** and wires no coverage fallback. So a face
- * here is consulted only when a run's requested family IS `Roboto`,
- * `Noto Sans` or `Noto Serif`. Everything else a document names is served by
- * `font_substitution.rs` out of the engine's own bundle — Arial on Liberation
- * Sans, Times on Liberation Serif, Calibri on Carlito, an unknown serif on
- * Liberation Serif — and none of that waits on the network at all.
- *
- * Measured in Chromium against `sample.docx`, the document the editor page
- * opens by default, whose runs are 311 × Calibri plus Arial / Times / Courier /
- * DejaVu Sans Mono and which names none of these three families:
- *
- *   * blocking all six faces leaves the page count, the accessibility text and
- *     `caretRect` **identical at eight probe points** down the first page;
- *   * the whole editor load transfers 74.14 MB, of which these six are 9.28 MB
- *     and the coverage-driven CJK + colour-emoji buckets are 31.40 MB.
- *
- * So for both shipped fixtures the eager set is 9.28 MB that changes nothing —
- * and `tests/e2e/first-paint.spec.mjs` now holds that as a guarantee rather
- * than a hope, because an upgrade that DID move line breaks would move a
- * reader's caret after they had clicked.
- *
- * It does not follow that the set should be dropped. Nothing in JS can tell
- * whether the open document names one of these families: there is no
- * requested-family inventory on the engine, `missingCoverage()` answers about
- * code points and these faces change no coverage, and the families a document's
- * STYLES name (`listStyles` + `stylePreview`) miss direct run formatting. A
- * deferral built on a partial signal would render a document that asks for
- * Noto Sans in Liberation Sans and say nothing, which is a fidelity defect
- * traded for a smaller number. The seam that would make it correct is an engine
- * getter for the families the document references — import already parses them
- * into `FontDescriptor` — and until that exists the eager set stays.
- *
- * Provenance: `google/fonts@${GOOGLE_FONTS_REVISION}/ofl`. All three families
- * are SIL OFL 1.1 — including Roboto, which Google Fonts relicensed from
- * Apache-2.0; the engine's BUNDLED Roboto in `crates/misty-docs-layout/fonts/`
- * is the older Apache-2.0 build and a different file. Licence texts sit beside
- * the fonts in `assets/fonts/script/`.
- */
 export const NAMED_WEB_FONT_FACES: readonly Readonly<NamedWebFontFace>[] = Object.freeze([
   Object.freeze({
     family: "Roboto",
@@ -305,20 +151,7 @@ export const NAMED_WEB_FONT_FACES: readonly Readonly<NamedWebFontFace>[] = Objec
   }),
 ]);
 
-/** Coverage-driven script fallbacks. CJK files are intentionally not eager:
- * each is large, and `missingCoverage()` tells us whether one is needed.
- *
- * `scripts` are ISO 15924 codes handed to `registerFallbackFont`, which wires
- * the face into `fontique`'s per-script fallback chain. Selection is therefore
- * by **coverage**, not by family name: the shaper asks the chain for a face that
- * covers the scalar, and `misty-docs-layout/tests/cjk_coverage.rs` proves the
- * chosen face's own `cmap` maps it.
- */
 export const SCRIPT_FALLBACK_FONTS: Readonly<Record<ScriptFallbackKey, Readonly<ScriptFallbackFont>>> = Object.freeze({
-  // --- CJK ---------------------------------------------------------------
-  // ~16.4 MB each, so mirrored rather than committed. One of these is what an
-  // earlier change is about: two corpus documents carry 9,576 CJK characters,
-  // 53% of each document's text.
   jp: Object.freeze({
     ...mirrored(
       "NotoSansCJKjp-Regular.otf",
@@ -347,12 +180,6 @@ export const SCRIPT_FALLBACK_FONTS: Readonly<Record<ScriptFallbackKey, Readonly<
     scripts: Object.freeze(["Hani"]),
   }),
 
-  // --- Committed, fully local-first ---------------------------------------
-  // All 14 of these together are 2.39 MB, so there is no reason for any of them
-  // to involve a third party. Arabic and Hebrew render right-to-left and the
-  // Indic faces carry the GSUB/GPOS tables their scripts need; see the
-  // SHAPING note at the bottom of this file for what that does and does not
-  // mean for correctness.
   arabic: Object.freeze({
     ...local(
       "NotoSansArabic-Regular.ttf",
@@ -457,39 +284,7 @@ export const SCRIPT_FALLBACK_FONTS: Readonly<Record<ScriptFallbackKey, Readonly<
     ),
     scripts: Object.freeze(["Thai"]),
   }),
-  // There is deliberately NO `symbols` bucket. Geometric Shapes (U+25A0–25FF),
-  // Miscellaneous Symbols (U+2600–26FF) and Dingbats (U+2700–27BF) — the
-  // checklist's ☐/☒, □, ✓ — are drawn by the Noto Sans Symbols 2 subset the
-  // engine bundles (`misty-docs-layout/fonts/NotoSansSymbols2-Subset.ttf`, which
-  // covers every scalar of those blocks the full face did), offline and before
-  // any fetch. The 671 KB full face this table used to serve for them was
-  // removed by owner decision (2026-11-01).
 
-  // --- Colour emoji -------------------------------------------------------
-  // Pictographic emoji, IN COLOUR. The engine bundles the monochrome Noto
-  // Emoji base, so an emoji is never tofu and never waits on the network; this
-  // bucket is the colour upgrade on top of it.
-  //
-  // It is the COLRv1 build, not the CBDT one. Both are official Noto Color
-  // Emoji and the renderer paints either (`render_colr_glyph` for COLR,
-  // `render_bitmap_glyph` for CBDT/sbix strikes), but they are not the same
-  // download: the CBDT file is 10.87 MB of PNG strikes that compress to 9.24 MB
-  // brotli, while the COLRv1 file is 4.99 MB of vector paint graphs that
-  // compress to 2.47 MB — a 6.8 MB saving on every document with an emoji in
-  // it, and resolution-independent instead of a 109 px bitmap scaled to body
-  // size. Do NOT substitute `ofl/notoemoji/NotoEmoji[wght].ttf` here: that is
-  // the monochrome face, which is the thing we already bundle.
-  //
-  // Registered through the same host seam as every other bucket. The engine
-  // puts a face carrying colour glyphs at the FRONT of the fallback chain, so
-  // this outranks both the bundled monochrome Noto Emoji base and the bundled
-  // monochrome Noto Sans Symbols 2 subset — which is what stops an
-  // emoji-presentation heart painting as a dingbat.
-  //
-  // Like every bucket here it is coverage-driven: `missingCoverage()` only asks
-  // for it when the open document actually contains these scalars (including
-  // ones the monochrome base is standing in for), so documents without emoji
-  // never pay for it.
   emoji: Object.freeze({
     ...mirrored(
       "Noto-COLRv1.ttf",
@@ -501,7 +296,6 @@ export const SCRIPT_FALLBACK_FONTS: Readonly<Record<ScriptFallbackKey, Readonly<
   }),
 });
 
-/** Every face in the manifest, named faces and script fallbacks together. */
 export function allManifestFaces(): ManifestFace[] {
   return [
     ...NAMED_WEB_FONT_FACES.map((face) => ({
@@ -515,14 +309,10 @@ export function allManifestFaces(): ManifestFace[] {
   ];
 }
 
-/** The URL this face is served from on our own origin. */
 export function localUrlFor(face: { file: string }): string | null {
   return scriptFontUrl(face.file);
 }
 
-/** Every URL a face may legitimately be served from → its manifest entry, so a
- *  fetch is verified against what the manifest says about *that* face whichever
- *  origin answered. */
 const BY_URL = new Map<string, ManifestFace>();
 for (const entry of allManifestFaces()) {
   const own = localUrlFor(entry);
@@ -530,7 +320,6 @@ for (const entry of allManifestFaces()) {
   if (entry.mirror) BY_URL.set(entry.mirror, entry);
 }
 
-/** Which script fallback bucket (if any) covers a Unicode scalar. */
 export function fontKeyForCodePoint(cp: number): ScriptFallbackKey | null {
   if ((cp >= 0x3040 && cp <= 0x30ff) || (cp >= 0x31f0 && cp <= 0x31ff))
     return "jp";
@@ -559,69 +348,37 @@ export function fontKeyForCodePoint(cp: number): ScriptFallbackKey | null {
   if (cp >= 0x0d80 && cp <= 0x0dff) return "sinhala";
   if (cp >= 0x0590 && cp <= 0x05ff) return "hebrew";
   if (cp >= 0x0e00 && cp <= 0x0e7f) return "thai";
-  // The two joiners that turn other scalars into an emoji: U+FE0F asks for
-  // emoji presentation and U+200D joins a sequence. They are reported as part
-  // of the cluster they sit in, so seeing either means the document holds an
-  // emoji-presentation sequence or a ZWJ sequence and wants the colour face.
-  //
-  // Without this the emoji-presentation heart (U+2764 U+FE0F) was decided on
-  // its base scalar alone — a monochrome dingbat — so a heart painted grey, the
-  // colour face was never asked for, and nothing said why. U+2764 on its OWN is
-  // a dingbat by Unicode default and needs no fetch: the engine's bundled
-  // Noto Sans Symbols 2 subset draws it, with the rest of Geometric Shapes,
-  // Miscellaneous Symbols and Dingbats (U+25A0–27BF), so those blocks map to
-  // no bucket at all. It is the selector that changes the answer.
   if (cp === 0xfe0f || cp === 0x200d) return "emoji";
-  // Pictographic emoji, in the astral plane, plus the two BMP blocks that only
-  // carry emoji in practice. Every block here is covered by the colour face
-  // registered above; before the bucket existed these all resolved to no font
-  // at all and rendered as notdef boxes in any document that contained them.
   if (
-    (cp >= 0x1f300 && cp <= 0x1f5ff) || // Misc Symbols and Pictographs
-    (cp >= 0x1f600 && cp <= 0x1f64f) || // Emoticons
-    (cp >= 0x1f680 && cp <= 0x1f6ff) || // Transport and Map
-    (cp >= 0x1f700 && cp <= 0x1f77f) || // Alchemical Symbols
-    (cp >= 0x1f780 && cp <= 0x1f7ff) || // Geometric Shapes Extended
-    (cp >= 0x1f900 && cp <= 0x1f9ff) || // Supplemental Symbols and Pictographs
-    (cp >= 0x1fa70 && cp <= 0x1faff) || // Symbols and Pictographs Extended-A
-    (cp >= 0x1f1e6 && cp <= 0x1f1ff) || // Regional indicators (flag pairs)
-    (cp >= 0x1f000 && cp <= 0x1f0ff) || // Mahjong / dominoes / playing cards
-    (cp >= 0x1f200 && cp <= 0x1f2ff) // Enclosed ideographic supplement
+    (cp >= 0x1f300 && cp <= 0x1f5ff) ||
+    (cp >= 0x1f600 && cp <= 0x1f64f) ||
+    (cp >= 0x1f680 && cp <= 0x1f6ff) ||
+    (cp >= 0x1f700 && cp <= 0x1f77f) ||
+    (cp >= 0x1f780 && cp <= 0x1f7ff) ||
+    (cp >= 0x1f900 && cp <= 0x1f9ff) ||
+    (cp >= 0x1fa70 && cp <= 0x1faff) ||
+    (cp >= 0x1f1e6 && cp <= 0x1f1ff) ||
+    (cp >= 0x1f000 && cp <= 0x1f0ff) ||
+    (cp >= 0x1f200 && cp <= 0x1f2ff)
   )
     return "emoji";
   return null;
 }
 
-/** Unique fallback buckets needed for the reported scalars. */
 export function fallbackKeysFor(codePoints: Iterable<number>): ScriptFallbackKey[] {
   const keys = new Set<ScriptFallbackKey>();
   for (const cp of codePoints) {
     const key = fontKeyForCodePoint(cp);
     if (key) keys.add(key);
   }
-  // Japanese and Korean region faces both include Han.
   if (keys.has("jp") || keys.has("kr")) keys.delete("sc");
   return [...keys];
 }
 
-/** Lowercase hex SHA-256 of `bytes`: WebCrypto, or on a page served over plain
- *  HTTP (no `crypto.subtle` at all) the same digest in JavaScript, so every
- *  face is verified on every page (`webCrypto.mjs`). */
 async function sha256Hex(bytes: Uint8Array): Promise<string> {
   return digestHex(bytes);
 }
 
-/** Verifies `bytes` against the manifest entry for `url`.
- *
- * Throws rather than returning a flag: unverified font bytes must never reach
- * `registerFont`, and a caller that forgets to check a boolean is exactly how
- * that would happen.
- *
- * Where the manifest has no entry for the URL (a host passing its own face
- * through this helper) there is nothing to verify against and the bytes pass.
- * Without WebCrypto the digest is computed in JavaScript, so a mirrored face is
- * checked on a plain-HTTP page too, instead of being refused there.
- */
 async function verifyFontBytes(url: string, bytes: Uint8Array): Promise<void> {
   const face = BY_URL.get(url);
   if (!face) return;
@@ -638,24 +395,12 @@ async function verifyFontBytes(url: string, bytes: Uint8Array): Promise<void> {
   }
 }
 
-/** Fetches, verifies and memoizes one immutable font asset.
- *
- * `url` is the manifest's primary URL. Our own origin is always tried first;
- * for a face that is not committed, a failure there falls back to the pinned
- * upstream mirror, so a deployment that has run the provisioning tool never
- * reaches a third party and one that has not still renders. Both paths are
- * hash-verified before the bytes are returned.
- */
 export async function fetchFontBytes(url: string, cache: FontByteCache, fetchImpl: FontFetch = fetch): Promise<Uint8Array> {
   const cached = cache.get(url);
   if (cached) return cached;
 
   const entry = BY_URL.get(url);
   const candidates = [url];
-  // The other legitimate candidate, if there is one. A mirrored face asked for
-  // on our origin falls back to the mirror; one asked for on the mirror (the
-  // default, when this deployment has not provisioned it) falls back to our
-  // origin, in case it is there after all. Both are hash-verified.
   if (entry?.mirror) {
     const other = url === entry.mirror ? localUrlFor(entry) : entry.mirror;
     if (other !== null && other !== url) candidates.push(other);
@@ -687,7 +432,6 @@ export function fetchSharedFontBytes(url: string, cache: FontByteCache): Uint8Ar
   return bytes;
 }
 
-/** Packs separate blobs for the bounded `registerFonts(bytes, lengths)` ABI. */
 export function packFontBytes(blobs: readonly Uint8Array[]): { bytes: Uint8Array; lengths: number[] } {
   const total = blobs.reduce((sum, bytes) => sum + bytes.length, 0);
   const bytes = new Uint8Array(total);
@@ -701,19 +445,3 @@ export function packFontBytes(blobs: readonly Uint8Array[]): { bytes: Uint8Array
   return { bytes, lengths };
 }
 
-// --- SHAPING: what provisioning a face does and does not fix ---------------
-//
-// Registering a covering face fixes *coverage* — the scalar draws as itself
-// instead of as a notdef box. That is the whole of the CJK problem, because CJK
-// is not a complex script: each ideograph, kana and precomposed Hangul syllable
-// is one cluster with one glyph and no reordering.
-//
-// It is NOT the whole of the Arabic or Indic problem. Those scripts need
-// *shaping*: contextual joining forms for Arabic, reordering and conjunct
-// formation for the Indic scripts. The engine shapes through `harfrust` by way
-// of `parley`, and the Noto faces committed here carry the GSUB/GPOS tables
-// that shaping reads, so the mechanism is present rather than stubbed — but
-// this lane measured coverage, not shaping correctness, and there is no
-// shaped-output guard for either family in the tree. Treat Arabic and Indic as
-// "draws real glyphs, shaping unverified" and not as "supported", and do not
-// quote this file as evidence that they are.

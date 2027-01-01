@@ -1,8 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// File previews, loaded on first use: the card thumbnail, text / media previews, the
-// inline PDF viewer (display "preview") and the full viewer / image lightbox. pdf.js loads
-// from ./pdf on top of this, only when a PDF is shown.
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import type { Editor } from "@tiptap/react";
@@ -21,11 +18,8 @@ const TEXT_BYTES = 512 * 1024;
 export const zoomIn = (z: number) => ZOOMS.find((s) => s > z + 0.001) ?? ZOOMS[ZOOMS.length - 1];
 export const zoomOut = (z: number) => [...ZOOMS].reverse().find((s) => s < z - 0.001) ?? ZOOMS[0];
 
-// ---------- PDF document state ----------
-
 interface PdfState {
   doc?: PDFDocumentProxy;
-  /** Height / width of page 1 (placeholders before a page is drawn). */
   ratio: number;
   pages: number;
   error?: boolean;
@@ -50,7 +44,6 @@ export function usePdf(src: string): PdfState {
   return s;
 }
 
-/** One page: a sized placeholder until it scrolls near the viewport, then drawn. */
 function PdfPage({ doc, n, width, ratio, total, root, text }: { doc: PDFDocumentProxy; n: number; width: number; ratio: number; total: number; root: HTMLElement | null; text: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -87,7 +80,6 @@ function PdfPage({ doc, n, width, ratio, total, root, text }: { doc: PDFDocument
   );
 }
 
-/** Pages stacked vertically in `scroller`; reports the page at the top third. */
 function PdfPages({ pdf, width, scroller, text, onPage }: { pdf: PdfState; width: number; scroller: HTMLElement | null; text: boolean; onPage(n: number): void }) {
   useEffect(() => {
     if (!scroller) return;
@@ -98,7 +90,6 @@ function PdfPages({ pdf, width, scroller, text, onPage }: { pdf: PdfState; width
       all.forEach((el) => {
         if (el.getBoundingClientRect().top <= mark) cur = Number(el.dataset.page);
       });
-      // Scrolled to the end: the last page is the current one even if it can't reach the mark.
       if (scroller.scrollTop > 0 && scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 2) cur = all.length || cur;
       onPage(cur);
     };
@@ -121,7 +112,6 @@ export function scrollToPage(scroller: HTMLElement | null, n: number, smooth = f
   scroller.scrollTo({ top: el.offsetTop - 12, behavior: smooth ? "smooth" : "auto" });
 }
 
-/** Width of an element's content box, kept up to date. */
 function useWidth(el: HTMLElement | null): number {
   const [w, setW] = useState(0);
   useLayoutEffect(() => {
@@ -135,9 +125,6 @@ function useWidth(el: HTMLElement | null): number {
   return w;
 }
 
-// ---------- card thumbnail and extras ----------
-
-/** Small first-page / image thumbnail for the card; reports the PDF's page count. */
 export function Thumb({ kind, url: src, name, onPages }: { kind: FileKind; url: string; name: string; onPages?(n: number): void }) {
   if (kind === "image") {
     const s = safeImageSrc(src);
@@ -167,7 +154,6 @@ function PdfThumb({ src, onPages }: { src: string; name: string; onPages?(n: num
   );
 }
 
-/** Below the card row: the first lines of a text file, or native media controls. */
 export function CardExtra({ kind, url: src, name }: { kind: FileKind; url: string; name: string }) {
   if (kind === "video") return <video className="fmedia" src={safeHref(src)} controls preload="metadata" aria-label={name} />;
   if (kind === "audio") return <audio className="fmedia audio" src={safeHref(src)} controls preload="metadata" aria-label={name} />;
@@ -225,8 +211,6 @@ function TextLines({ src, lines, name }: { src: string; lines: number; name: str
   );
 }
 
-// ---------- inline PDF viewer (display: preview) ----------
-
 export const defaultHeight = () => Math.min(900, Math.round(window.innerHeight * 0.7));
 export const clampHeight = (h: number) => Math.max(240, Math.min(1600, Math.round(h)));
 
@@ -237,7 +221,6 @@ export function InlinePdf(props: {
   editable: boolean;
   onHeight(h: number | null): void;
   onExpand(page: number): void;
-  /** Viewer handle so a closed full-screen viewer can put the page back. */
   bindGoto?(fn: (page: number) => void): void;
   menu: React.ReactNode;
 }) {
@@ -256,8 +239,6 @@ export function InlinePdf(props: {
     if (pdf.doc) requestAnimationFrame(() => scrollToPage(scroller, pageNow.current));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [zoom]);
-  // Back from the full viewer: pages re-measure as the layout settles, so place the page again
-  // a few times (stops at the first scroll by the person).
   useEffect(
     () =>
       props.bindGoto?.((n) => {
@@ -353,8 +334,6 @@ export function InlinePdf(props: {
   );
 }
 
-// ---------- full viewer / lightbox ----------
-
 export interface ViewItem {
   kind: FileKind;
   name: string;
@@ -364,7 +343,6 @@ export interface ViewItem {
   caption?: string;
 }
 
-/** Attachments (or images) of the canvas, in document order. */
 export function collectItems(editor: Editor, family: "file" | "image"): ViewItem[] {
   const out: ViewItem[] = [];
   editor.state.doc.descendants((n, pos) => {
@@ -430,14 +408,10 @@ function Viewer(o: ViewerOptions) {
       o.onClose?.(st);
       o.opener?.focus({ preventScroll: true });
     };
-    // Leave full screen first so the canvas has its size back when the page is restored.
     if (document.fullscreenElement) document.exitFullscreen().then(finish, finish);
     else finish();
   }, [item, o]);
 
-  // Full screen: the Fullscreen API when the browser allows it, else this overlay already
-  // fills the viewport. Leaving full screen (Esc is taken by the browser) closes a viewer that
-  // was opened with Expand.
   const toggleFull = useCallback(() => {
     const el = ref.current;
     if (!el) return;
@@ -484,10 +458,8 @@ function Viewer(o: ViewerOptions) {
     if (!pages) return;
     const p = Math.max(1, Math.min(pages, n));
     setPage(p);
-    // Instant, so the page shown and the page counted never disagree mid-animation.
     scrollToPage(scroller, p);
   };
-  // Put the page we were asked for in view once the pages exist.
   const placed = useRef(false);
   useEffect(() => {
     if (placed.current || !pdf.doc || !scroller) return;
@@ -524,7 +496,6 @@ function Viewer(o: ViewerOptions) {
     else if (e.key === "f" || e.key === "F") (e.preventDefault(), (wantFull.current = !document.fullscreenElement), toggleFull());
   };
 
-  // Phones: a horizontal swipe turns the page (PDF) or moves to the next item.
   const swipe = useRef<{ x: number; y: number; t: number } | null>(null);
   const onTouchStart = (e: React.TouchEvent) => {
     swipe.current = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() } : null;
@@ -544,7 +515,6 @@ function Viewer(o: ViewerOptions) {
 
   const inner = useWidth(scroller);
   const pageWidth = Math.max(160, Math.floor(Math.min(inner - 32, 1000) * zoom));
-  // Zoom keeps the current page in view.
   useEffect(() => {
     if (pdf.doc) requestAnimationFrame(() => scrollToPage(scroller, pageRef.current));
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -677,7 +647,6 @@ function FullText({ src, name }: { src: string; name: string }) {
   );
 }
 
-/** Image with zoom (buttons, wheel with ⌘/Ctrl, pinch) and pan (drag) once zoomed in. */
 function ZoomImage({ src, alt, zoom, setZoom }: { src: string; alt: string; zoom: number; setZoom(f: (z: number) => number): void }) {
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const pts = useRef(new Map<number, { x: number; y: number }>());

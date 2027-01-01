@@ -3,9 +3,6 @@
 import { useCallback, type ChangeEvent, type MouseEvent as ReactMouseEvent } from "react";
 import { currentScope, defineLocal, defineSlice, maybeCurrentScope, useScope, type DocsScope, useSlice } from "./scope";
 
-/** What the reflect path says about one control: whether it can run, whether it is on, whether its menu is open,
- *  its tooltip, its value (a field's text) and whether it shows. `undefined` leaves a part as it was; a `title` of
- *  null removes the tooltip. */
 export interface ControlState {
   disabled?: boolean;
   pressed?: boolean | "mixed";
@@ -17,7 +14,6 @@ export interface ControlState {
   ariaDisabled?: boolean;
 }
 
-/** Every converted control's state, by its key (its id, usually). */
 export const controlSlice = defineSlice("controls", () => ({ byKey: {} as Readonly<Record<string, ControlState>> }));
 
 const controlLocal = defineLocal("controls", () => ({
@@ -43,15 +39,6 @@ function mirror(element: Element, patch: ControlState): void {
   }
 }
 
-/**
- * The one way the reflect path writes a control: `reflectControl(button, { disabled: !hasSel, pressed: "mixed" })`
- * in place of `button.disabled = …` / `setAttribute("aria-pressed", …)` / `button.title = …`.
- *
- * A control a component renders through `useControl` / `useCommandControl` has its state written to
- * `controlSlice`, which the component renders; the same attributes go onto the mounted element at once, so code
- * that reads the control in the same task (a focus filter on `:disabled`, a tooltip restore) sees the new state.
- * A control not yet converted has the attributes written to it, as before. Either way the caller doesn't know which.
- */
 export function reflectControl(element: Element | null | undefined, patch: ControlState, scope?: DocsScope): void {
   if (!element) return;
   const owner = scope ?? maybeCurrentScope();
@@ -62,8 +49,6 @@ export function reflectControl(element: Element | null | undefined, patch: Contr
   mirror(element, patch);
 }
 
-/** The rendered side of `reflectControl`: a ref that makes the element a converted control under `key`, and its
- *  state. Spread `controlProps(state)` onto the element. */
 export function useControl<T extends HTMLElement = HTMLElement>(key: string) {
   const scope = useScope();
   const state = useSlice(controlSlice, (s) => s.byKey[key]) ?? EMPTY;
@@ -78,8 +63,6 @@ export function useControl<T extends HTMLElement = HTMLElement>(key: string) {
 
 const EMPTY: ControlState = {};
 
-/** A control's state as JSX attributes: `disabled`, `aria-pressed`, `aria-checked`, `aria-expanded`, `title`,
- *  `hidden`. Parts the reflect path has never written are left to the JSX's own defaults (`fallback`). */
 export function controlProps(state: ControlState, fallback: { title?: string } = {}) {
   return {
     disabled: state.disabled,
@@ -92,9 +75,6 @@ export function controlProps(state: ControlState, fallback: { title?: string } =
   };
 }
 
-/** The handler behind a command's controls, for the module that implements it: what used to be
- *  `onButton(button, handler)` on the control becomes `bindCommand("format.bold", handler)`, and the converted
- *  control runs it with `useCommandControl`. Returns the unbind. */
 export function bindCommand(
   command: string,
   handler: (anchor: HTMLElement | null, event: Event | null) => void,
@@ -107,8 +87,6 @@ export function bindCommand(
   };
 }
 
-/** Runs `command` as its control would: the handler bound with `bindCommand`, or, when none is, the registry's
- *  row for it (`ed.editorCommands`), only while that row is enabled, given the control as its anchor. */
 export function runCommand(command: string, anchor: HTMLElement | null = null, event: Event | null = null, scope: DocsScope = currentScope()): void {
   const bound = controlLocal(scope).commands.get(command);
   if (bound) {
@@ -119,21 +97,10 @@ export function runCommand(command: string, anchor: HTMLElement | null = null, e
   if (row && row.enabled !== false) row.run?.(anchor ?? undefined);
 }
 
-/** The `data-command` or `data-command-family` a ribbon control carries, from `RIBBON_FACES`, so a converted
- *  control declares its face from the one table: `<button id="bold" {...ribbonFace("#bold")}>`. */
 export function ribbonFace(_select: string): { "data-command"?: string; "data-command-family"?: string } {
   return {};
 }
 
-/**
- * A converted command control (a ribbon button, a toolbar field): its ref, its rendered state, and `run`.
- *
- * `props` is for a button: it keeps the document's selection as `onButton` does (`mousedown` prevented) and runs
- * `command` on click. `<button id="bold" className="tb" {...ribbonFace("#bold")} {...bold.props}>`.
- *
- * `fieldProps` is for a field: its `value` is the one the reflect path writes (`reflectControl(el, { value })`),
- * and what is typed is kept in `controlSlice` until then; the field's own keys call `run` when it applies.
- */
 export function useCommandControl<T extends HTMLElement = HTMLButtonElement>(
   key: string,
   command: string,

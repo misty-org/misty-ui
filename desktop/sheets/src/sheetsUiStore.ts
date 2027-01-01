@@ -224,7 +224,6 @@ export interface SheetsUiState {
   menus: OfficeMenuSection[];
   fmt: SheetsToolbarFormatState;
 
-  // Formula bar
   formulaExpanded: boolean;
   formulaHeightPx: number | null;
   cellRefValue: string;
@@ -236,7 +235,6 @@ export interface SheetsUiState {
   renamingSheet: number | null;
   sheetBarSplitPct: number;
 
-  // Status bar
   statusText: string;
   statusKind: "normal" | "error" | "warn";
   fileProgress: { label: string; pct: number | null } | null;

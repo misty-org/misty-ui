@@ -5,7 +5,6 @@ import init from "../pkg/misty_docs_wasm";
 let initPromise: Promise<unknown> | null = null;
 let ready = false;
 
-/** Instantiates the Docs WASM engine once per page lifetime, deduplicating concurrent callers. */
 export function ensureDocsWasm(options?: Parameters<typeof init>[0]): Promise<unknown> {
   if (ready) return Promise.resolve();
   if (!initPromise) {

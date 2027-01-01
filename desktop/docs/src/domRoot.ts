@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-/** The editor's own page inside the app's: `.misty-docs-html` stands in for `<html>`, `.misty-docs-root` for `<body>`,
- *  so every lookup and every element the editor adds stays inside the editor that made it. */
 export interface DocsRoot {
   html: HTMLElement;
   body: HTMLElement;
@@ -18,7 +16,6 @@ export function clearDocsRoot(root: DocsRoot) {
   if (current === root) current = null;
 }
 
-/** The editor's root while one is mounted, else null: what `scope.ts` keys the running editor's scope by. */
 export const mountedDocsRoot = (): DocsRoot | null => current;
 
 function root(): DocsRoot {
@@ -26,5 +23,4 @@ function root(): DocsRoot {
   return current;
 }
 
-/** Aborts when the editor unmounts: pass it to every listener added on `window` or `document`. */
 export const editorSignal = (): AbortSignal => root().signal;

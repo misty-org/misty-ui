@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Comment threads live in the `comments` root so commenters can
-// write them without touching content. Thread anchors in the text are the
-// `commentMark(threadId)` mark, added by editors only (commenters can't change
-// `content`; their threads are anchored by the quote).
 import * as Y from "yjs";
 import { useEffect, useState } from "react";
 
@@ -13,10 +9,7 @@ export interface Message {
   color: string;
   text: string;
   at: number;
-  /** Ids of people @mentioned in `text`, so the server can call the host's onMention. */
   mentions?: string[];
-  /** The `@label` the author inserted per mentioned id, so every viewer can show their
-   *  own name for that person instead. */
   labels?: Record<string, string>;
 }
 export interface Thread {
@@ -57,7 +50,6 @@ export function addMessage(doc: Y.Doc, id: string, msg: Omit<Message, "at">): vo
     m.set("at", Date.now());
     if (msg.mentions?.length) m.set("mentions", [...new Set(msg.mentions)]);
     if (msg.labels && Object.keys(msg.labels).length) m.set("labels", { ...msg.labels });
-    // A reply re-opens a resolved thread.
     if (t.get("resolved")) t.set("resolved", false);
   });
 }
@@ -77,11 +69,6 @@ function readLabels(v: unknown): Record<string, string> | undefined {
   return Object.keys(out).length ? out : undefined;
 }
 
-/**
- * Comment text with current names. Each `@label` the author inserted for a mentioned
- * id is replaced by `name(id)` (the member's current name, so a rename shows everywhere).
- * Returns plain runs and mentions.
- */
 export function viewMentions(text: string, labels: Record<string, string> | undefined, name: (id: string) => string): { text: string; mention: boolean }[] {
   const tags = Object.entries(labels ?? {})
     .map(([id, label]) => ({ tag: "@" + label, id }))
@@ -138,9 +125,6 @@ export function useThreads(doc: Y.Doc): Thread[] {
   return threads;
 }
 
-// ---------- @mentions in comment text ----------
-
-/** The `@query` being typed right before the caret, if any (`start` = index of the "@"). */
 export function mentionQuery(text: string, caret: number): { start: number; query: string } | null {
   const before = text.slice(0, caret);
   const m = /(^|[\s(])@([^\s@]{0,30}(?: [^\s@]{0,30})?)$/.exec(before);
@@ -148,14 +132,12 @@ export function mentionQuery(text: string, caret: number): { start: number; quer
   return { start: caret - m[2].length - 1, query: m[2] };
 }
 
-/** Replaces `@query` (from `start` to `caret`) with `@Name ` and returns the new text and caret. */
 export function insertMention(text: string, start: number, caret: number, name: string): { text: string; caret: number } {
   const ins = "@" + name + " ";
   const after = text.slice(caret).replace(/^ /, "");
   return { text: text.slice(0, start) + ins + after, caret: start + ins.length };
 }
 
-/** Ids of the people whose `@Name` appears in the text (longest names first, so "Sam Ortiz" wins over "Sam"). */
 export function mentionsIn(text: string, people: { id: string; name: string }[]): string[] {
   const out: string[] = [];
   let rest = text;
@@ -171,7 +153,6 @@ export function mentionsIn(text: string, people: { id: string; name: string }[])
 
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** Splits comment text into plain runs and `@Name` mentions of the given people, for display. */
 export function splitMentions(text: string, names: string[]): { text: string; mention: boolean }[] {
   const sorted = [...new Set(names)].filter(Boolean).sort((a, b) => b.length - a.length);
   if (!sorted.length) return [{ text, mention: false }];

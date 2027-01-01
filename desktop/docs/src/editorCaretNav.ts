@@ -1,8 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Caret navigation: the vertical goal column and `navCaret`, the arrow-key
-// movement every caret key goes through. Moved out of `main.js` unchanged; it
-// reaches the rest of the editor only through the context `ed`.
 import type { WasmDocument } from "../pkg/misty_docs_wasm";
 import type { EditorSelectionPage } from "./editorSelection";
 import {
@@ -38,30 +35,22 @@ export interface EditorCaretNavEd {
   clientPointEvent(x: number, y: number): { clientX: number; clientY: number };
 }
 
-/** The arrow intents that move along a line, and so follow the text direction. */
 const HORIZONTAL = new Set(["left", "right", "wordLeft", "wordRight"]);
 
-/** Installs this domain on the editor context `ed` and returns what the rest
- *  of the editor calls. Runs once, from `main.js`, at the point this code used to sit. */
 export function createCaretNav(ed: EditorCaretNavEd) {
   const verticalGoal = createVerticalGoal();
 
-  /** Move the caret by arrow key. Shift extends (moves the focus); plain collapses. */
   function navCaret(key: string, extend: boolean) {
     if (!ed.selection) return;
     const selection = ed.selection;
     const doc = ed.doc!;
-    // ArrowLeft/ArrowRight move the way the arrow points ON SCREEN.
     const dir = HORIZONTAL.has(key) ? visualDirection(key, focusInRtl()) : key;
-    if (ed.objectCropSession) ed.cancelCrop(); // arrow-navigating away discards the crop preview
-    ed.objectSelection = null; // moving the caret leaves any object selection
-    // ...and so does it leave a row/column/table selection. These two were written
-    // as one rule and only one of them was applied here, which is how arrowing out
-    // of a table left the whole table still painted as selected.
+    if (ed.objectCropSession) ed.cancelCrop();
+    ed.objectSelection = null;
     ed.tableRange.clear();
     ed.clearObjectStatus();
     ed.breakTypingSession();
-    ed.pendingFormat = null; // caret moved → disarm typing format
+    ed.pendingFormat = null;
     const collapseToStart = dir === "left" || dir === "wordLeft";
     const collapseToEnd = dir === "right" || dir === "wordRight";
     const goalX = verticalGoal.columnFor(dir, selection.focus, () => caretColumn(selection.focus));
@@ -77,11 +66,6 @@ export function createCaretNav(ed: EditorCaretNavEd) {
         : doc.moveCaret(selection.focus.node, selection.focus.offset, dir, goalX ?? undefined);
     const to = { node: c.node, offset: c.offset };
     c.free();
-    // The engine still dead-ends going UP out of a table: it answers with the
-    // position it was given and the key does nothing visible. `recoverVerticalMove`
-    // takes the engine's answer whenever it really moved and only otherwise finds
-    // the neighbouring line by hit-testing — and a rescued move is then put back
-    // on the run's goal column, which the probe's own geometry cannot know about.
     const rescued =
       dir === "up" || dir === "down"
         ? recoverVerticalMove(dir, selection.focus, to, caretProbeIO())
@@ -93,10 +77,6 @@ export function createCaretNav(ed: EditorCaretNavEd) {
     ed.scrollCaretIntoView();
   }
 
-  /** Whether the caret's focus sits in right-to-left text — its neighbours'
-   *  strong direction, else the paragraph's base direction. O(paragraph); the
-   *  base direction (a document walk) is read only for a paragraph that holds
-   *  right-to-left text at all and only when the neighbours do not decide. */
   function focusInRtl(): boolean {
     const { node, offset } = ed.selection!.focus;
     const doc = ed.doc!;
@@ -116,15 +96,10 @@ export function createCaretNav(ed: EditorCaretNavEd) {
     return caretInRtl({ ...around, baseRtl });
   }
 
-  /** The caret's own column at `position` — page-local twips, the units the goal
-   *  column is held in — or null where the position has no geometry. */
   function caretColumn(position: EditorCaretNavPosition): number | null {
     return ed.doc!.caretRect(position.node, position.offset)[1] ?? null;
   }
 
-  /** `position`, moved sideways onto `goalX` on its own line. The rescue probe
-   *  finds a LINE by hit-testing below/above the painted caret, and the caret's
-   *  x is not the column the run aims at once a short line has clamped it. */
   function atGoalColumn(position: EditorCaretNavPosition, goalX: number | null): EditorCaretNavPosition {
     const flat = goalX === null ? [] : ed.doc!.caretRect(position.node, position.offset);
     if (flat.length < 5) return position;
@@ -135,8 +110,6 @@ export function createCaretNav(ed: EditorCaretNavEd) {
     return at;
   }
 
-  /** The geometry and model access `probeVerticalNeighbour` needs, bound to this
-   *  editor's DOM and engine. */
   function caretProbeIO() {
     return {
       caretRect: () => ed.pagesEl.querySelector(".overlay .caret")?.getBoundingClientRect() ?? null,

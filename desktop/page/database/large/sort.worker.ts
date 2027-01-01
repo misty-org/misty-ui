@@ -1,8 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The sort worker: sorts key columns off the main thread and reports progress,
-// so a 100,000-row table never freezes while it re-orders.
-
 import { sortOrder, type SortJob } from "./sortcore";
 
 interface Msg extends SortJob {

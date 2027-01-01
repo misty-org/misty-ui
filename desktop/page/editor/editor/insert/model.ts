@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The insert menu model: what the "/" menu, the phone sheet and the gallery offer, in which
-// bands, and how keys move through it. Pure: no editor, no DOM. One engine for every surface.
 import { BLOCKS, CATS, DEFAULT_CHIPS, DEFAULT_QUICK, STOP, type BlockDef, type Cat, type CatId, type Variant } from "./catalogue";
 import { RECENT_SHOWN, ranked, type RecentRec } from "./recent";
 
@@ -14,14 +12,10 @@ export interface Ctx {
 
 export const QUICK_MAX = 5;
 
-// ---------- what is offered ----------
-
 export const variantsOf = (b: BlockDef): Variant[] => b.variants ?? [];
 
-/** Every block (and action) this person may insert, in catalogue order. */
 export const offered = (ctx: Ctx): BlockDef[] => BLOCKS.filter((b) => b.action !== "import" || ctx.imp);
 
-/** The variant a row shows: remembered, else the block's default. */
 export function currentVariant(b: BlockDef, ctx: Ctx): Variant | undefined {
   const vs = variantsOf(b);
   if (!vs.length) return undefined;
@@ -29,19 +23,14 @@ export function currentVariant(b: BlockDef, ctx: Ctx): Variant | undefined {
   return pick(ctx.rec.variant[b.key]) ?? pick(b.def) ?? vs[0];
 }
 
-// ---------- rows ----------
-
 export interface Row {
-  /** Unique within a view. */
   key: string;
   block: BlockDef;
   variant?: Variant;
   /** The variant is fixed (a Recent entry, a card): Tab does not change it. */
   fixed?: boolean;
-  /** The intent result's "why" line, and the query words it matched (bold). */
   why?: string;
   matched?: string[];
-  /** A note after the variant ("matches “task”"). */
   note?: string;
 }
 
@@ -50,7 +39,6 @@ const rowOf = (b: BlockDef, ctx: Ctx, variant?: Variant, more: Partial<Row> = {}
   return { key: b.key + (v ? ":" + v.id : ""), block: b, variant: v, ...more };
 };
 
-/** Label for screen readers and tests: "Heading, Heading 2". */
 export const rowLabel = (r: Row) => (r.variant ? `${r.block.title}, ${r.variant.label}` : r.block.title);
 
 /** Quick insert tiles (1a), filled to five. */
@@ -60,7 +48,6 @@ export function quickRows(ctx: Ctx): Row[] {
   return [...new Set([...first, ...all])].slice(0, QUICK_MAX).map((b) => rowOf(b, ctx, undefined, { fixed: false }));
 }
 
-/** Recent (4a): variant level, at most four, nothing that is already a quick tile. */
 export function recentRows(ctx: Ctx, quick = quickRows(ctx)): Row[] {
   const byKey = new Map(offered(ctx).map((b) => [b.key, b]));
   const out: Row[] = [];
@@ -79,17 +66,13 @@ export function recentRows(ctx: Ctx, quick = quickRows(ctx)): Row[] {
   return out;
 }
 
-/** The blocks of a category, in catalogue order. */
 export const catBlocks = (cat: CatId, ctx: Ctx): BlockDef[] => offered(ctx).filter((b) => b.cat === cat);
 
 export const catCount = (cat: CatId, ctx: Ctx): number => catBlocks(cat, ctx).filter((b) => !b.action).length;
 
-// ---------- search (2d, 3a-3d, 6a) ----------
-
 const norm = (s: string) => s.toLowerCase().replace(/\s+/g, " ").trim();
 const words = (s: string) => norm(s).split(/[^a-z0-9#\-[\].`>]+/).filter(Boolean);
 
-/** A crude stem: "tasks" → "task", "planning" → "plan". */
 export function stem(w: string): string {
   let s = w.toLowerCase();
   for (const suf of ["ing", "ies", "es", "ed", "s"]) {
@@ -106,7 +89,6 @@ export const queryWords = (q: string) => words(q).filter((w) => !STOP.has(w));
 
 const wordMatches = (q: string, w: string) => w === q || stem(w) === stem(q) || (q.length >= 3 && w.startsWith(q));
 
-/** Name tiers, best first: title prefix, title word prefix, alias or variant, title contains. */
 function nameTier(q: string, b: BlockDef, v?: Variant): number {
   const t = b.title.toLowerCase();
   if (t.startsWith(q)) return 0;
@@ -122,7 +104,6 @@ const INTENT_FULL = 4;
 const INTENT_PART = 5;
 const DESC = 6;
 
-/** Intent words: every non-stop word matches a word (or stem) of one entry (3d). */
 function intentMatch(qw: string[], b: BlockDef, v?: Variant): { tier: number; matched: string[] } | null {
   if (!qw.length) return null;
   const phrases = [...(v?.intents ?? []), ...b.intents];
@@ -148,32 +129,26 @@ interface Hit {
 export interface Group {
   head: string;
   icon?: string;
-  /** "Good for “…”" (intent results) rather than a category. */
   intent?: boolean;
   rows: Row[];
 }
 
 export interface Results {
   groups: Group[];
-  /** No match: the closest name within two letters (6a). */
   didYouMean?: Row;
 }
 
-/** Matches for a typed query. Name matches are grouped by category; intent matches come in one
- *  "Good for" group, first, for a phrase or when nothing matches by name. */
 export function search(query: string, ctx: Ctx): Results {
   const q = norm(query);
   const qw = queryWords(q);
   const hits: Hit[] = [];
   offered(ctx).forEach((b, order) => {
     const vs = variantsOf(b);
-    // Names: one row per block, on its best-matching variant.
     let best: { tier: number; v?: Variant } | null = null;
     const bt = nameTier(q, b);
     if (bt >= 0) best = { tier: bt, v: currentVariant(b, ctx) };
     for (const v of vs) {
       const t = nameTier(q, b, v);
-      // A variant's own name beats the block's title only when it is a better tier.
       if (t >= 0 && v.names.concat(v.label.toLowerCase()).some((n) => n.startsWith(q)) && (!best || t < best.tier)) best = { tier: t, v };
     }
     if (best) {
@@ -182,7 +157,6 @@ export function search(query: string, ctx: Ctx): Results {
       hits.push({ row: rowOf(b, ctx, v, note ? { note } : {}), tier: best.tier, order, n: 0 });
       return;
     }
-    // Intents: a row per matching variant (3c: Diagram three times, each on its type).
     const targets: (Variant | undefined)[] = vs.length ? vs : [undefined];
     const found: Hit[] = [];
     for (const v of targets) {
@@ -233,7 +207,6 @@ export function editDistance(a: string, b: string): number {
   return d[a.length][b.length];
 }
 
-/** The closest block or variant name within two letters, among what is offered. */
 export function didYouMean(q: string, ctx: Ctx): Row | undefined {
   if (q.length < 3) return undefined;
   let best: { d: number; row: Row } | undefined;
@@ -251,15 +224,12 @@ export function didYouMean(q: string, ctx: Ctx): Row | undefined {
 
 const hasResults = (q: string, ctx: Ctx) => search(q, ctx).groups.length > 0;
 
-/** After four more letters with no match the menu closes by itself (6a). */
 export function autoClosed(query: string, ctx: Ctx): boolean {
   if (!query || hasResults(query, ctx)) return false;
   let n = query.length - 1;
   while (n > 0 && !hasResults(query.slice(0, n), ctx)) n--;
   return query.length - n >= 4;
 }
-
-// ---------- views and bands (keyboard model, 6b) ----------
 
 export type Item =
   | { kind: "quick" | "recent" | "row" | "card"; id: string; row: Row }
@@ -268,11 +238,9 @@ export type Item =
   | { kind: "browse"; id: string };
 
 export interface Band {
-  /** Heading before the band. */
   head?: string;
   headIcon?: string;
   kind: "tiles" | "chips" | "row" | "cards" | "bar";
-  /** For screen readers: "Quick insert", "Recent". */
   label?: string;
   items: Item[];
 }
@@ -323,7 +291,6 @@ export function catView(id: CatId, ctx: Ctx): View {
   return { kind: "cat", bands, cat, title: cat.title };
 }
 
-/** A block's variants: cards two to a row (desktop step, phone step), or a list (phone, seg). */
 export function stepView(b: BlockDef, compact = false): View {
   const vs = variantsOf(b);
   const card = (v: Variant): Item => ({ kind: "card", id: "misty-insert-v-" + slug(b.key) + "-" + v.id, row: { key: b.key + ":" + v.id, block: b, variant: v, fixed: true } });
@@ -336,11 +303,9 @@ export function stepView(b: BlockDef, compact = false): View {
 export interface Nav {
   query: string;
   stack: Frame[];
-  /** Saved positions, one per open frame. */
   saved: { b: number; i: number }[];
   b: number;
   i: number;
-  /** Variants changed with Tab, by item id. */
   vsel: Record<string, string>;
 }
 
@@ -359,7 +324,6 @@ export function activeItem(nav: Nav, view: View): Item | undefined {
   return band?.items[Math.min(nav.i, band.items.length - 1)];
 }
 
-/** The row an item inserts, with any Tab change applied. */
 export function rowFor(item: Item, nav: Nav, ctx: Ctx): Row | undefined {
   if (!("row" in item)) return undefined;
   const r = item.row;
@@ -388,7 +352,6 @@ const clampNav = (nav: Nav, view: View): Nav => {
   return b === nav.b && i === nav.i ? nav : { ...nav, b, i };
 };
 
-/** Whether the item has more behind it (→ goes deeper): a category, or a step block. */
 export function deeper(item: Item | undefined, compact = false): Frame | null {
   if (!item) return null;
   if (item.kind === "cat") return { kind: "cat", cat: item.cat.id };
@@ -417,7 +380,6 @@ export function back(nav: Nav): Nav {
   return { ...nav, stack: nav.stack.slice(0, -1), saved: nav.saved.slice(0, -1), b: s.b, i: s.i };
 }
 
-/** The keyboard map (6b). `key` is a KeyboardEvent key. */
 export function menuKey(nav: Nav, key: string, mods: { shift?: boolean; mod?: boolean }, ctx: Ctx, compact = false): KeyResult {
   const view = viewOf(nav, ctx, compact);
   nav = clampNav(nav, view);
@@ -456,8 +418,6 @@ export function menuKey(nav: Nav, key: string, mods: { shift?: boolean; mod?: bo
       if (item.kind === "cat") return { nav: open(nav, deeper(item)!, ctx, compact), handled: true };
       if (item.kind === "chip") return { nav, handled: true, action: { t: "fill", text: item.text.toLowerCase() } };
       if (item.kind === "browse") return { nav, handled: true, action: { t: "browse" } };
-      // Phone: a block with variants opens them as a step (7c), but a search result already
-      // shows the variant it matched, and a tap inserts it (7e).
       if (compact && view.kind !== "search" && deeper(item, compact) && item.kind === "row") return { nav: open(nav, deeper(item, compact)!, ctx, compact), handled: true };
       const row = rowFor(item, nav, ctx);
       return row ? { nav, handled: true, action: { t: "insert", row, keep: !!mods.mod } } : { nav, handled: false };
@@ -468,7 +428,6 @@ export function menuKey(nav: Nav, key: string, mods: { shift?: boolean; mod?: bo
   return { nav, handled: false };
 }
 
-/** What a screen reader hears for the active item: "Quick insert, Heading, Heading 2. 2 of 5." */
 export function announce(nav: Nav, ctx: Ctx, compact = false): string {
   const view = viewOf(nav, ctx, compact);
   const n = clampNav(nav, view);

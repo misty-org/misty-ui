@@ -1,5 +1,5 @@
 {
- "$comment": "Built-in diagram icons (DGM-17). Generic only: Lucide (ISC) or drawn by Misty Canvas in Lucide's style (Apache-2.0). Paths are SVG path data in a 24 x 24 box, stroked 2, round caps and joins, no fill. Product names are search keywords only; no glyph imitates a logo. Shared by web/packages/board and crates/misty-canvas-model.",
+ "$comment": "Built-in diagram icons. Generic only: Lucide (ISC) or drawn by Misty Canvas in Lucide's style (Apache-2.0). Paths are SVG path data in a 24 x 24 box, stroked 2, round caps and joins, no fill. Product names are search keywords only; no glyph imitates a logo. Shared by web/packages/board and crates/misty-canvas-model.",
  "version": 1,
  "box": 24,
  "categories": [

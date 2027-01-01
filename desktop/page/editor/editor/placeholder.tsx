@@ -1,15 +1,8 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Placeholders for heavy blocks before they load (prototype large-tables 2a-2d, 4b):
-// static grey shapes sized from the header (no shimmer), "Loading" only after 400 ms, failed
-// loads retried with backoff and a visible countdown (five tries, then only Retry now), and
-// "Not on this device" for blocks never loaded while offline.
-
 import { Component, lazy, useEffect, useMemo, useState, type ComponentType, type ReactNode } from "react";
 
-/** Loading text only after this long (2b). */
 export const LOADING_AFTER_MS = 400;
-/** Automatic retries before the countdown stops (2c). */
 export const MAX_TRIES = 5;
 export const backoffS = (fails: number) => Math.min(60, 2 ** fails);
 
@@ -21,8 +14,6 @@ export interface PhInfo {
   view?: string;
 }
 
-/** 12,345: grouped by hand (the first `toLocaleString` loads the locale data, 20-35 ms of the
- *  first screen under a 4x throttle). */
 export const fmt = (n: number) => String(Math.trunc(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 
 function useOnline() {
@@ -65,7 +56,6 @@ export function BlockPlaceholder({ info, failed }: { info: PhInfo; failed?: { fa
       </p>
     );
   } else if (late) msg = <p className="bph-msg">Loading {what}…</p>;
-  // Sized from the header: the real height, capped at the view height for tables.
   const lines = kind === "db" ? Math.max(1, Math.min(count ?? 3, Math.floor((typeof innerHeight === "number" ? innerHeight : 800) / 41) - 4)) : 0;
   return (
     <div className={"bskel " + (kind === "db" ? "db" : "board")} aria-busy={!failed && online} aria-label={`${name}${sub ? `, ${sub}` : ""}`}>
@@ -106,10 +96,6 @@ class Catch extends Component<{ onError: () => void; children: ReactNode }, { er
   }
 }
 
-/**
- * A lazily loaded block component with the failure states of 2c: each failure schedules a retry
- * (2, 4, 8 … 60 s) until five, Retry now skips the wait.
- */
 export function useRetryingLazy<P>(load: () => Promise<{ default: ComponentType<P> }>) {
   const [attempt, setAttempt] = useState(0);
   const [fail, setFail] = useState<{ fails: number; retryAt: number; at: number } | null>(null);
@@ -127,7 +113,6 @@ export function useRetryingLazy<P>(load: () => Promise<{ default: ComponentType<
       return { fails, retryAt: Date.now() + backoffS(fails) * 1000, at: attempt };
     });
   const failed = showing && fail ? { fails: fail.fails, retryAt: fail.retryAt, retry } : undefined;
-  /** The block (in its error boundary), or the failed placeholder until the next attempt. */
   const wrap = (children: ReactNode, ph: ReactNode) => (failed ? ph : <Catch key={attempt} onError={onError}>{children}</Catch>);
   return { Comp, failed, wrap };
 }

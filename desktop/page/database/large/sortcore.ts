@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Stable multi-key sort over plain key columns, as bottom-up merge passes so a worker can report
-// progress between passes. Shared by the worker and the in-thread fallback.
-
-/** One key column: numbers (NaN = empty, always last) or lower-case text ("" = empty, last). */
 export type KeyCol = Float64Array | string[];
 
 export interface SortJob {
@@ -20,7 +16,7 @@ function cmp(job: SortJob, a: number, b: number): number {
     const ey = typeof y === "number" ? Number.isNaN(y) : y === "";
     if (ex || ey) {
       if (ex && ey) continue;
-      return ex ? 1 : -1; // empty cells last in either direction
+      return ex ? 1 : -1;
     }
     const d = x < y ? -1 : x > y ? 1 : 0;
     if (d) return d * job.dirs[k];
@@ -28,7 +24,6 @@ function cmp(job: SortJob, a: number, b: number): number {
   return a - b;
 }
 
-/** Row indexes in sorted order; `progress(0..1)` after every merge pass. */
 export function sortOrder(job: SortJob, progress?: (p: number) => void): Int32Array {
   let src = new Int32Array(job.n);
   for (let i = 0; i < job.n; i++) src[i] = i;

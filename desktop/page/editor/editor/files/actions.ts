@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// The file block's actions, shared by the card's ⋯ menu and the block menu. The
-// card implements them; the block menu sends a FILE_EVENT to the card.
 import type { FileDisplay, FileKind } from "./kind";
 
 export type FileActionId = "preview" | "expand" | "display" | "download" | "copy" | "rename" | "replace" | "comment" | "delete";
@@ -15,11 +13,6 @@ export interface FileAction {
   sepBefore?: boolean;
 }
 
-/**
- * What a person may do with an attachment. Viewers: Preview, Download (when allowed) and
- * Copy link. Commenters add Comment. Editors get everything. The block menu has its own
- * Comment and Delete, so `inBlockMenu` leaves those out.
- */
 export function fileActions(o: { kind: FileKind; display: FileDisplay; role: string; editable: boolean; canDownload: boolean; hasFile: boolean; inBlockMenu: boolean }): FileAction[] {
   const out: FileAction[] = [];
   const edit = o.editable && o.role === "edit";

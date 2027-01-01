@@ -1,17 +1,14 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Spreadsheet-style helpers for the table view: cell ranges, clipboard text, keyboard moves.
 import type { CanvasUser } from "../ui/index";
 import { cellToText } from "./model";
 import type { DbField, DbRow } from "./types";
 
-/** A cell position in the visible table: row index and field (column) index. */
 export interface CellPos {
   r: number;
   c: number;
 }
 
-/** A rectangular selection: the anchor (where it started) and the focus (the active cell). */
 export interface CellRange {
   a: CellPos;
   f: CellPos;
@@ -29,10 +26,6 @@ export const inRange = (g: CellRange | null, r: number, c: number) => {
 
 export const isMulti = (g: CellRange | null) => !!g && (g.a.r !== g.f.r || g.a.c !== g.f.c);
 
-/**
- * Where a navigation key moves the active cell, clamped to the grid. `null` for keys that
- * don't navigate. Mod = Ctrl/Cmd (jump to the edge).
- */
 export function moveCell(p: CellPos, key: string, rows: number, cols: number, mod = false): CellPos | null {
   const clamp = (r: number, c: number) => ({ r: Math.max(0, Math.min(rows - 1, r)), c: Math.max(0, Math.min(cols - 1, c)) });
   switch (key) {
@@ -56,12 +49,10 @@ export function moveCell(p: CellPos, key: string, rows: number, cols: number, mo
   return null;
 }
 
-/** One cell as clipboard text: single line, tabs flattened (TSV-safe unless quoted). */
 function tsvCell(s: string): string {
   return /[\t\n\r"]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
 }
 
-/** The cells in `g` as tab-separated text (Excel / Sheets compatible). */
 export function rangeToTsv(g: CellRange, rows: DbRow[], fields: DbField[], users: CanvasUser[] = []): string {
   const b = rangeBounds(g);
   const out: string[] = [];
@@ -78,7 +69,6 @@ export function rangeToTsv(g: CellRange, rows: DbRow[], fields: DbField[], users
   return out.join("\n");
 }
 
-/** The same cells as an HTML table, so rich editors and spreadsheets paste a real grid. */
 export function rangeToHtml(g: CellRange, rows: DbRow[], fields: DbField[], users: CanvasUser[] = []): string {
   const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   const b = rangeBounds(g);
@@ -93,10 +83,6 @@ export function rangeToHtml(g: CellRange, rows: DbRow[], fields: DbField[], user
   return h + "</table>";
 }
 
-/**
- * Parse clipboard text from a spreadsheet: rows by newline, cells by tab, with Excel-style
- * quoting (`"a\tb"`, `""`, newlines inside quotes). A trailing newline adds no row.
- */
 export function parseTsv(text: string): string[][] {
   const rows: string[][] = [];
   let row: string[] = [];
@@ -130,5 +116,4 @@ export function parseTsv(text: string): string[][] {
   return rows;
 }
 
-/** True when pasted text is a grid (more than one cell), as opposed to text for one cell. */
 export const isGridText = (t: string) => /\t/.test(t) || /\n./.test(t.replace(/\r/g, "").replace(/\n+$/, ""));

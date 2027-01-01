@@ -1,7 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Styles for formula, relation and rollup fields (prototype frames 1-5), tokens only.
-
 export const ADV_CSS = `
 .mcdb-ferr{font-family:var(--mono);font-size:.75rem;font-weight:600;color:var(--red-fg);position:relative;border-radius:.25rem;padding:0 .125rem;cursor:help}
 .mcdb-ferr:hover::after,.mcdb-ferr:focus-visible::after{content:attr(data-tip);position:absolute;left:0;top:calc(100% + .25rem);z-index:5;background:var(--pop);color:var(--fg);box-shadow:var(--sh-pop);border-radius:.5rem;padding:.375rem .5rem;font-family:var(--font);font-weight:400;font-size:.75rem;width:max-content;max-width:16rem;white-space:normal}

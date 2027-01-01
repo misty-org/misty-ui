@@ -1,9 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 
-// Timeline (Gantt) and Workload views of a database (frames 1-7). Both are views of the same
-// rows, so filters, sorts and live editing work as in Table and Board. Dates live in the row's
-// own date fields; dependencies are a "Blocked by" relation from the database to itself.
-
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import * as Y from "yjs";
 import { CalendarDays, CalendarSearch, Diamond, GripVertical, Link2, Plus, Route, TriangleAlert, Users } from "lucide-react";
@@ -45,7 +41,6 @@ import {
 } from "./logic";
 import { ensureTimelineStyles } from "./styles";
 
-/** What the views need from the database block (a subset of its context). */
 export interface TlCtx {
   doc: Y.Doc;
   db: DbSnapshot;
@@ -66,7 +61,6 @@ const GRP_H = 2;
 const HEAD_H = 3;
 
 function tlPrefs(ctx: TlCtx): TimelinePrefs {
-  // The Workload reads the Timeline's date settings, and keeps its own capacity and estimate.
   const t = (ctx.db.views["timeline"]?.tl ?? {}) as TimelinePrefs;
   const own = (ctx.prefs.tl ?? {}) as TimelinePrefs;
   return ctx.view === "workload" ? { ...t, ...own } : own;
@@ -76,7 +70,6 @@ const patchTl = (ctx: TlCtx, patch: Partial<TimelinePrefs>) => setPrefs(ctx.doc,
 const optTone = (f: DbField | undefined, v: CellValue | undefined) => (f && typeof v === "string" ? f.options?.find((o) => o.v === v)?.c : undefined) ?? "blue";
 const relIds = (v: CellValue | undefined) => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
 
-/** Writes a span's dates (end, or duration in working days) in one transaction. */
 function writeSpan(ctx: TlCtx, p: TimelinePrefs, id: string, s: number, e: number) {
   const { doc, db } = ctx;
   tx(doc, db.id, () => {
@@ -86,15 +79,12 @@ function writeSpan(ctx: TlCtx, p: TimelinePrefs, id: string, s: number, e: numbe
   });
 }
 
-/** Creates "Blocked by" (and its reverse, "Blocks") on demand. */
 export function addDependencyField(ctx: TlCtx): string {
   const fid = addField(ctx.doc, ctx.db.id, "text", "Blocked by");
   addRelation(ctx.doc, ctx.db.id, fid, ctx.db.id, { two: true, backName: "Blocks" });
   setPrefs(ctx.doc, ctx.db.id, "timeline", { tl: { ...((ctx.db.views["timeline"]?.tl ?? {}) as TimelinePrefs), dep: fid } });
   return fid;
 }
-
-/* ================================================================ Timeline */
 
 export function TimelineView({ ctx }: { ctx: TlCtx }) {
   ensureTimelineStyles();
@@ -107,7 +97,6 @@ export function TimelineView({ ctx }: { ctx: TlCtx }) {
   const [live, setLive] = useState<Span | null>(null);
   const [link, setLink] = useState<{ from: string; x: number; y: number } | null>(null);
   const scroller = useRef<HTMLDivElement>(null);
-  /** The days shown in the scroller (frame 6b's "Nothing scheduled" names them). */
   const [vis, setVis] = useState<[number, number] | null>(null);
   const work = p.work;
   const zoom = p.zoom;
@@ -132,7 +121,6 @@ export function TimelineView({ ctx }: { ctx: TlCtx }) {
   const byId = useMemo(() => new Map(ctx.rows.map((r) => [r.id, r])), [ctx.rows]);
   const title = (id: string) => (byId.has(id) ? titleOf(db, byId.get(id)!) : "Untitled");
 
-  // The visible range: a week before the first task to three after the last (or around today).
   const t0 = today();
   const all = [...spans.values()];
   const lo = weekStart(Math.min(t0, ...all.map((s) => s.s)) - 7);
@@ -140,7 +128,6 @@ export function TimelineView({ ctx }: { ctx: TlCtx }) {
   const x = (d: number) => (d - lo) * dr;
   const width = (hi - lo + 1) * dr;
 
-  // Rows in order, grouped by the group field when set (frame 1a: grouped by Phase).
   const scheduled = ctx.rows.filter((r) => spans.has(r.id));
   const tray = ctx.rows.filter((r) => !spans.has(r.id));
   const groups: { key: string; label: string; rows: DbRow[] }[] = [];
@@ -163,7 +150,6 @@ export function TimelineView({ ctx }: { ctx: TlCtx }) {
   const bodyH = (groupF ? groups.length * GRP_H : 0) + flat.length * ROW_H;
 
   const announce = (id: string, sp: Span) => setSay(`${title(id)} moved to ${short(sp.s)} to ${short(sp.e)}`);
-  /** After a change: if dependents now start too early, offer to shift them. */
   const afterMove = (id: string, sp: Span) => {
     const m = new Map(spans);
     m.set(id, sp);
@@ -200,7 +186,6 @@ export function TimelineView({ ctx }: { ctx: TlCtx }) {
   const addDep = (blocked: string, blocker: string) => {
     if (!edit || blocked === blocker) return;
     const fid = depF?.id ?? addDependencyField(ctx);
-    // Read the field as stored now (with its reverse id) so "Blocks" follows in one transaction.
     const m = getDbMap(doc, db.id);
     const real = m ? readDb(db.id, m).fields.find((x) => x.id === fid) : undefined;
     if (!real) return;
@@ -222,7 +207,6 @@ export function TimelineView({ ctx }: { ctx: TlCtx }) {
     setCell(doc, db.id, id, ms.f, on ? (f?.type === "checkbox" || !f ? false : "") : f?.type === "checkbox" || !f ? true : ms.v);
   };
 
-  /* ---- pointer: move, resize, link ---- */
   const remPx = () => parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
   const onBarDown = (e: React.PointerEvent, id: string, mode: "move" | "s" | "e") => {
     if (!edit || e.button !== 0) return;
@@ -269,13 +253,11 @@ export function TimelineView({ ctx }: { ctx: TlCtx }) {
       setLink(null);
       const el = document.elementFromPoint(ev.clientX, ev.clientY)?.closest<HTMLElement>("[data-bar]");
       const other = el?.dataset.bar;
-      // From a task's end to another: the other is blocked by it. Alt-drag links the other way.
       if (other && other !== id) rev ? addDep(id, other) : addDep(other, id);
     };
     window.addEventListener("pointermove", move);
     window.addEventListener("pointerup", up);
   };
-  /** A row from the No dates tray dropped on the chart: scheduled where it lands. */
   const onChipDown = (e: React.PointerEvent, id: string) => {
     if (!edit || e.button !== 0) return;
     const x0 = e.clientX;
@@ -300,7 +282,6 @@ export function TimelineView({ ctx }: { ctx: TlCtx }) {
     window.addEventListener("pointerup", up);
   };
 
-  /* ---- keyboard on a bar ---- */
   const focusBar = (id: string) => requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-tl="${db.id}"] [data-bar="${id}"]`)?.focus());
   const measure = () => {
     const el = scroller.current;
@@ -379,7 +360,6 @@ export function TimelineView({ ctx }: { ctx: TlCtx }) {
     return () => ro.disconnect();
   }, [lo, hi, dr]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  /* ---- empty state ---- */
   if (!p.start) {
     return (
       <div className="mcdb-tl-empty" data-tl={db.id}>
@@ -403,7 +383,6 @@ export function TimelineView({ ctx }: { ctx: TlCtx }) {
     );
   }
 
-  /* ---- header ticks ---- */
   const ticks: ReactNode[] = [];
   const months: ReactNode[] = [];
   for (let d = lo; d <= hi; d++) {
@@ -425,7 +404,6 @@ export function TimelineView({ ctx }: { ctx: TlCtx }) {
   const shade: ReactNode[] = [];
   if (p.shade && (zoom === "day" || zoom === "week")) for (let d = lo; d <= hi; d++) if (weekday6(d)) shade.push(<i key={d} className="we" style={{ left: `${x(d)}rem`, width: `${2 * dr}rem` }} />);
 
-  /* ---- dependency arrows ---- */
   const arrows = es.map(([a, b]) => {
     const A = spans.get(a);
     const B = spans.get(b);
@@ -441,7 +419,6 @@ export function TimelineView({ ctx }: { ctx: TlCtx }) {
     return <path key={`${a}>${b}`} className={cls} d={`M${x1} ${y1} H${mid} V${y2} H${x2}`} markerEnd="url(#mcdb-tl-arrow)" />;
   });
 
-  /* ---- nothing in the shown range ---- */
   const gap = vis && scheduled.length ? emptyRange(spans.values(), vis[0], vis[1]) : null;
 
   const bars = flat.map((r) => {
@@ -670,7 +647,6 @@ function BarMenu(props: { ctx: TlCtx; id: string; close: () => void; onPick: (a:
   );
 }
 
-/** "Add a dependency: type to pick the task" (frame 7, L). */
 function DepPicker({ rows, db, onPick }: { rows: DbRow[]; db: DbSnapshot; onPick: (id: string) => void }) {
   const [q, setQ] = useState("");
   const list = rows.filter((r) => titleOf(db, r).toLowerCase().includes(q.toLowerCase())).slice(0, 30);
@@ -688,14 +664,11 @@ function DepPicker({ rows, db, onPick }: { rows: DbRow[]; db: DbSnapshot; onPick
   );
 }
 
-/* ================================================================ phone */
-
 export function TimelinePhone({ ctx }: { ctx: TlCtx }) {
   ensureTimelineStyles();
   const { db, edit } = ctx;
   const p = resolve(db, tlPrefs(ctx));
   const [sheet, setSheet] = useState<string | null>(null);
-  // Weeks or Months; a row's mini bar is its span within the week or the month.
   const [by, setBy] = useState<"week" | "month">("week");
   const weeks =
     by === "week"
@@ -773,8 +746,6 @@ export function TimelinePhone({ ctx }: { ctx: TlCtx }) {
   );
 }
 
-/* ================================================================ Workload */
-
 export function WorkloadView({ ctx }: { ctx: TlCtx }) {
   ensureTimelineStyles();
   const { db, doc, edit } = ctx;
@@ -806,7 +777,6 @@ export function WorkloadView({ ctx }: { ctx: TlCtx }) {
     setCell(doc, db.id, id, whoF.id, who || null);
     setSay(`${titleOf(db, byId.get(id)!)} assigned to ${nameOf(who)}`);
   };
-  /** Drag a task from a cell's list onto someone's row to reassign it. */
   const onTaskDown = (e: React.PointerEvent, id: string) => {
     if (!edit || e.button !== 0) return;
     const x0 = e.clientX;
@@ -932,8 +902,6 @@ export function WorkloadView({ ctx }: { ctx: TlCtx }) {
     </div>
   );
 }
-
-/* ================================================================ settings */
 
 export function TimelineSettings({ ctx }: { ctx: TlCtx }) {
   const { db, edit } = ctx;
