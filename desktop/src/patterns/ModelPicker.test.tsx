@@ -112,9 +112,7 @@ describe("ModelPicker", () => {
     ]);
     fireEvent.click(screen.getByRole("option", { name: /Haiku/ }));
     expect(onPick).toHaveBeenCalledWith("haiku", "");
-    await waitFor(() =>
-      expect(screen.queryByPlaceholderText("Search models")).toBeNull(),
-    );
+    expect(screen.getByPlaceholderText("Search models")).toBeTruthy();
   });
 
   it("narrows the list as you type, by name, detail or keyword", async () => {

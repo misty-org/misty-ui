@@ -122,7 +122,8 @@ export interface ModelPickerProps {
  * Which agent, which model and how hard it thinks, as one quiet button ("Opus 5.6 High") that
  * opens one popup: a search over the models, one name per row and a radio bullet on the current
  * one, the agents as a rail of logos beside them when there is a choice of agent (`agents`), and at
- * the foot the effort as a slider with the model's faster speed after it. A model picked runs at the
+ * the foot the effort as a slider with the model's faster speed after it. It stays open after a
+ * pick, until a click outside it or Escape. A model picked runs at the
  * level last used with it. The foot shows only for a model that takes levels or has a faster speed.
  * A composer never draws the agent, the effort or the speed as buttons of their own.
  *
@@ -371,6 +372,8 @@ function ModelList(
         kind="flush"
         size="lg"
         aria-label={props.label}
+        // A pick can move the focus to the composer; only a click outside closes it.
+        onFocusOutside={(event) => event.preventDefault()}
         onOpenAutoFocus={(event) => {
           const slider = props.toEffort.current
             ? content.current?.querySelector<HTMLElement>("[role=slider]")
@@ -509,7 +512,6 @@ function ModelList(
                                   props.onToggleModel(model.value);
                                   return;
                                 }
-                                setOpen(false);
                                 props.onPick(
                                   model.value,
                                   props.effortFor(model.value),
